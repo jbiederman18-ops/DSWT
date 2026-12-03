@@ -386,7 +386,7 @@ label.field > span{display:block;font-size:.8rem;font-weight:600;margin-bottom:.
    marker becomes pumpkin, white paper becomes parchment. The
    campaign page itself, and every blackout bar, stay as they are.
    ============================================================ */
-body.spooky :is(#menu,#intake,#check,#gm,#play,#results,#player,#rplayer,#host,#pen){
+body.spooky :is(#menu,#intake,#check,#gm,#play,#results,#player,#rplayer,#host,#pen,#joinSplash){
   --paper:#F4EBDC; --paper-deep:#E8DAC4; --card:#FFF8EC;
   --ink:#1B0F26; --ink-soft:#6C5873;
   --marker:#FF7A1A; --marker-deep:#D9590A; --hl:#FFD7AD;
@@ -780,6 +780,50 @@ body.spooky .ph-fin .wname span{background-image:linear-gradient(100deg,#ffe0b8 
 .rv-mine{display:flex;justify-content:space-between;gap:.6rem;align-items:center;border-top:1px solid rgba(255,255,255,.18);
          margin-top:.6rem;padding-top:.6rem;font-size:.9rem;text-align:left}
 .rv-mine b{font-family:var(--display);font-size:1.5rem;color:var(--marker)}
+/* ---------- TV join splash ---------- */
+.join-splash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 20% 10%,#14301f 0%,#0b0d0b 60%);color:var(--paper);overflow:hidden}
+.js-inner{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(2rem,6vw,7rem);padding:clamp(1.5rem,5vh,4rem) clamp(1.5rem,6vw,6rem)}
+.js-left{flex:1 1 0;min-width:0;max-width:60rem}
+.js-kicker{font-family:var(--display);font-weight:700;color:var(--marker);font-size:clamp(1rem,1.8vw,2rem);letter-spacing:.02em}
+.js-kicker small{font-weight:500;opacity:.7;font-size:.7em}
+.js-h{font-family:var(--display);font-size:clamp(2.8rem,7vw,8rem);line-height:.95;margin:.15em 0 .25em;color:#fff}
+.js-sub{font-size:clamp(1rem,1.7vw,1.9rem);color:#c9ccc3;max-width:34ch;line-height:1.35}
+.js-sub b{color:#fff;overflow-wrap:anywhere}
+.js-code{font-family:var(--display);font-weight:800;font-size:clamp(4rem,11vw,13rem);letter-spacing:.14em;line-height:1;color:var(--marker);margin:.12em 0 .1em;text-shadow:0 0 40px rgba(5,206,120,.35)}
+.js-count{font-size:clamp(1rem,1.6vw,1.8rem);font-weight:700;color:#fff;margin-bottom:.6rem}
+.js-players{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5rem;max-height:28vh;overflow:hidden}
+.js-players li{background:#1d241d;border:2px solid rgba(255,255,255,.14);border-radius:999px;padding:.3em .9em;font-weight:700;font-size:clamp(.95rem,1.5vw,1.7rem)}
+.js-players li.new{animation:jspop .5s cubic-bezier(.2,1.6,.4,1)}
+.js-players li.banned{text-decoration:line-through;color:var(--stamp)}
+@keyframes jspop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.js-qrwrap{flex:0 0 auto;text-align:center}
+.js-qr{width:clamp(220px,36vmin,760px);aspect-ratio:1;background:#fff;border-radius:clamp(10px,1.4vmin,24px);padding:clamp(6px,.8vmin,14px);box-shadow:0 0 0 6px var(--marker),0 20px 60px rgba(0,0,0,.5);display:grid;place-items:center;color:#555;font-weight:700}
+.js-qr svg{width:100%;height:100%;display:block}
+.js-scan{margin-top:1.1rem;font-weight:700;color:#c9ccc3;font-size:clamp(.9rem,1.4vw,1.5rem)}
+.js-bar{display:flex;align-items:center;gap:1rem;padding:clamp(.8rem,2vh,1.4rem) clamp(1.5rem,4vw,3rem);background:rgba(0,0,0,.35)}
+.js-note{flex:1;color:#9aa197;font-weight:600}
+.js-bar .btn{font-size:clamp(1rem,1.5vw,1.6rem)}
+@media (max-aspect-ratio:1/1){.js-inner{flex-direction:column-reverse;text-align:center}.js-sub{margin:0 auto}.js-players{justify-content:center}}
+body.spooky .join-splash{background:radial-gradient(120% 90% at 20% 10%,#3a1f55 0%,#120a1c 62%)}
+body.spooky .js-h,body.spooky .js-code{font-family:var(--spook);font-weight:400}
+body.spooky .js-code{text-shadow:0 0 40px rgba(255,122,26,.5)}
+/* ---------- leaderboard + the countdown to the finale ---------- */
+.board.lb .lb-gain{font-weight:800;color:var(--marker);font-variant-numeric:tabular-nums;font-size:clamp(1rem,2vw,1.6rem);opacity:.85}
+.lb-last{color:var(--marker)}
+.lb-how{color:#8a9087;margin-top:1.4rem;font-size:clamp(.85rem,1.2vw,1.05rem)}
+.fin-count{position:absolute;left:50%;bottom:clamp(14px,3vh,36px);transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:.7rem;
+  background:#0b0d0b;color:#fff;border:3px solid var(--marker);border-radius:999px;padding:.5rem .6rem .5rem 1.2rem;font-weight:700;font-size:clamp(1rem,1.6vw,1.6rem);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.fin-count b{font-family:var(--display);color:var(--marker);font-variant-numeric:tabular-nums;display:inline-block;min-width:2ch;text-align:center}
+.fin-count button{background:transparent;color:inherit;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:.25em .9em;font-weight:700;font-size:.8em;cursor:pointer}
+.fin-count button[data-a=now]{background:var(--marker);border-color:var(--marker);color:#000}
+.rv-mine+.rv-mine{margin-top:.25rem;border-top:0;padding-top:0}
+.rv-mine i,.score-line i{font-style:normal;font-weight:700;color:var(--marker)}
+.rp-lb{list-style:none;margin:0;padding:0;font-size:.92rem}
+.rp-lb li{display:flex;gap:.6rem;align-items:baseline;padding:.32rem 0;border-bottom:1px solid var(--rule)}
+.rp-lb li b{min-width:1.6ch;font-family:var(--display);color:#8a9087}
+.rp-lb li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-lb li em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
+.rp-lb li.me{color:var(--marker)}
 .gtable{width:100%;border-collapse:collapse;font-size:.86rem}
 .gtable th,.gtable td{padding:.38rem .3rem;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gtable th{font-size:.68rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
@@ -1979,11 +2023,13 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
     <span class="rnum" id="pRound">1</span>
     <span id="pTitle" style="max-width:38ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
     <span class="grow"></span>
+    <button id="bJoin" title="Put the QR join screen back up (J)">Join screen</button>
     <button id="bPen" title="Draw on this screen and step through it from your phone">📱 Draw from phone</button>
     <button id="bInfo">Info</button>
     <button id="bReveal">Reveal</button>
+    <button id="bPrevRound" title="Back to the round before (P)">‹ Back a round</button>
     <button id="bNext">Next round</button>
-    <button id="bResults">Results</button>
+    <button id="bResults" title="Standings so far (L)">Leaderboard</button>
     <button id="bQuit">End</button>
     <span id="liveTally" class="hidden" style="font-variant-numeric:tabular-nums;color:var(--marker);font-weight:700"></span>
   </div>
@@ -2029,6 +2075,25 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
   </div>
   <div class="res-stage" id="resStage"></div>
 </section>
+
+<!-- ============ JOIN SPLASH (TV) ============ -->
+<div id="joinSplash" class="join-splash hidden" role="dialog" aria-label="Join the game">
+  <div class="js-inner">
+    <div class="js-left">
+      <div class="js-kicker">Dicksharter <small>(Working Title)</small></div>
+      <h1 class="js-h">Grab your phone.</h1>
+      <p class="js-sub">Scan the code to join. Or open <b id="jsUrl"></b>, tap <b>Join a game</b> and type</p>
+      <div class="js-code" id="jsCode">····</div>
+      <div class="js-count" id="jsCount"></div>
+      <ul class="js-players" id="jsPlayers"></ul>
+    </div>
+    <div class="js-qrwrap"><div class="js-qr" id="jsQr"></div><div class="js-scan">Point your camera here</div></div>
+  </div>
+  <div class="js-bar">
+    <span class="js-note" id="jsNote"></span>
+    <button type="button" class="btn solid" id="jsGo">Start round 1 →</button>
+  </div>
+</div>
 
 <!-- ============ CREW CHAT ============ -->
 <section id="crew" class="screen hidden msgr v-list">
@@ -3847,6 +3912,8 @@ function loadRound(i){
   $("#pRound").textContent = (i+1) + "/" + G.rounds.length;
   $("#pTitle").textContent = r.title;
   $("#bNext").textContent = (i + 1 < G.rounds.length) ? "Next round" : "Final results";
+  $("#bPrevRound").disabled = i <= 0;
+  finCountStop();
   $("#revealBox").classList.add("hidden");
   $("#drawer").classList.remove("open");
   buildDrawer(r);
@@ -3940,18 +4007,20 @@ function doReveal(){
   box.classList.remove("hidden");
   $$(".slot", box).forEach((sl, i) => setTimeout(() => sl.classList.add("in"), 120 + i * 620));
   liveReveal();
+  finCountStart();
 }
 
 $("#bInfo").addEventListener("click", () => $("#drawer").classList.toggle("open"));
 $("#bReveal").addEventListener("click", () => {
   const box = $("#revealBox");
-  if (box.classList.contains("hidden")) doReveal(); else box.classList.add("hidden");
+  if (box.classList.contains("hidden")) doReveal(); else { box.classList.add("hidden"); finCountStop(); }
 });
 $("#bNext").addEventListener("click", () => {
   if (G.idx + 1 < G.rounds.length) loadRound(G.idx + 1);
   else openResults();
 });
-$("#bResults").addEventListener("click", openResults);
+$("#bResults").addEventListener("click", openLeaderboard);
+$("#bPrevRound").addEventListener("click", () => { if (G.idx > 0) loadRound(G.idx - 1); });
 $("#bQuit").addEventListener("click", () => { openIntake("Your game"); renderRoundList(true); });
 $("#bPen").addEventListener("click", tvPenSheet);
 $("#penSheetX").addEventListener("click", tvPenClose);
@@ -3971,6 +4040,9 @@ window.addEventListener("keydown", e => {
   else if (k === "r" || k === "R"){ $("#bReveal").click(); }
   else if (k === "i" || k === "I"){ $("#bInfo").click(); }
   else if (k === "n" || k === "N"){ $("#bNext").click(); }
+  else if (k === "p" || k === "P"){ $("#bPrevRound").click(); }
+  else if (k === "l" || k === "L"){ e.stopImmediatePropagation(); openLeaderboard(); }
+  else if (k === "j" || k === "J"){ openJoinSplash(); }
   else if (k === "Home"){ tvPage(0); }
   else if (k === "End"){ tvPage(tvPages() - 1); }
 });
@@ -4033,28 +4105,34 @@ const P = {
   guesses: JSON.parse(store.get("ds.guesses") || "{}")
 };
 
-/* Points for one number, up to 200.
-   Judged by how many TIMES off the guess is, not by how many dollars, so
-   doubling a $3,000 campaign costs the same as doubling a $3 million one, and
-   guessing too high costs the same as guessing too low.
-   - 100 for spot on, sliding to 0 at about 30× off: 2× off ≈ 80, 3× ≈ 68,
-     5× ≈ 53, 10× ≈ 33.
-   - +50 within 10%, and +50 more within 2%.
-   - Anything under about $100 counts as next to nothing (SCORE_FLOOR is added
-     to both sides before comparing), so a campaign that raised $0 scores like
-     any other: $0 is perfect, $25 is close, $5,000 is way off. */
-const SCORE_FLOOR = 100, SCORE_ZERO_AT = Math.log10(30);
-function scoreGuess(guess, actual){
+/* Points for one number: three bands, judged against the real answer.
+     Bullseye  within 10%             5
+     Close     within 25%             3
+     Ballpark  between half and double 1
+     Miss      anything further       0
+   Both numbers in a round are scored, so a round is worth up to 10.
+   Amounts under $100 count as $100 (SCORE_FLOOR), so a campaign that raised $0
+   scores like any other: $0 or $90 is a bullseye, $200 is ballpark. */
+const SCORE_FLOOR = 100;
+const SCORE_TIERS = [
+  { pts: 5, label: "Bullseye", ok: (g, a) => Math.abs(g - a) <= a * 0.10 + 1e-9 },
+  { pts: 3, label: "Close",    ok: (g, a) => Math.abs(g - a) <= a * 0.25 + 1e-9 },
+  { pts: 1, label: "Ballpark", ok: (g, a) => g >= a / 2 - 1e-9 && g <= a * 2 + 1e-9 }
+];
+const SCORE_MISS = { pts: 0, label: "Miss" };
+function scoreTier(guess, actual){
   guess = Number(guess); actual = actual === null || actual === undefined ? NaN : Number(actual);
-  if (!isFinite(guess) || !isFinite(actual)) return 0;
-  const g = Math.max(0, guess) + SCORE_FLOOR, a = Math.max(0, actual) + SCORE_FLOOR;
-  const times = Math.max(g, a) / Math.min(g, a);
-  let pts = Math.round(100 * Math.max(0, 1 - Math.log10(times) / SCORE_ZERO_AT));
-  if (times <= 1.10 + 1e-9) pts += 50;
-  if (times <= 1.02 + 1e-9) pts += 50;
-  return pts;
+  if (!isFinite(guess) || !isFinite(actual)) return SCORE_MISS;
+  const g = Math.max(SCORE_FLOOR, guess), a = Math.max(SCORE_FLOOR, actual);
+  return SCORE_TIERS.find(t => t.ok(g, a)) || SCORE_MISS;
 }
-const SCORE_HOW = "Up to 200 points a number: 100 for spot on, fewer the more times off you are (2× off ≈ 80, 10× ≈ 33), +50 within 10%, +50 more within 2%.";
+function scoreGuess(guess, actual){ return scoreTier(guess, actual).pts; }
+/* how many times off, for the end-of-night awards */
+function timesOff(guess, actual){
+  const g = Math.max(SCORE_FLOOR, Number(guess) || 0), a = Math.max(SCORE_FLOOR, Number(actual) || 0);
+  return Math.max(g, a) / Math.min(g, a);
+}
+const SCORE_HOW = "Each number: within 10% = 5 pts (Bullseye) · within 25% = 3 (Close) · half to double = 1 (Ballpark) · further off = 0. Up to 10 a round. Anything under $100 counts as $100.";
 
 function renderPlayer(){
   const el = $("#playerInner");
@@ -4110,10 +4188,10 @@ function renderPlayer(){
       h += '<p style="margin-top:.6rem">You said <b>' + money(g.raised) + '</b> raised, <b>' + money(g.goal) + '</b> asked.</p>' +
            '<button class="btn sm" style="margin-top:.5rem" data-act="score">Host revealed — score me</button>';
     } else {
-      const pr = scoreGuess(g.raised, rd.a), pg = scoreGuess(g.goal, rd.g);
-      total += pr + pg;
-      h += '<div class="score-line"><span>Raised · you said ' + money(g.raised) + ', it was ' + money(rd.a) + '</span><b>' + pr + '</b></div>' +
-           '<div class="score-line"><span>Asking · you said ' + money(g.goal) + ', it was ' + money(rd.g) + '</span><b>' + pg + '</b></div>';
+      const tr = scoreTier(g.raised, rd.a), tg = scoreTier(g.goal, rd.g);
+      total += tr.pts + tg.pts;
+      h += '<div class="score-line"><span>Raised · you said ' + money(g.raised) + ', it was ' + money(rd.a) + ' · <i>' + tr.label + '</i></span><b>' + tr.pts + '</b></div>' +
+           '<div class="score-line"><span>Asking · you said ' + money(g.goal) + ', it was ' + money(rd.g) + ' · <i>' + tg.label + '</i></span><b>' + tg.pts + '</b></div>';
     }
     h += '</div>';
   });
@@ -5107,7 +5185,7 @@ async function liveOpenRoom(quiet){
   store.set("ds.tvRoom", JSON.stringify({ room: LIVE.code, at: Date.now() }));
   $("#liveState").textContent = "Room open.";
   // if a round is already up on the TV, phones should land straight into it
-  const playing = !$("#play").classList.contains("hidden") && G.rounds[G.idx];
+  const playing = !$("#play").classList.contains("hidden") && G.rounds[G.idx] && JSPL.pending < 0;
   if (playing) liveAnnounceRound();
   $("#liveRoom").classList.remove("hidden");
   $("#roomCode").textContent = LIVE.code;
@@ -5196,6 +5274,7 @@ function liveLockedCount(i){
 
 function updateTally(){
   renderSide();
+  renderJoinSplash();
   const el = $("#liveTally");
   if (!el) return;
   /* in play the sidebar says it all */
@@ -5215,7 +5294,10 @@ async function liveAnnounceRound(){
   const r = G.rounds[G.idx];
   /* the round a reopened room was already on: the phones are there already */
   if (LIVE.quietUid){ const q = LIVE.quietUid; LIVE.quietUid = ""; if (q === r.uid){ updateTally(); return; } }
-  await dbPut("/now", { r: G.idx, uid: r.uid, phase: "guessing", title: r.title });
+  const done = (LIVE.state.scores || {})[r.uid];
+  await dbPut("/now", done
+    ? { r: G.idx, uid: r.uid, phase: "revealed", title: r.title, raised: r.raised, goal: r.goal }
+    : { r: G.idx, uid: r.uid, phase: "guessing", title: r.title });
   updateTally();
 }
 
@@ -5257,6 +5339,223 @@ function displayName(pid, raw){
   return String(raw || "").trim() || "Anonymous";
 }
 
+/* ---------- a small QR code maker (byte mode, error correction M, versions 1–10) ----------
+   Enough for a join link. Returns a square array of booleans (true = dark). */
+const QR = (() => {
+  /* [error-correction codewords per block, [blocks, data codewords each], ...] for level M */
+  const BLOCKS = [null,
+    [10, [1, 16]], [16, [1, 28]], [26, [1, 44]], [18, [2, 32]], [24, [2, 43]],
+    [16, [4, 27]], [18, [4, 31]], [22, [2, 38], [2, 39]], [22, [3, 36], [2, 37]], [26, [4, 43], [1, 44]]];
+  const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  const EXP = new Array(512), LOG = new Array(256);
+  for (let i = 0, x = 1; i < 255; i++){ EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+  function rsGen(n){
+    let p = [1];
+    for (let i = 0; i < n; i++){
+      const r = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j++){ r[j] ^= p[j]; r[j + 1] ^= mul(p[j], EXP[i]); }
+      p = r;
+    }
+    return p;
+  }
+  function rsRem(data, n){
+    const g = rsGen(n), res = new Array(n).fill(0);
+    for (const b of data){
+      const f = b ^ res.shift(); res.push(0);
+      for (let i = 0; i < n; i++) res[i] ^= mul(g[i + 1], f);
+    }
+    return res;
+  }
+  function bch(data, gen, shift){
+    const deg = v => { let d = 0; while (v){ d++; v >>>= 1; } return d; };
+    let d = data << shift;
+    while (deg(d) - deg(gen) >= 0) d ^= gen << (deg(d) - deg(gen));
+    return (data << shift) | d;
+  }
+  const MASKS = [
+    (r, c) => (r + c) % 2 === 0, (r, c) => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0,
+    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r, c) => (r * c) % 2 + (r * c) % 3 === 0,
+    (r, c) => ((r * c) % 2 + (r * c) % 3) % 2 === 0, (r, c) => ((r + c) % 2 + (r * c) % 3) % 2 === 0];
+
+  function codewords(bytes, v){
+    const spec = BLOCKS[v], ec = spec[0], groups = spec.slice(1);
+    const total = groups.reduce((s, g) => s + g[0] * g[1], 0);
+    const bits = [];
+    const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, v < 10 ? 8 : 16);
+    bytes.forEach(b => put(b, 8));
+    if (bits.length > total * 8) return null;
+    if (bits.length + 4 <= total * 8) put(0, 4);
+    while (bits.length % 8) bits.push(0);
+    for (let pad = 0xEC; bits.length < total * 8; pad ^= 0xEC ^ 0x11) put(pad, 8);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(""), 2));
+    const blocks = [];
+    let at = 0;
+    groups.forEach(([n, k]) => { for (let i = 0; i < n; i++){ const d = data.slice(at, at + k); at += k; blocks.push({ d: d, e: rsRem(d, ec) }); } });
+    const out = [];
+    const maxD = Math.max(...blocks.map(b => b.d.length));
+    for (let i = 0; i < maxD; i++) blocks.forEach(b => { if (i < b.d.length) out.push(b.d[i]); });
+    for (let i = 0; i < ec; i++) blocks.forEach(b => out.push(b.e[i]));
+    return out;
+  }
+
+  function build(v, cw, mask){
+    const n = v * 4 + 17;
+    const m = Array.from({ length: n }, () => new Array(n).fill(null));
+    const finder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++){
+        const rr = r0 + r, cc = c0 + c;
+        if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
+        m[rr][cc] = (r >= 0 && r <= 6 && (c === 0 || c === 6)) || (c >= 0 && c <= 6 && (r === 0 || r === 6)) || (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+      }
+    };
+    finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
+    const al = ALIGN[v];
+    for (const r of al) for (const c of al){
+      if (m[r][c] !== null) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++)
+        m[r + dr][c + dc] = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+    }
+    for (let i = 8; i < n - 8; i++){ if (m[i][6] === null) m[i][6] = i % 2 === 0; if (m[6][i] === null) m[6][i] = i % 2 === 0; }
+    /* format info: level M is 00 */
+    const fmt = bch(mask, 0x537, 10) ^ 0x5412;
+    for (let i = 0; i < 15; i++){
+      const on = ((fmt >> i) & 1) === 1;
+      if (i < 6) m[i][8] = on; else if (i < 8) m[i + 1][8] = on; else m[n - 15 + i][8] = on;
+      if (i < 8) m[8][n - i - 1] = on; else if (i < 9) m[8][15 - i] = on; else m[8][14 - i] = on;
+    }
+    m[n - 8][8] = true;
+    if (v >= 7){
+      const vb = bch(v, 0x1F25, 12);
+      for (let i = 0; i < 18; i++){
+        const on = ((vb >> i) & 1) === 1;
+        m[Math.floor(i / 3)][i % 3 + n - 11] = on;
+        m[i % 3 + n - 11][Math.floor(i / 3)] = on;
+      }
+    }
+    const fn = MASKS[mask];
+    let row = n - 1, inc = -1, bit = 7, byte = 0;
+    for (let col = n - 1; col > 0; col -= 2){
+      if (col === 6) col--;
+      for (;;){
+        for (let c = 0; c < 2; c++){
+          if (m[row][col - c] !== null) continue;
+          let dark = byte < cw.length && ((cw[byte] >>> bit) & 1) === 1;
+          if (fn(row, col - c)) dark = !dark;
+          m[row][col - c] = dark;
+          if (--bit < 0){ byte++; bit = 7; }
+        }
+        row += inc;
+        if (row < 0 || row >= n){ row -= inc; inc = -inc; break; }
+      }
+    }
+    return m;
+  }
+
+  function penalty(m){
+    const n = m.length;
+    let p = 0, dark = 0;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++){
+      if (m[r][c]) dark++;
+      let same = 0;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++){
+        if (!dr && !dc) continue;
+        const rr = r + dr, cc = c + dc;
+        if (rr >= 0 && rr < n && cc >= 0 && cc < n && m[rr][cc] === m[r][c]) same++;
+      }
+      if (same > 5) p += 3 + same - 5;
+      if (r < n - 1 && c < n - 1){
+        const k = m[r][c] + m[r + 1][c] + m[r][c + 1] + m[r + 1][c + 1];
+        if (k === 0 || k === 4) p += 3;
+      }
+      if (c < n - 6 && m[r][c] && !m[r][c + 1] && m[r][c + 2] && m[r][c + 3] && m[r][c + 4] && !m[r][c + 5] && m[r][c + 6]) p += 40;
+      if (r < n - 6 && m[r][c] && !m[r + 1][c] && m[r + 2][c] && m[r + 3][c] && m[r + 4][c] && !m[r + 5][c] && m[r + 6][c]) p += 40;
+    }
+    return p + Math.abs(100 * dark / (n * n) - 50) / 5 * 10;
+  }
+
+  function make(text){
+    const bytes = Array.from(new TextEncoder().encode(String(text)));
+    for (let v = 1; v <= 10; v++){
+      const cw = codewords(bytes, v);
+      if (!cw) continue;
+      let best = null, bestP = Infinity;
+      for (let k = 0; k < 8; k++){ const m = build(v, cw, k), pp = penalty(m); if (pp < bestP){ bestP = pp; best = m; } }
+      return best;
+    }
+    return null;
+  }
+
+  /* an SVG with a four-module quiet zone, crisp at any size */
+  function svg(text, dark, light){
+    const m = make(text);
+    if (!m) return "";
+    const n = m.length, q = 4, s = n + q * 2;
+    let d = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (m[r][c]) d += "M" + (c + q) + " " + (r + q) + "h1v1h-1z";
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + s + ' ' + s + '" shape-rendering="crispEdges" role="img" aria-label="QR code">' +
+           '<rect width="' + s + '" height="' + s + '" fill="' + (light || "#fff") + '"/><path d="' + d + '" fill="' + (dark || "#000") + '"/></svg>';
+  }
+  return { make: make, svg: svg };
+})();
+
+/* ---------- the join screen on the TV: big code + QR ---------- */
+const JSPL = { pending: -1, qrFor: "", seen: new Set() };
+function joinSplashUp(){ return !$("#joinSplash").classList.contains("hidden"); }
+/* startAt: the round to load once it's dismissed (the very start of a game), or nothing to just put it up */
+async function openJoinSplash(startAt){
+  finCountStop();
+  JSPL.pending = typeof startAt === "number" ? startAt : -1;
+  $("#joinSplash").classList.remove("hidden");
+  $("#jsGo").textContent = JSPL.pending < 0 ? "Back to the game →" : JSPL.pending === 0 ? "Start round 1 →" : "Carry on at round " + (JSPL.pending + 1) + " →";
+  $("#jsNote").textContent = "";
+  renderJoinSplash();
+  setTimeout(() => $("#jsGo").focus(), 50);
+  if (!(LIVE.code && LIVE.isHost)){
+    $("#jsNote").textContent = "Opening a room…";
+    await liveOpenRoom(true);
+    $("#jsNote").textContent = LIVE.code ? "" : "Couldn’t open a room (no connection?). You can still play without phones.";
+    renderJoinSplash();
+  }
+}
+function renderJoinSplash(){
+  if (!joinSplashUp()) return;
+  const open = !!(LIVE.code && LIVE.isHost);
+  $("#jsCode").textContent = open ? LIVE.code : "····";
+  $("#jsUrl").textContent = (location.host + location.pathname).replace(/\/index\.html$/, "/").replace(/\/$/, "");
+  const url = open ? roomUrl() : "";
+  if (url !== JSPL.qrFor){
+    JSPL.qrFor = url;
+    $("#jsQr").innerHTML = url ? QR.svg(url, "#000", "#fff") : "…";
+  }
+  const players = open ? livePlayers().sort((a, b) => (a.joined || 0) - (b.joined || 0)) : [];
+  $("#jsCount").textContent = !open ? "" : players.length ? players.length + (players.length === 1 ? " player is in" : " players are in") : "Waiting for the first player…";
+  let h = "";
+  for (const p of players){
+    const nm = displayName(p.id, p.name);
+    h += '<li class="' + (JSPL.seen.has(p.id) ? "" : "new") + (nm === null ? " banned" : "") + '">' + esc(nm === null ? "nope" : nm) + '</li>';
+  }
+  $("#jsPlayers").innerHTML = h;
+  players.forEach(p => JSPL.seen.add(p.id));
+}
+function closeJoinSplash(){
+  $("#joinSplash").classList.add("hidden");
+  const i = JSPL.pending;
+  JSPL.pending = -1;
+  if (i >= 0 && G.rounds[i]){ show("play"); loadRound(i); }
+  requestAnimationFrame(tvRelayout);
+}
+$("#jsGo").addEventListener("click", closeJoinSplash);
+$("#bJoin").addEventListener("click", () => openJoinSplash());
+window.addEventListener("keydown", e => {
+  if (!joinSplashUp()) return;
+  if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  if (e.key === "Enter" || e.key === " " || e.key === "Escape" || e.key === "j" || e.key === "J"){ e.preventDefault(); e.stopImmediatePropagation(); closeJoinSplash(); }
+}, true);
+
 /* ---------- standings ---------- */
 function standings(list){
   const players = LIVE.state.players || {};
@@ -5294,8 +5593,85 @@ function resClear(){ RES.timers.forEach(clearTimeout); RES.timers = []; }
 function later(fn, ms){ RES.timers.push(setTimeout(fn, RES.squash ? 0 : ms)); }
 
 function openResults(){
+  finCountStop();
+  RES.mode = "final";
+  $("#resReplay").textContent = "Run the reveal again";
   show("results");
   runResults();
+}
+
+/* ---------- the leaderboard: standings so far, no fanfare ---------- */
+function openLeaderboard(){
+  finCountStop();
+  resClear(); finClear();
+  RES.mode = "board";
+  $("#resReplay").textContent = "Final results 🏆";
+  show("results");
+  runLeaderboard();
+}
+function runLeaderboard(){
+  const stage = $("#resStage");
+  const live = LIVE.isHost && LIVE.code;
+  const st = live ? standings() : { rows: [], played: 0 };
+  const fmt = n => Number(n).toLocaleString("en-US");
+  let h = '<div class="res-inner"><h1 class="res-h">Leaderboard</h1>';
+  if (!live){
+    stage.innerHTML = h + '<p class="res-empty" style="margin-top:1.2rem">Nobody is playing along on phones, so there’s no score to keep. Open a room under Live play… (or scan the join screen) and the leaderboard fills itself in.</p></div>';
+    return;
+  }
+  /* the latest round that's been scored, for a "+7" beside each total */
+  let last = null;
+  for (let i = Math.min(G.idx, G.rounds.length - 1); i >= 0; i--){
+    const sc = (LIVE.state.scores || {})[G.rounds[i].uid];
+    if (sc){ last = { i: i, sc: sc }; break; }
+  }
+  h += '<div class="res-sub">' + (st.played ? "After " + st.played + " of " + G.rounds.length + " round" + (G.rounds.length === 1 ? "" : "s") : "No round revealed yet") +
+       ' · ' + st.rows.length + ' player' + (st.rows.length === 1 ? "" : "s") +
+       (last ? ' · <span class="lb-last">+ points from round ' + (last.i + 1) + '</span>' : "") + '</div>';
+  if (!st.rows.length){
+    stage.innerHTML = h + '<p class="res-empty">Nobody has joined yet. Put the join screen up and have everyone scan it.</p></div>';
+    return;
+  }
+  h += '<ol class="board lb">';
+  st.rows.forEach(r => {
+    const sub = r.wins ? "Top score on " + r.wins + " round" + (r.wins === 1 ? "" : "s") : "";
+    const gained = last && last.sc[r.id] !== undefined ? Number(last.sc[r.id]) || 0 : null;
+    h += '<li data-rank="' + r.rank + '" class="in' + (r.rank === 1 && r.total > 0 ? " top" : "") + '">' +
+         '<span class="rk">' + r.rank + '</span>' +
+         '<span class="nm">' + esc(r.name) + (sub ? '<small>' + esc(sub) + '</small>' : "") + '</span>' +
+         (gained !== null ? '<span class="lb-gain">+' + gained + '</span>' : "") +
+         '<span class="tt">' + fmt(r.total) + '</span></li>';
+  });
+  stage.innerHTML = h + '</ol><p class="lb-how">' + esc(SCORE_HOW) + '</p></div>';
+  stage.scrollTop = 0;
+}
+
+/* ---------- after the last round's reveal, the finale starts on its own ---------- */
+const FIN_COUNT_S = 12;
+function finCountStop(){
+  if (RES.count){ clearInterval(RES.count); RES.count = 0; }
+  const el = $("#finCount"); if (el) el.remove();
+}
+function finCountStart(){
+  finCountStop();
+  if (!(LIVE.isHost && LIVE.code) || G.idx !== G.rounds.length - 1) return;
+  let left = FIN_COUNT_S;
+  const el = document.createElement("div");
+  el.className = "fin-count"; el.id = "finCount";
+  el.innerHTML = '<span>🏆 Final results in <b>' + left + '</b></span>' +
+                 '<button type="button" data-a="now">Now</button><button type="button" data-a="wait">Wait</button>';
+  el.addEventListener("click", e => {
+    const a = e.target.dataset && e.target.dataset.a;
+    if (a === "now") openResults();
+    else if (a === "wait") finCountStop();
+  });
+  $("#play .viewwrap").appendChild(el);
+  RES.count = setInterval(() => {
+    if ($("#play").classList.contains("hidden") || G.idx !== G.rounds.length - 1){ finCountStop(); return; }
+    left--;
+    const b = $("b", el); if (b) b.textContent = left;
+    if (left <= 0) openResults();
+  }, 1000);
 }
 
 function finClear(){
@@ -5394,7 +5770,7 @@ function skipResults(){
   RES.squash = false;
 }
 
-$("#resReplay").addEventListener("click", runResults);
+$("#resReplay").addEventListener("click", () => { if (RES.mode === "board") openResults(); else runResults(); });
 $("#resBack").addEventListener("click", () => {
   resClear();
   finClear();
@@ -5405,6 +5781,10 @@ $("#resMenu").addEventListener("click", () => { resClear(); finClear(); show("me
 window.addEventListener("keydown", e => {
   if ($("#results").classList.contains("hidden")) return;
   const w = $(".winner", $("#results"));
+  if (RES.mode === "board"){
+    if (e.key === "Escape" || e.key === "l" || e.key === "L"){ e.preventDefault(); $("#resBack").click(); }
+    return;
+  }
   if (e.key === "Escape"){ if (w && w.classList.contains("go")) w.click(); }
   else if (e.key === "m" || e.key === "M"){ finToggleSound(w); }
   else if (e.key === "r" || e.key === "R"){ runResults(); }
@@ -5635,7 +6015,7 @@ function sndFanfare(){
 function finAwards(rows){
   const players = LIVE.state.players || {}, all = LIVE.state.guesses || {};
   const nm = pid => { const n = displayName(pid, (players[pid] || {}).name); return n === null ? "Someone" : n; };
-  const off = (g, a) => { const x = Math.max(0, g) + SCORE_FLOOR, y = Math.max(0, a) + SCORE_FLOOR; return Math.max(x, y) / Math.min(x, y); };
+  const off = timesOff;
   let best = null, worst = null;
   for (const r of G.rounds){
     const gs = all[r.uid] || {};
@@ -9318,14 +9698,25 @@ function rpReveal(now, state){
           '<div><span class="lbl">Was asking</span><b class="goal">' + money(goal) + '</b></div></div>' +
           '<p class="rv-verdict">' + esc(verdictFor(raised, goal)) + '</p>';
   if (mine){
-    const pr = scoreGuess(Number(mine.raised), raised), pg = scoreGuess(Number(mine.goal), goal);
-    h += '<div class="rv-mine"><span>You said ' + money(mine.raised) + ' and ' + money(mine.goal) + '</span><b>+' + (pr + pg) + '</b></div>';
+    const tr = scoreTier(Number(mine.raised), raised), tg = scoreTier(Number(mine.goal), goal);
+    h += '<div class="rv-mine"><span>Raised: you said ' + money(mine.raised) + ' · <i>' + tr.label + '</i></span><b>+' + tr.pts + '</b></div>' +
+         '<div class="rv-mine"><span>Asking: you said ' + money(mine.goal) + ' · <i>' + tg.label + '</i></span><b>+' + tg.pts + '</b></div>';
   } else {
     h += '<div class="rv-mine"><span>You sat this one out.</span><b>+0</b></div>';
   }
   h += '</div><div class="card"><h4 class="rp-h4">Everyone’s guesses</h4>' + guessTable(now.uid, raised, goal, state, LIVE.pid) +
        '<p class="tiny" style="margin:.6rem 0 0">' + esc(SCORE_HOW) + '</p></div>';
+  h += phoneLeaderboard(LIVE.pid);
   return h;
+}
+
+/* the running leaderboard, under each reveal on the phones */
+function phoneLeaderboard(meId){
+  const rows = standings([]).rows;
+  if (!rows.length) return "";
+  let h = '<div class="card"><h4 class="rp-h4">Leaderboard</h4><ol class="rp-lb">';
+  for (const r of rows) h += '<li class="' + (r.id === meId ? "me" : "") + '"><b>' + r.rank + '</b><span>' + esc(r.name) + '</span><em>' + r.total.toLocaleString("en-US") + '</em></li>';
+  return h + '</ol></div>';
 }
 
 function rpDock(now, state){
@@ -11415,7 +11806,7 @@ $("#start").addEventListener("click", () => {
   /* a reopened room carries on from the round it was on */
   const i = (LIVE.code && LIVE.isHost && LIVE.resumeIdx >= 0 && LIVE.resumeIdx < G.rounds.length) ? LIVE.resumeIdx : 0;
   LIVE.resumeIdx = -1;
-  loadRound(i);
+  openJoinSplash(i);
 });
 $("#addMore").addEventListener("click", () => $("#file").click());
 $("#reviewBtn").addEventListener("click", () => {

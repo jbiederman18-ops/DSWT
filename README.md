@@ -139,7 +139,21 @@ joined, ticking each name the moment they lock in. It never shows guesses or
 amounts.
 
 Keyboard: `→` / `Space` next screenshots · `←` back · `Home` `End` · `1` `2` `3`
-or `V` how many side by side · `R` reveal · `I` info card · `N` next round.
+or `V` how many side by side · `R` reveal · `I` info card · `N` next round ·
+`P` back a round · `L` leaderboard · `J` join screen.
+
+**Going back.** **‹ Back a round** (or `P`) returns to the round before, with
+its drawings. If that round was already revealed, the phones show its answers
+again instead of reopening guessing; `R` puts the answers back up on the TV.
+
+### The join screen
+
+**Start the game** puts up a full-screen join screen first: a big QR code, the
+room code, and everyone's name popping in as they join. Scanning the QR code
+opens the game on the phone with the room code already filled in. It opens a
+live room by itself if one isn't open yet. **Start round 1 →** (or `Enter`)
+begins. **Join screen** in the top bar (or `J`) puts it back up mid-game for
+latecomers.
 
 The bar along the bottom has the pens (black, blue, red, green), a
 highlighter, an eraser that removes a whole line at a touch, undo (your own last
@@ -521,27 +535,26 @@ gets, and phones never download anyone's push subscription.
 
 With a live room open, everyone's name sits in the sidebar on the TV, ticked the moment that phone locks in.
 
-**Scoring.** Each round has two numbers, and each is worth up to 200 points
-(400 a round). A guess is judged by how many *times* off it is, not by how many
-dollars, so being double on a $3,000 campaign costs the same as being double on
-a $3 million one, and too high costs the same as too low.
+**Scoring.** Each round has two numbers, and each one is scored against the
+real answer in plain bands. A round is worth up to **10 points**.
 
-| How far off | Points |
+| How close | Points |
 |---|---|
-| Spot on | 200 |
-| Within 2% | about 199 |
-| Within 10% | about 148 |
-| 2× off (either way) | about 80 |
-| 5× off | about 53 |
-| 10× off | about 33 |
-| 30× off or worse | 0 |
+| **Bullseye** — within 10% | 5 |
+| **Close** — within 25% | 3 |
+| **Ballpark** — anywhere from half to double | 1 |
+| **Miss** — further off | 0 |
 
-Anything under about $100 counts as next to nothing, so a campaign that raised
-**$0** scores like any other: guessing $0 is perfect, $50 still gets 88,
-$1,000 gets 29, and $3,000 or more gets nothing. Phones show this rule under everyone's guesses after
-each reveal.
+Anything under $100 counts as $100, so a campaign that raised **$0** scores
+like any other: guessing $0 (or $90) is a bullseye and $200 is ballpark.
+After each reveal, phones show which band each of your guesses landed in.
 
-On the last round the **Next round** button becomes **Final results** (there's also a **Results** button any time). The TV counts the table up from last place with the top spot hidden. Then the lights go down, spotlights sweep and a drumroll builds under "And the winner is…". On the boom the screen flashes and shakes, a cymbal crashes and a brass fanfare plays. The winner's name slams in, enormous and gold, with a crown dropping onto it. Light rays spin, marquee bulbs chase round the edge, confetti cannons fire from the corners, fireworks go up and the points count up. Second and third rise on a podium, then the awards: **Sharpest guess**, **Wildest guess** and the **Wooden spoon**. Spooky mode does it in pumpkin and purple, with bats.
+**Leaderboard.** **Leaderboard** in the top bar (or `L`) puts the standings so
+far on the TV — everyone's total, plus what they picked up in the latest
+round — with no fanfare. `Esc` goes back to the game. Phones get the same
+leaderboard under every reveal.
+
+**The winner.** Reveal the last round and a countdown (**Final results in 12**) starts at the bottom of the TV; when it runs out the winner show plays on its own. **Now** skips the wait, **Wait** stops it (then **Final results** in the top bar, or `N`, starts it when you're ready). **Final results 🏆** on the leaderboard ends a game early. The TV counts the table up from last place with the top spot hidden. Then the lights go down, spotlights sweep and a drumroll builds under "And the winner is…". On the boom the screen flashes and shakes, a cymbal crashes and a brass fanfare plays. The winner's name slams in, enormous and gold, with a crown dropping onto it. Light rays spin, marquee bulbs chase round the edge, confetti cannons fire from the corners, fireworks go up and the points count up. Second and third rise on a podium, then the awards: **Sharpest guess**, **Wildest guess** and the **Wooden spoon**. Spooky mode does it in pumpkin and purple, with bats.
 
 Every phone gets a drumroll and then the winner the same instant the TV does. The winner's phone says **YOU WON!** and buzzes; everyone else's shows the winner and where they finished, under confetti. In a remote game (no TV) the phones play the drumroll and fanfare themselves.
 
