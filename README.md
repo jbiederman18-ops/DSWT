@@ -49,7 +49,7 @@ hosting, or **host a remote game** for friends who aren't in the room.
 
 ---
 
-## ESTY Year of the Fire GOAT (Working Title) 🐐🔥
+## ESTY Year of the Fire GOAT (Get it, like It’s the Year of the Fire GOAT lol lol lol) (working title) 🐐🔥
 
 The same game with Etsy listings. Everyone guesses the **price** and the
 **average star rating**. Open door **03**, then drop in listings saved as PDFs.

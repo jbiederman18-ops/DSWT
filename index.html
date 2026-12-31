@@ -726,6 +726,7 @@ body.goat :is(#intake,#check,#gm,#play,#results,#player,#rplayer,#host,#pen){
   --marker:#F7B52C; --marker-deep:#B92A0C; --hl:#FFE3A3;
   --stamp:#C8102E; --rule:rgba(42,9,7,.16);
 }
+body.goat :is(#intake,#check){background:var(--paper)}
 body.goat #play{background:#1C0504}
 body.goat .tv-side{background:linear-gradient(180deg,#3A0A07,#1C0504);border-left-color:var(--marker)}
 body.goat .reveal{background:radial-gradient(circle at 50% 42%,#8E1A0B 0,#4A0C07 45%,#1C0504 100%)}
@@ -1792,7 +1793,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
       </button>
       <button class="mi goat" id="miGoat">
         <span class="mk">03</span>
-        <span class="mt"><b>ESTY Year of the Fire GOAT 🐐🔥</b><em>(Working title.) Real Etsy listings instead of campaigns. Everyone guesses the price and the average star rating.</em></span>
+        <span class="mt"><b>ESTY Year of the Fire GOAT (Get it, like It’s the Year of the Fire GOAT lol lol lol) (working title) 🐐🔥</b><em>Real Etsy listings instead of campaigns. Everyone guesses the price and the average star rating.</em></span>
       </button>
       <button class="mi" id="miLoad">
         <span class="mk">04</span>
@@ -1833,7 +1834,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
       <input type="file" id="file" accept="application/pdf" multiple class="hidden">
     </div>
 
-    <p class="tiny hidden" id="goatNote" style="margin:0 0 1rem">Every price, discount and star rating written on the page gets blacked out, on this listing and any others shown around it. <b>Drawn stars have no text to find</b>, so look for any still showing while you pick screenshots, and cover them with ▮ Blackout. Choose listings that have reviews.</p>
+    <p class="tiny hidden" id="goatNote" style="margin:1rem 0">Every price, discount and star rating written on the page gets blacked out, on this listing and any others shown around it. <b>Drawn stars have no text to find</b>, so look for any still showing while you pick screenshots, and cover them with ▮ Blackout. Choose listings that have reviews.</p>
     <div class="opts">
       <label class="opt ks-only"><input type="checkbox" id="optBand" checked><span>Cover the whole stats strip, including the progress bar — not just the words.</span></label>
       <label class="opt ks-only"><input type="checkbox" id="optAllMoney"><span>Also hide every other dollar amount over $1,000 in the body copy. Slower to read, but nobody does the arithmetic.</span></label>
@@ -2635,7 +2636,7 @@ const KINDS = {
     how: () => SCORE_HOW
   },
   etsy: {
-    id: "etsy", noun: "listing", by: "Shop", game: "ESTY YEAR OF THE FIRE GOAT (WORKING TITLE)",
+    id: "etsy", noun: "listing", by: "Shop", game: "ESTY Year of the Fire GOAT (Get it, like It’s the Year of the Fire GOAT lol lol lol) (working title)",
     a: { tag: "price", short: "Price", label: "Price", gm: "Price", ph: "$", fmt: fmtPrice, read: readAmount, score: scorePrice, off: priceOff, said: "" },
     b: { tag: "stars", short: "Stars", label: "Average rating", gm: "Stars", ph: "1 to 5", fmt: fmtStars, read: readStars, score: scoreStars, off: starsOff, said: "" },
     need: "A price, and a rating from 1 to 5 stars",
@@ -11705,7 +11706,7 @@ function openIntake(title, kind){
 }
 
 $("#miGoat").addEventListener("click", () => {
-  openIntake("ESTY Year of the Fire GOAT 🐐🔥", "etsy");
+  openIntake("ESTY Year of the Fire GOAT (Get it, like It’s the Year of the Fire GOAT lol lol lol) (working title) 🐐🔥", "etsy");
   $("#cloudSheet").classList.add("hidden");
 });
 
