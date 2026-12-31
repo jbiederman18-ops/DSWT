@@ -32,7 +32,8 @@ blackouts are untouched. **Spooky mode is on · turn it off** at the bottom of
 the menu switches it (remembered on each device).
 
 
-Opening the page gives you the **crew chat** (if you're in one) and four doors: **start a new game**, **load a saved
+Opening the page gives you the **crew chat** (if you're in one) and more doors: **start a new game**,
+**ESTY Year of the Fire GOAT** (the Etsy version, below), **load a saved
 game** by its six-character code, **join on your phone** if someone else is
 hosting, or **host a remote game** for friends who aren't in the room.
 
@@ -45,6 +46,31 @@ hosting, or **host a remote game** for friends who aren't in the room.
    time, ticking each off as you go. Reorder rounds with the arrows, drop one
    with the ✕, or add more PDFs at any point.
 4. The room guesses. You reveal. Somebody is wrong by an order of magnitude.
+
+---
+
+## ESTY Year of the Fire GOAT (Get it, like It’s the Year of the Fire GOAT lol lol lol) (working title) 🐐🔥
+
+The same game with Etsy listings. Everyone guesses the **price** and the
+**average star rating**. Open door **03**, then drop in listings saved as PDFs.
+
+- Prices, old prices, "30% off", postage and star ratings written on the page are
+  blacked out, including on the other listings shown around it. Etsy *draws* its
+  stars, so each rating's bar stretches along the line to cover them; look for
+  any it missed while you pick screenshots.
+- It uses the item's own average if the page gives one, otherwise the first
+  rating it finds (which may be the shop's). Check both answers on the rounds
+  screen, and pick listings that have reviews.
+- **Price** scores on the usual "how many times off" curve. **Stars** score 100
+  for spot on, 10 fewer per tenth of a star, +50 within 0.1 and +50 more for the
+  exact tenth.
+- Live rooms, remote games, join codes, cloud saves and drawing all work the same,
+  and one game can mix listings and campaigns: each PDF is read as whichever
+  door you came in by. The red and gold look comes and goes with the rounds.
+
+In the code, each round has a `kind` (`"ks"` or `"etsy"`) and everything specific
+to one lives in `KINDS`. A listing's price and rating are stored in the existing
+`raised` and `goal` fields, so the database rules need no change.
 
 ---
 
