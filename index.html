@@ -315,6 +315,30 @@ label.field > span{display:block;font-size:.8rem;font-weight:600;margin-bottom:.
 .sd-join{padding:clamp(.7rem,1.4vh,1.3rem) clamp(.8rem,1.2vw,1.4rem);border-bottom:1px solid rgba(255,255,255,.12)}
 .sd-join span{display:block;font-size:clamp(.72rem,.95vw,1.05rem);color:#9aa197;font-weight:600}
 .sd-join b{font-family:var(--display);font-size:clamp(2rem,3.4vw,4.2rem);letter-spacing:.12em;color:var(--marker);line-height:1}
+.sd-qr{display:block;width:100%;max-width:min(100%,21vh);margin:.6rem 0 0;padding:0;border:0;background:none;cursor:zoom-in}
+.qr-sm{width:170px;margin:.5rem auto}
+.hs-roomcard .qr-sm{margin:.6rem 0}
+.qr{display:block;width:100%;height:auto;background:#fff;border-radius:6px}
+
+/* the splash before round 1: a code big enough to scan from the sofa */
+#lobby{background:var(--ink);color:var(--paper);overflow:auto}
+.lb-top{display:flex;gap:.6rem;padding:.6rem .9rem;flex:0 0 auto}
+.lb-top button{background:transparent;border:1px solid rgba(255,255,255,.4);border-radius:var(--r);color:inherit;padding:.3em .7em;font-size:.85rem;font-weight:600}
+.lb-top button:hover{background:var(--marker);color:#000;border-color:var(--marker)}
+.lb-body{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:clamp(1.5rem,5vw,6rem);padding:var(--pad);padding-top:0}
+.lb-qr{flex:0 0 auto;width:min(70vh,42vw);aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;
+       border-radius:14px;background:#fff;color:#333;padding:clamp(4px,1vw,14px);font-weight:600}
+.lb-info{flex:0 1 620px;min-width:0}
+.lb-info h1{font-size:clamp(2.4rem,5.4vw,5.6rem);color:var(--marker)}
+.lb-how{font-size:clamp(1rem,1.5vw,1.6rem);margin:.6rem 0 1rem;max-width:32ch}
+.lb-code{font-family:var(--display);font-weight:800;font-size:clamp(2.8rem,6.5vw,7rem);letter-spacing:.12em;line-height:1}
+.lb-url{margin:.3rem 0 0;opacity:.75;word-break:break-all;font-size:clamp(.8rem,1vw,1.1rem)}
+.lb-count{margin:1.2rem 0 .5rem;font-weight:700;font-size:clamp(1rem,1.4vw,1.5rem)}
+.lb-names{display:flex;flex-wrap:wrap;gap:.45rem;max-height:24vh;overflow:auto}
+.lb-names span{background:var(--marker);color:#1a1000;border-radius:99px;padding:.3em .9em;font-weight:700;font-size:clamp(1rem,1.4vw,1.6rem);
+               max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-start{margin-top:1.4rem;font-size:clamp(1.1rem,1.6vw,1.7rem)}
+@media (max-width:760px){.lb-body{flex-direction:column;justify-content:flex-start}.lb-qr{width:min(76vw,46vh)}.lb-info{text-align:center;flex:none;width:100%}.lb-how{margin-inline:auto}.lb-names{justify-content:center}}
 .sd-count{padding:clamp(.6rem,1.2vh,1.1rem) clamp(.8rem,1.2vw,1.4rem) .3rem;font-size:clamp(.9rem,1.2vw,1.4rem);color:#c9ccc3}
 .sd-count b{font-family:var(--display);font-size:1.5em;color:#fff}
 .sd-list{list-style:none;margin:0;padding:.3rem clamp(.5rem,.9vw,1rem) 1rem;overflow:auto;flex:1;min-height:0}
@@ -386,7 +410,7 @@ label.field > span{display:block;font-size:.8rem;font-weight:600;margin-bottom:.
    marker becomes pumpkin, white paper becomes parchment. The
    campaign page itself, and every blackout bar, stay as they are.
    ============================================================ */
-body.spooky :is(#menu,#intake,#check,#gm,#play,#results,#player,#rplayer,#host,#pen){
+body.spooky :is(#menu,#intake,#check,#gm,#lobby,#play,#results,#player,#rplayer,#host,#pen){
   --paper:#F4EBDC; --paper-deep:#E8DAC4; --card:#FFF8EC;
   --ink:#1B0F26; --ink-soft:#6C5873;
   --marker:#FF7A1A; --marker-deep:#D9590A; --hl:#FFD7AD;
@@ -458,6 +482,8 @@ body.spooky :is(#intake,#check,#gm) h1{font-family:var(--spook);font-weight:400;
 
 /* ---------- the TV ---------- */
 body.spooky #play{background:var(--night)}
+body.spooky #lobby{background:radial-gradient(circle at 50% 38%,#2E1A44 0,#160C22 55%,#08040D 100%)}
+body.spooky .lb-info h1{font-family:var(--spook);font-weight:400;letter-spacing:.01em}
 body.spooky .topbar .rnum{font-family:var(--spook);font-weight:400;font-size:1.35rem;letter-spacing:.04em}
 body.spooky .tv-side{background:linear-gradient(180deg,#160C22,#0E0716);border-left-color:var(--marker)}
 body.spooky .sd-join span{color:var(--mist)}
@@ -720,7 +746,7 @@ body.spooky .ph-fin .wname span{background-image:linear-gradient(100deg,#ffe0b8 
    game screens while a listing is up. Steps in front of spooky mode.
    ============================================================ */
 .mi.goat .mk{background:#C4260F !important;color:#FFD66B !important}
-body.goat :is(#intake,#check,#gm,#play,#results,#player,#rplayer,#host,#pen){
+body.goat :is(#intake,#check,#gm,#lobby,#play,#results,#player,#rplayer,#host,#pen){
   --paper:#FFF4E3; --paper-deep:#F7E2C4; --card:#FFFCF5;
   --ink:#2A0907; --ink-soft:#80524A;
   --marker:#F7B52C; --marker-deep:#B92A0C; --hl:#FFE3A3;
@@ -728,6 +754,7 @@ body.goat :is(#intake,#check,#gm,#play,#results,#player,#rplayer,#host,#pen){
 }
 body.goat :is(#intake,#check){background:var(--paper)}
 body.goat #play{background:#1C0504}
+body.goat #lobby{background:radial-gradient(circle at 50% 42%,#8E1A0B 0,#4A0C07 45%,#1C0504 100%)}
 body.goat .tv-side{background:linear-gradient(180deg,#3A0A07,#1C0504);border-left-color:var(--marker)}
 body.goat .reveal{background:radial-gradient(circle at 50% 42%,#8E1A0B 0,#4A0C07 45%,#1C0504 100%)}
 body.goat .reveal .lbl{color:#F3C9A0}
@@ -1801,7 +1828,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
       </button>
       <button class="mi" id="miJoin">
         <span class="mk">05</span>
-        <span class="mt"><b>Join on your phone</b><em>Playing, not hosting? Four letters from the host and you're in.</em></span>
+        <span class="mt"><b>Join on your phone</b><em>Playing, not hosting? Scan the QR code on the host's screen, or type its four letters here.</em></span>
       </button>
       <button class="mi" id="miHost">
         <span class="mk">06</span>
@@ -1813,7 +1840,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
       </button>
     </nav>
 
-    <p class="tiny foot">Save a page from any browser with Print → Save as PDF. Building a game happens on this device; nothing goes online until you open a room, save, or publish.</p>
+    <p class="tiny foot">Save a page from any browser with Print → Save as PDF. Building a game happens on this device; nothing goes online until you start the game, open a room, save, or publish.</p>
     <p class="tiny foot" style="margin-top:.6rem"><button type="button" class="spooky-tog" id="spookyTog"></button></p>
   </div>
 </section>
@@ -1906,7 +1933,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
       </div>
       <div class="sheet hidden" id="liveSheet">
         <h3 style="font-size:1rem;margin-bottom:.2rem">Live play from phones</h3>
-        <p class="tiny">Everyone guesses on their own phone while the TV shows the screenshots, and the sidebar shows who's locked in. The database is already wired in — just open a room and read the four letters out.</p>
+        <p class="tiny">Everyone guesses on their own phone while the TV shows the screenshots, and the sidebar shows who's locked in. The database is already wired in — <b>Start the game</b> opens a room and puts a QR code on the screen for everyone to scan. Or open one here first.</p>
         <p class="tiny" style="margin-top:.4rem">The field below only matters if you want to point this at a different database.</p>
         <label class="field" style="margin-top:.6rem"><span>Realtime Database URL</span><input type="url" id="liveUrl"></label>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
@@ -1915,7 +1942,8 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
           <span class="tiny" id="liveState"></span>
         </div>
         <div id="liveRoom" class="hidden" style="margin-top:.9rem;text-align:center">
-          <div class="tiny">Everyone goes to this page and taps “Join a game”</div>
+          <div class="tiny">Scan to join, or go to this page, tap “Join on your phone” and type:</div>
+          <div class="qr-sm" id="roomQr"></div>
           <div id="roomCode" style="font-family:var(--display);font-weight:800;font-size:clamp(2.4rem,9vw,4rem);letter-spacing:.1em;line-height:1"></div>
           <div class="tiny" id="roomUrl" style="word-break:break-all"></div>
         </div>
@@ -1997,6 +2025,27 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
       <div class="grid" id="gmGrid"></div>
     </div>
     <aside class="gm-side" id="gmSide"></aside>
+  </div>
+</section>
+
+<!-- ============ LOBBY: the splash with the QR code ============ -->
+<section id="lobby" class="screen hidden">
+  <div class="lb-top">
+    <button type="button" id="lobBack">‹ Rounds</button>
+    <span style="flex:1"></span>
+    <button type="button" id="lobNew" class="hidden" title="A new code, with nobody in it and no scores">Fresh room</button>
+  </div>
+  <div class="lb-body">
+    <div class="lb-qr" id="lobQr"></div>
+    <div class="lb-info">
+      <h1 id="lobTitle">Scan to play</h1>
+      <p class="lb-how" id="lobHow">Point your phone’s camera at the code. It takes you straight into this game.</p>
+      <div class="lb-code" id="lobCode"></div>
+      <p class="lb-url" id="lobUrl"></p>
+      <p class="lb-count" id="lobCount" aria-live="polite"></p>
+      <div class="lb-names" id="lobNames"></div>
+      <button type="button" class="btn solid lb-start" id="lobStart">Start round 1</button>
+    </div>
   </div>
 </section>
 
@@ -4123,7 +4172,7 @@ $("#gmNextUp").addEventListener("click", () => {
    10. PLAY
    ============================================================ */
 function show(which){
-  ["menu","intake","check","gm","play","results","player","rplayer","host","crew","pen"].forEach(id => $("#"+id).classList.toggle("hidden", id !== which));
+  ["menu","intake","check","gm","lobby","play","results","player","rplayer","host","crew","pen"].forEach(id => $("#"+id).classList.toggle("hidden", id !== which));
   /* the game screens turn the goat back on themselves, round by round */
   if (/^(menu|crew|player|host|pen)$/.test(which)) setGoat(false);
 }
@@ -4259,6 +4308,7 @@ window.addEventListener("keydown", e => {
   else if (k === "Escape"){ tvPenClose(); }
   else if (k === "r" || k === "R"){ $("#bReveal").click(); }
   else if (k === "i" || k === "I"){ $("#bInfo").click(); }
+  else if (k === "j" || k === "J"){ openLobby(true); }
   else if (k === "n" || k === "N"){ $("#bNext").click(); }
   else if (k === "Home"){ tvPage(0); }
   else if (k === "End"){ tvPage(tvPages() - 1); }
@@ -4371,31 +4421,51 @@ function scoreStars(guess, actual){
 function starsOff(g, a){ return Math.pow(30, Math.abs(g - a)); }
 const SCORE_HOW_ETSY = "Up to 200 points each. Price: 100 for spot on, fewer the more times off you are (2× off ≈ 80, 10× ≈ 33), +50 within 10%, +50 more within 2%. Stars: 100 for spot on, 10 fewer for every tenth out, +50 within 0.1, +50 more for the exact tenth.";
 
+/* the room in the link that opened this page (the QR code, or an invite) */
+const linkRoom = () => ((location.hash.match(/^#join=([A-Z0-9]{4})$/i) || [])[1] || "").toUpperCase();
+/* A phone that came in by that link goes straight to the game: the only thing
+   it may have to ask is a name, and only the first time. */
+function openJoinLink(){
+  show("player"); renderPlayer();
+  if (linkRoom() && P.name) $("#pform").requestSubmit();
+}
+
 function renderPlayer(){
   const el = $("#playerInner");
   if (LIVE.code && LIVE.db && !LIVE.isHost){ renderLivePlayer(); return; }
 
   if (!P.game){
-    const hint = (location.hash.match(/#join=([A-Z0-9]{4})/i) || [])[1] || store.get("ds.room") || "";
+    const link = linkRoom();
     el.innerHTML =
-      '<h1>Join a game</h1>' +
-      '<p style="margin:.6rem 0 0;max-width:34ch">Four letters off the TV, or the long code the host sent you.</p>' +
-      '<div class="card">' +
-        '<label class="field"><span>Your name</span><input type="text" id="pname" value="' + esc(P.name) + '" placeholder="Who are you"></label>' +
-        '<label class="field"><span>Room or join code</span><input type="text" id="pcode" value="' + esc(hint.toUpperCase()) + '" placeholder="e.g. 7KQM"></label>' +
-        '<button class="btn solid" id="pjoin">Join</button>' +
-        '<p class="tiny" id="pjoinmsg" style="margin:.6rem 0 0"></p>' +
-      '</div>';
-    $("#pjoin").addEventListener("click", async () => {
-      const name = ($("#pname").value || "Anonymous").trim();
+      '<h1>' + (link ? "You’re nearly in" : "Join a game") + '</h1>' +
+      '<p style="margin:.6rem 0 0;max-width:34ch">' + (link ? "Joining room <b>" + esc(link) + "</b>. Who’s playing?" : "Four letters off the TV, or the long code the host sent you.") + '</p>' +
+      '<form class="card" id="pform" autocomplete="off">' +
+        '<label class="field"><span>Your name</span><input type="text" id="pname" maxlength="40" value="' + esc(P.name) + '" placeholder="Who are you"></label>' +
+        '<label class="field' + (link ? " hidden" : "") + '"><span>Room or join code</span><input type="text" id="pcode" value="' + esc(link || (store.get("ds.room") || "").toUpperCase()) + '" placeholder="e.g. 7KQM"></label>' +
+        '<button class="btn solid" id="pjoin">' + (link ? "Join the game" : "Join") + '</button>' +
+        (link ? ' <button type="button" class="btn sm ghost" id="pother">Different code</button>' : "") +
+        '<p class="tiny" id="pjoinmsg" role="status" style="margin:.6rem 0 0"></p>' +
+      '</form>';
+    const other = () => { $("#pcode").parentElement.classList.remove("hidden"); const o = $("#pother"); if (o) o.remove(); };
+    if (link) $("#pother").addEventListener("click", () => { other(); $("#pcode").value = ""; $("#pcode").focus(); });
+    $("#pform").addEventListener("submit", async e => {
+      e.preventDefault();
+      const name = ($("#pname").value.trim() || "Anonymous").slice(0, 40);
       const code = $("#pcode").value.trim();
       if (isBanned(name)){ $("#pname").value = ""; stopThat(); return; }
       P.name = name; store.set("ds.name", name);
 
       if (/^[A-Z0-9]{4}$/i.test(code)){
-        $("#pjoinmsg").textContent = "Joining\u2026";
+        const btn = $("#pjoin"), msg = $("#pjoinmsg");
+        btn.disabled = true;
+        msg.textContent = "Joining\u2026";
         const ok = await liveJoin(code, name);
-        if (!ok){ $("#pjoinmsg").textContent = "Couldn't reach that room."; return; }
+        if (!ok){
+          btn.disabled = false;
+          msg.textContent = LIVE.noRoom ? "There’s no game open with that code. Check the code on the host’s screen." : "Couldn’t reach that room. Check your signal and try again.";
+          if (LIVE.noRoom) other();
+          return;
+        }
         renderLivePlayer();
         return;
       }
@@ -5398,7 +5468,12 @@ function roomUrl(){
 }
 
 /* ---------- host ---------- */
-async function liveOpenRoom(quiet){
+function liveOpenRoom(quiet){
+  /* one at a time: two quick clicks must not open two rooms */
+  if (!LIVE.opening) LIVE.opening = liveOpenRoomNow(quiet).finally(() => { LIVE.opening = null; });
+  return LIVE.opening;
+}
+async function liveOpenRoomNow(quiet){
   quiet = quiet === true;
   const url = $("#liveUrl").value.trim() || LIVE.db || DB_URL;
   if (!url){ toast("Paste the database URL first"); return; }
@@ -5410,18 +5485,21 @@ async function liveOpenRoom(quiet){
   }
   await authToken();
 
+  const prev = LIVE.isHost ? LIVE.code : "";
   LIVE.code = randCode(4);
-
+  LIVE.pending = true;             /* no code on the screen until the room is really there */
   const ok = await dbPut("", {
     meta: hostTag({ opened: Date.now(), rounds: G.rounds.length }),
     now: { r: -1, phase: "lobby", title: "" }
   });
+  LIVE.pending = false;
   if (!ok){
     $("#liveState").textContent = "Couldn't reach that database — check the URL and the rules.";
-    LIVE.code = "";
+    LIVE.code = prev;
     return;
   }
   LIVE.isHost = true;
+  LIVE.state = {}; LIVE.tvNow = null; LIVE.resumeIdx = -1; LIVE.quietUid = "";
   store.set("ds.tvRoom", JSON.stringify({ room: LIVE.code, at: Date.now() }));
   $("#liveState").textContent = "Room open.";
   // if a round is already up on the TV, phones should land straight into it
@@ -5430,6 +5508,7 @@ async function liveOpenRoom(quiet){
   $("#liveRoom").classList.remove("hidden");
   $("#roomCode").textContent = LIVE.code;
   $("#roomUrl").textContent = roomUrl();
+  $("#roomQr").innerHTML = qrSvg(roomUrl());
   liveConnect(() => updateTally());
   updateTally();
   await tvBoardOpen();
@@ -5480,7 +5559,7 @@ async function liveResumeRoom(room){
     const now = await getJSON(gamePath("/now"));
     const i = now && now.uid ? G.rounds.findIndex(r => r.uid === now.uid) : -1;
     if (i >= 0 && /^(guessing|revealed)$/.test(now.phase)){
-      LIVE.resumeIdx = i; LIVE.quietUid = now.uid;
+      LIVE.resumeIdx = i; LIVE.quietUid = now.uid; LIVE.tvNow = now;
       st.textContent += " Start picks up at round " + (i + 1) + ".";
     }
   } catch (e){}
@@ -5488,6 +5567,7 @@ async function liveResumeRoom(room){
   $("#liveRoom").classList.remove("hidden");
   $("#roomCode").textContent = room;
   $("#roomUrl").textContent = roomUrl();
+  $("#roomQr").innerHTML = qrSvg(roomUrl());
   liveConnect(() => updateTally());
   updateTally();
   /* the board as it was: the pen phone stays paired */
@@ -5514,6 +5594,7 @@ function liveLockedCount(i){
 
 function updateTally(){
   renderSide();
+  drawLobby();
   const el = $("#liveTally");
   if (!el) return;
   /* in play the sidebar says it all */
@@ -5528,12 +5609,13 @@ function updateTally(){
 }
 
 async function liveAnnounceRound(){
-  if (!LIVE.code || !dbRoot()) return;
+  if (!LIVE.code || !dbRoot() || LIVE.pending) return;
   LIVE.isHost = true;
   const r = G.rounds[G.idx];
   /* the round a reopened room was already on: the phones are there already */
   if (LIVE.quietUid){ const q = LIVE.quietUid; LIVE.quietUid = ""; if (q === r.uid){ updateTally(); return; } }
-  await dbPut("/now", { r: G.idx, uid: r.uid, phase: "guessing", title: r.title, kind: r.kind });
+  LIVE.tvNow = { r: G.idx, uid: r.uid, phase: "guessing", title: r.title, kind: r.kind };
+  await dbPut("/now", LIVE.tvNow);
   updateTally();
 }
 
@@ -5549,9 +5631,14 @@ async function freshGuesses(uid){
   return have;
 }
 
-async function liveReveal(){
+function liveReveal(){
+  const p = liveRevealNow().catch(() => {}).then(() => { if (LIVE.revealing === p) LIVE.revealing = null; });
+  LIVE.revealing = p;
+  return p;
+}
+async function liveRevealNow(){
   if (!LIVE.isHost || !LIVE.code) return;
-  const idx = G.idx, r = G.rounds[idx];
+  const idx = G.idx, r = G.rounds[idx], shownAt = Date.now();
   if (!r) return;
   const guesses = await freshGuesses(r.uid);
   const scores = {};
@@ -5561,8 +5648,230 @@ async function liveReveal(){
   }
   let ok = await dbPut("/scores/" + r.uid, scores);
   /* moved on to the next round while the guesses came in: keep the scores, leave the phones on the new round */
-  if (ok && G.idx === idx) ok = await dbPut("/now", { r: idx, uid: r.uid, phase: "revealed", title: r.title, kind: r.kind, raised: r.raised, goal: r.goal });
-  if (!ok) toast("The phones didn’t get that reveal. Press R twice to send it again.");
+  if (ok && G.idx === idx){
+    LIVE.tvNow = { r: idx, uid: r.uid, phase: "revealed", title: r.title, kind: r.kind, raised: r.raised, goal: r.goal };
+    ok = await dbPut("/now", LIVE.tvNow);
+  }
+  if (!ok){ toast("The phones didn’t get that reveal. Press R twice to send it again."); return; }
+  /* this screen may have been offline, or a guess still in the air: count every
+     one locked in before the numbers went up here (phone clocks vary a little) */
+  const all = await freshGuesses(r.uid);
+  let more = false;
+  for (const pid in all){
+    const g = all[pid] || {};
+    if (scores[pid] !== undefined || !(Number(g.at) <= shownAt + 1500)) continue;
+    scores[pid] = scoreBoth(kindOf(r), g, r); more = true;
+  }
+  if (more) await dbPut("/scores/" + r.uid, scores);
+}
+
+/* ---------- the splash: scan this to play ----------
+   "Start the game" comes here first. The room opens by itself, and the QR code
+   is the room's own link, so a phone that scans it lands in this game. It comes
+   back mid-game (click the small one beside the screenshots, or J) for latecomers. */
+const LOB = { mid: false, busy: false, slow: false };
+async function openLobby(mid){
+  LOB.mid = mid === true;
+  show("lobby");
+  setGoat(kindOf(G.rounds[LOB.mid ? G.idx : 0]).id === "etsy");
+  drawLobby();
+  if (LOB.busy || (LIVE.code && LIVE.isHost)) return;
+  LOB.busy = true; LOB.slow = false;
+  drawLobby();
+  /* no signal: don't hold the game up for the phones */
+  const t = setTimeout(() => { LOB.slow = true; drawLobby(); }, 6000);
+  try {
+    const old = await lobbyLastRoom();
+    if (old) await liveResumeRoom(old);
+    if (!LIVE.code || !LIVE.isHost) await liveOpenRoom(true);
+    else if (LOB.mid || !$("#play").classList.contains("hidden")){
+      /* a round is already up here: the phones come to it */
+      LIVE.resumeIdx = -1; LIVE.quietUid = ""; LIVE.tvNow = null;
+      if (!$("#play").classList.contains("hidden")) liveAnnounceRound();
+    }
+  } catch (e){}
+  clearTimeout(t);
+  LOB.busy = false;
+  drawLobby();
+}
+/* This computer reloaded part-way through this same game: its phones are still
+   in the old room, so go back there rather than leave them behind. */
+async function lobbyLastRoom(){
+  const room = tvLastRoom();
+  if (!room) return "";
+  await authToken();
+  const at = dbRoot() + "/games/" + room;
+  try {
+    const got = await Promise.race([
+      Promise.all([getJSON(at + "/meta.json"), getJSON(at + "/now.json")]), sleep(5000).then(() => null)]);
+    const [meta, now] = got || [];
+    if (!meta || !now || meta.remote || (meta.host && meta.host !== AUTH.uid)) return "";
+    if (now.phase === "lobby") return Number(meta.rounds) === G.rounds.length ? room : "";
+    return /^(guessing|revealed)$/.test(now.phase) && G.rounds.some(r => r.uid === now.uid) ? room : "";
+  } catch (e){ return ""; }
+}
+function drawLobby(){
+  if ($("#lobby").classList.contains("hidden")) return;
+  const open = !!(LIVE.code && LIVE.isHost) && !LOB.busy;
+  const qr = open ? qrSvg(roomUrl()) : "";
+  const box = $("#lobQr"), sig = open ? LIVE.code + (qr ? "" : "-") : LOB.busy ? "busy" : "off";
+  if (box.dataset.sig !== sig){
+    box.dataset.sig = sig;
+    box.innerHTML = qr || (open ? "The QR code works when this page is opened from its web address, not as a file." : LOB.busy ? "Opening a room…" : "No connection, so no QR code.");
+  }
+  $("#lobTitle").textContent = open || LOB.busy ? "Scan to play" : "Phones can’t join yet";
+  $("#lobHow").textContent = open ? (qr ? "Point your phone’s camera at the code. It takes you straight into this game." : "Open the game on your phone, tap “Join on your phone” and type this.")
+    : LOB.busy ? (LOB.slow ? "Still trying to reach the database. You can start anyway: the room opens as soon as the signal is back." : "One moment…")
+    : "Couldn’t reach the database. Try again, or start without phones.";
+  $("#lobCode").textContent = open ? LIVE.code : "";
+  $("#lobUrl").textContent = open && qr ? roomUrl().replace(/^https?:\/\//, "") : "";
+  const who = open ? livePlayers().sort((a, b) => (a.joined || 0) - (b.joined || 0)) : [];
+  $("#lobCount").textContent = !open ? "" : who.length ? plural(who.length, "player") + " in" : "Nobody’s in yet";
+  $("#lobNames").innerHTML = who.map(p => { const n = displayName(p.id, p.name); return "<span>" + esc(n === null ? "nope" : n) + "</span>"; }).join("");
+  $("#lobNew").textContent = open ? "Fresh room" : "Try again";
+  $("#lobNew").classList.toggle("hidden", LOB.busy || LOB.mid);
+  $("#lobBack").textContent = LOB.mid ? "‹ Back to the game" : "‹ Rounds";
+  const go = $("#lobStart");
+  go.disabled = LOB.busy && !LOB.slow;
+  go.textContent = LOB.mid ? "Back to the game"
+    : open && LIVE.resumeIdx >= 0 ? "Carry on at round " + (LIVE.resumeIdx + 1)
+    : open || !(LOB.slow || !LOB.busy) ? "Start round 1" : "Start without phones";
+}
+function lobbyGo(){
+  if ($("#lobStart").disabled || !G.rounds.length) return;
+  show("play");
+  if (LOB.mid){ setGoat(kindOf(G.rounds[G.idx]).id === "etsy"); requestAnimationFrame(tvRelayout);
+    if (LIVE.code && LIVE.isHost && !LIVE.tvNow) liveAnnounceRound();      /* the room opened just now, mid-round */
+    renderSide();
+    return;
+  }
+  /* a reopened room carries on from the round it was on */
+  const i = (LIVE.code && LIVE.isHost && LIVE.resumeIdx >= 0 && LIVE.resumeIdx < G.rounds.length) ? LIVE.resumeIdx : 0;
+  LIVE.resumeIdx = -1;
+  loadRound(i);
+}
+$("#lobStart").addEventListener("click", lobbyGo);
+$("#lobBack").addEventListener("click", () => { if (LOB.mid) lobbyGo(); else { openIntake("Your game"); renderRoundList(true); } });
+$("#lobNew").addEventListener("click", async () => {
+  if (LIVE.code && LIVE.isHost){ await liveOpenRoom(false); drawLobby(); } else openLobby(false);
+});
+$("#tvSide").addEventListener("click", e => { if (e.target.closest("[data-qr]")) openLobby(true); });
+window.addEventListener("keydown", e => {
+  if ($("#lobby").classList.contains("hidden") || e.repeat) return;
+  if (e.key === "Escape" && LOB.mid) lobbyGo();
+  else if (e.key === "Enter" && !/^BUTTON$/.test(document.activeElement.tagName)) lobbyGo();
+});
+
+/* ---------- QR codes ----------
+   Drawn here rather than by a web service, so the room's link goes nowhere else
+   and there's nothing to load. Byte mode, error correction M, versions 1–10
+   (up to 213 characters). "" if the text is too long or this page has no web address. */
+const QR_M = [[10,16],[16,28],[26,44],[18,32,32],[24,43,43],[16,27,27,27,27],[18,31,31,31,31],[22,38,38,39,39],[22,36,36,36,37,37],[26,43,43,43,43,44]];
+const QR_AL = [[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+function qrMatrix(text){
+  const bytes = new TextEncoder().encode(text);
+  const v = QR_M.findIndex((b, i) => b.slice(1).reduce((x, y) => x + y, 0) >= bytes.length + (i > 8 ? 3 : 2)) + 1;
+  if (!v) return null;
+  const [ecN, ...sizes] = QR_M[v - 1], total = sizes.reduce((x, y) => x + y, 0);
+  /* the data, as bits, then bytes */
+  let bits = "0100" + bytes.length.toString(2).padStart(v > 9 ? 16 : 8, "0");
+  bytes.forEach(b => { bits += b.toString(2).padStart(8, "0"); });
+  bits += "0".repeat(Math.min(4, total * 8 - bits.length));
+  bits += "0".repeat((8 - bits.length % 8) % 8);
+  const data = bits.match(/.{8}/g).map(b => parseInt(b, 2));
+  for (let pad = 0xEC; data.length < total; pad ^= 0xEC ^ 0x11) data.push(pad);
+  /* Reed–Solomon, block by block */
+  const exp = [], log = [];
+  for (let i = 0, x = 1; i < 255; i++){ exp[i] = x; log[x] = i; x <<= 1; if (x > 255) x ^= 0x11D; }
+  const mul = (a, b) => a && b ? exp[(log[a] + log[b]) % 255] : 0;
+  let gen = [1];
+  for (let i = 0; i < ecN; i++){
+    const g = gen.concat(0);
+    gen.forEach((c, k) => { g[k + 1] ^= mul(c, exp[i]); });
+    gen = g;
+  }
+  let at = 0;
+  const blocks = sizes.map(n => {
+    const d = data.slice(at, at += n), rem = d.concat(Array(ecN).fill(0));
+    for (let i = 0; i < n; i++){ const f = rem[i]; if (f) gen.forEach((c, k) => { rem[i + k] ^= mul(c, f); }); }
+    return { d: d, e: rem.slice(n) };
+  });
+  const out = [];
+  for (let i = 0; i < Math.max(...sizes); i++) blocks.forEach(b => { if (i < b.d.length) out.push(b.d[i]); });
+  for (let i = 0; i < ecN; i++) blocks.forEach(b => out.push(b.e[i]));
+  /* the fixed patterns */
+  const N = 17 + 4 * v;
+  const m = Array.from({ length: N }, () => Array(N).fill(0)), fixed = Array.from({ length: N }, () => Array(N).fill(false));
+  const set = (r, c, on) => { if (r >= 0 && c >= 0 && r < N && c < N){ m[r][c] = on ? 1 : 0; fixed[r][c] = true; } };
+  for (let i = 0; i < N; i++){ set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  [[3, 3], [3, N - 4], [N - 4, 3]].forEach(([r, c]) => {
+    for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++){ const k = Math.max(Math.abs(y), Math.abs(x)); set(r + y, c + x, k !== 2 && k !== 4); }
+  });
+  const al = QR_AL[v - 1], end = al[al.length - 1];
+  al.forEach(r => al.forEach(c => {
+    if ((r === 6 && c === 6) || (r === 6 && c === end) || (r === end && c === 6)) return;
+    for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) set(r + y, c + x, Math.max(Math.abs(y), Math.abs(x)) !== 1);
+  }));
+  const format = mask => {
+    let rem = mask;                                   /* level M is 00, so the data is just the mask */
+    for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+    const f = ((mask << 10) | rem) ^ 0x5412, bit = i => (f >> i) & 1;
+    for (let i = 0; i < 6; i++) set(i, 8, bit(i));
+    set(7, 8, bit(6)); set(8, 8, bit(7)); set(8, 7, bit(8));
+    for (let i = 9; i < 15; i++) set(8, 14 - i, bit(i));
+    for (let i = 0; i < 8; i++) set(8, N - 1 - i, bit(i));
+    for (let i = 8; i < 15; i++) set(N - 15 + i, 8, bit(i));
+    set(N - 8, 8, 1);
+  };
+  format(0);
+  if (v > 6){
+    let rem = v;
+    for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1F25);
+    const f = (v << 12) | rem;
+    for (let i = 0; i < 18; i++){ const a = N - 11 + i % 3, b = Math.floor(i / 3); set(b, a, (f >> i) & 1); set(a, b, (f >> i) & 1); }
+  }
+  /* the data, zigzagging up and down two columns at a time */
+  let k = 0;
+  for (let c = N - 1, up = true; c > 0; c -= 2, up = !up){
+    if (c === 6) c--;
+    for (let i = 0; i < N; i++) for (const x of [c, c - 1]){
+      const r = up ? N - 1 - i : i;
+      if (!fixed[r][x]){ m[r][x] = (out[k >> 3] >> (7 - (k & 7))) & 1; k++; }
+    }
+  }
+  /* the mask that leaves the fewest confusing patterns */
+  const MASK = [(r, c) => (r + c) % 2, r => r % 2, (r, c) => c % 3, (r, c) => (r + c) % 3, (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2,
+    (r, c) => r * c % 2 + r * c % 3, (r, c) => (r * c % 2 + r * c % 3) % 2, (r, c) => ((r + c) % 2 + r * c % 3) % 2];
+  const flip = f => { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!fixed[r][c] && !f(r, c)) m[r][c] ^= 1; };
+  const cost = () => {
+    let p = 0, dark = 0;
+    for (const g of [m, m[0].map((_, c) => m.map(row => row[c]))]) for (const row of g){
+      const s = row.join("");
+      (s.match(/0{5,}|1{5,}/g) || []).forEach(x => { p += x.length - 2; });
+      for (let i = 0; i + 11 <= N; i++) if (/^(10111010000|00001011101)/.test(s.slice(i, i + 11))) p += 40;
+    }
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++){
+      dark += m[r][c];
+      if (r && c && m[r][c] === m[r - 1][c] && m[r][c] === m[r][c - 1] && m[r][c] === m[r - 1][c - 1]) p += 3;
+    }
+    return p + Math.floor(Math.abs(dark * 20 / (N * N) - 10)) * 10;
+  };
+  let best = 0, low = Infinity;
+  MASK.forEach((f, i) => { flip(f); format(i); const p = cost(); if (p < low){ low = p; best = i; } flip(f); });
+  flip(MASK[best]); format(best);
+  return m;
+}
+const QR_SEEN = { text: "", svg: "" };
+function qrSvg(text){
+  if (!/^https?:/.test(text)) return "";
+  if (QR_SEEN.text === text) return QR_SEEN.svg;
+  const m = qrMatrix(text);
+  let d = "";
+  if (m) m.forEach((row, r) => row.forEach((on, c) => { if (on) d += "M" + (c + 4) + " " + (r + 4) + "h1v1h-1z"; }));
+  const n = m ? m.length + 8 : 0;
+  QR_SEEN.text = text;
+  QR_SEEN.svg = m ? '<svg class="qr" role="img" aria-label="QR code to join this game" viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h' + n + "v" + n + 'H0z"/><path fill="#000" d="' + d + '"/></svg>' : "";
+  return QR_SEEN.svg;
 }
 
 /* ---------- names on the TV ---------- */
@@ -5611,8 +5920,14 @@ const RES = { timers: [] };
 function resClear(){ RES.timers.forEach(clearTimeout); RES.timers = []; }
 function later(fn, ms){ RES.timers.push(setTimeout(fn, RES.squash ? 0 : ms)); }
 
-function openResults(){
+async function openResults(){
   show("results");
+  /* the last reveal may still be on its way: its points count before anyone wins */
+  if (LIVE.revealing){
+    $("#resStage").innerHTML = '<div class="res-inner"><h1 class="res-h">Adding it all up…</h1></div>';
+    await Promise.race([LIVE.revealing, sleep(6000)]);      /* no signal: carry on with what's here */
+    if ($("#results").classList.contains("hidden")) return;
+  }
   runResults();
 }
 
@@ -5717,6 +6032,8 @@ $("#resBack").addEventListener("click", () => {
   resClear();
   finClear();
   show("play");
+  /* the phones come back to the round too, instead of sitting on the winner */
+  if (LIVE.isHost && LIVE.code && LIVE.tvNow) dbPut("/now", LIVE.tvNow);
   requestAnimationFrame(tvRelayout);
 });
 $("#resMenu").addEventListener("click", () => { resClear(); finClear(); show("menu"); });
@@ -6139,11 +6456,18 @@ async function liveJoin(code, name){
   LIVE.state = {};
   rpReset();
   await authToken();     /* signed in first, so the entry goes under this account */
+  /* a mistyped or finished room would otherwise be created empty, and the phone would wait in it forever */
+  LIVE.noRoom = false;
+  try {
+    if (!(await getJSON(gamePath("/meta")))){ LIVE.noRoom = true; LIVE.code = ""; return false; }
+  } catch (e){ LIVE.code = ""; return false; }
   /* back in a room this phone was already in: keep its place in the join order */
   const was = await getJSON(gamePath("/players/" + LIVE.pid)).catch(() => null);
   const ok = await dbPut("/players/" + LIVE.pid, { name: name, joined: (was && Number(was.joined)) || Date.now() });
-  if (!ok) return false;
+  if (!ok){ LIVE.code = ""; return false; }
   store.set("ds.room", LIVE.code);
+  /* so a refresh comes back to this room, not to an older link's */
+  if (linkRoom() && linkRoom() !== LIVE.code) history.replaceState(null, "", "#join=" + LIVE.code);
   store.set("ds.roomAt", String(Date.now()));
   store.set("ds.name", name);
   liveConnect(() => renderLivePlayer());
@@ -9641,7 +9965,11 @@ function rpReveal(now, state){
           '<div><span class="lbl">' + (K.b.past || K.b.label) + '</span><b class="goal">' + K.b.fmt(goal) + '</b></div></div>' +
           '<p class="rv-verdict">' + esc(K.verdict(raised, goal)) + '</p>';
   if (mine){
-    const pts = scoreBoth(K, mine, { raised: raised, goal: goal });
+    /* what the host counted, so the phone and the TV always agree; a guess that
+       arrived after the reveal (a phone with no signal) isn't in there */
+    const row = (state.scores || {})[now.uid] || {}, counted = row[LIVE.pid] !== undefined;
+    const pts = Number(row[LIVE.pid]) || 0;
+    if (!counted) h += '<p class="tiny" style="margin:.5rem 0 0">Your guess arrived after the reveal, so it didn’t count.</p>';
     h += '<div class="rv-mine"><span>You said ' + K.a.fmt(mine.raised) + ' and ' + K.b.fmt(mine.goal) + '</span><b>+' + pts + '</b></div>';
   } else {
     h += '<div class="rv-mine"><span>You sat this one out.</span><b>+0</b></div>';
@@ -9899,7 +10227,8 @@ function hostRender(force){
   /* the room */
   let h = '<div class="card hs-roomcard"><div class="hs-phase">Room code</div>' +
           '<div class="hs-code">' + esc(LIVE.code) + '</div>' +
-          '<p class="tiny" style="margin:.2rem 0 0">Send friends the invite link, or have them open the game and tap <b>Join on your phone</b>.</p>' +
+          '<div class="qr-sm">' + qrSvg(roomUrl()) + '</div>' +
+          '<p class="tiny" style="margin:.2rem 0 0">Friends can scan this. Or send them the invite link, or have them open the game and tap <b>Join on your phone</b>.</p>' +
           '<button class="btn sm" id="hsInvite" style="margin-top:.6rem">Share the invite link</button>' +
           '<div class="chips">' + (pids.length ? pids.map(p => '<span class="hchip">' + esc(nm(p)) + '</span>').join("") : '<span class="tiny">Nobody has joined yet.</span>') + '</div></div>';
 
@@ -11285,7 +11614,7 @@ function renderSide(){
   const el = $("#tvSide");
   if (!el) return;
   const rd = G.rounds[G.idx];
-  if (!LIVE.isHost || !LIVE.code || !rd){
+  if (!LIVE.isHost || !LIVE.code || LIVE.pending || !rd){
     if (!el.classList.contains("hidden")){ el.classList.add("hidden"); requestAnimationFrame(tvRelayout); }
     return;
   }
@@ -11294,7 +11623,8 @@ function renderSide(){
   const players = livePlayers().sort((a, b) => (a.joined || 0) - (b.joined || 0));
   const locked = (LIVE.state.guesses || {})[rd.uid] || {};
   const inN = players.filter(p => locked[p.id]).length;
-  let h = '<div class="sd-join"><span>Join on your phone</span><b>' + esc(LIVE.code) + '</b></div>' +
+  let h = '<div class="sd-join"><span>Join on your phone</span><b>' + esc(LIVE.code) + '</b>' +
+          (qrSvg(roomUrl()) ? '<button type="button" class="sd-qr" data-qr title="Make it bigger (J)" aria-label="Show the join code full screen">' + qrSvg(roomUrl()) + '</button>' : "") + '</div>' +
           '<div class="sd-count"><b>' + inN + '</b> of ' + players.length + ' locked in</div><ul class="sd-list">';
   if (!players.length) h += '<li class="sd-none">Nobody yet.</li>';
   for (const p of players){
@@ -11761,14 +12091,7 @@ drop.addEventListener("drop", e => {
   else toast("PDFs only");
 });
 
-$("#start").addEventListener("click", () => {
-  if (!G.rounds.length) return;
-  show("play");
-  /* a reopened room carries on from the round it was on */
-  const i = (LIVE.code && LIVE.isHost && LIVE.resumeIdx >= 0 && LIVE.resumeIdx < G.rounds.length) ? LIVE.resumeIdx : 0;
-  LIVE.resumeIdx = -1;
-  loadRound(i);
-});
+$("#start").addEventListener("click", () => { if (G.rounds.length) openLobby(false); });
 $("#addMore").addEventListener("click", () => $("#file").click());
 $("#reviewBtn").addEventListener("click", () => {
   let first = G.rounds.findIndex(r => !r.reviewed);
@@ -11798,6 +12121,13 @@ if (CR.code && !crewList().some(c => c.code === CR.code)) crewRemember(CR.code);
 /* the chats are the front door: show them straight away, not the game menu,
    while the saved sign-in comes back */
 if (!location.hash && !/[?&]oobCode=/.test(location.search)) show("menu");
+/* scanned the code: the game straight away, not the menu while the sign-in comes back */
+const byLink = /^#join=/i.test(location.hash) && !/[?&]oobCode=/.test(location.search);
+if (byLink) openJoinLink();
+/* the link opened in a tab that's already running the game only changes the address */
+window.addEventListener("hashchange", () => {
+  if (linkRoom() && linkRoom() !== LIVE.code && !LIVE.isHost) location.reload();
+});
 /* where the app opens, once the saved sign-in is back (a few seconds at most) */
 authBoot().then(() => {
 const crewHash = (location.hash.match(/^#crew=([A-Z0-9]{6})/i) || [])[1];
@@ -11805,8 +12135,8 @@ if (/[?&]oobCode=/.test(location.search)){
   show("crew"); emailLanding();          /* back from the sign-in link in an email */
 } else if (crewHash){
   openCrew(crewHash.toUpperCase());
-} else if (/^#join=/i.test(location.hash)){
-  show("player"); renderPlayer();
+} else if (byLink){
+  /* already there */
 } else if (/^#pen=/i.test(location.hash)){
   openPen((location.hash.match(/^#pen=([A-Z0-9]{6})/i) || [])[1] || "");
 } else if (location.hash === "#new"){
@@ -11818,16 +12148,15 @@ if (/[?&]oobCode=/.test(location.search)){
 } else if (location.hash === "#games"){
   show("menu"); drawLiveBanner();
 } else {
-  /* for now the site opens to the game; the chats are door 01 on the menu */
-  show("menu"); drawLiveBanner();
+  /* for now the site opens to the game; the chats are door 01 on the menu. The menu
+     is up already: someone quick may have opened a door by now, so leave them there */
+  drawLiveBanner();
 }
 menuCrew();
 if (CR.code && !CR.es) crewConnect();
 /* reloaded mid-game: back into the room */
-const joinHash = ((location.hash.match(/^#join=([A-Z0-9]{4})/i) || [])[1] || "").toUpperCase();
 if (!/[?&]oobCode=/.test(location.search) && !LIVE.code &&
-    (!location.hash || location.hash === "#games" || location.hash === "#player" ||
-     (joinHash && joinHash === String(store.get("ds.room") || "").toUpperCase()))){
+    (!location.hash || location.hash === "#games" || location.hash === "#player")){
   liveRejoin().catch(() => {});
 }
 });
@@ -11861,7 +12190,7 @@ window.DS = window.REDACTED = {
   imageRegions: imageRegions, MONEY_RE: MONEY_RE, clamp: clamp, money: money,
   sliceAt: sliceAt, contentGaps: contentGaps,
   /* the board, for poking at from the console */
-  TVB: TVB, PN: PN, RB: RB, RPB: RPB, BS: BS, LIVE: LIVE, CAP: CAP
+  TVB: TVB, PN: PN, RB: RB, RPB: RPB, BS: BS, LIVE: LIVE, CAP: CAP, qrMatrix: qrMatrix
 };
 
 /* the wordmark bar slides off once, on load — the only decoration that moves */
