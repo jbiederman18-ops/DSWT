@@ -61,9 +61,8 @@ The same game with Etsy listings. Everyone guesses the **price** and the
 - It uses the item's own average if the page gives one, otherwise the first
   rating it finds (which may be the shop's). Check both answers on the rounds
   screen, and pick listings that have reviews.
-- **Price** scores on the usual "how many times off" curve. **Stars** score 100
-  for spot on, 10 fewer per tenth of a star, +50 within 0.1 and +50 more for the
-  exact tenth.
+- **Price** scores on the usual "how many times off" curve. **Stars** score 1,000
+  for spot on, 100 fewer per tenth of a star.
 - Live rooms, remote games, join codes, cloud saves and drawing all work the same,
   and one game can mix listings and campaigns: each PDF is read as whichever
   door you came in by. The red and gold look comes and goes with the rounds.
@@ -559,25 +558,34 @@ gets, and phones never download anyone's push subscription.
 
 With a live room open, everyone's name sits in the sidebar on the TV, ticked the moment that phone locks in.
 
-**Scoring.** Each round has two numbers, and each is worth up to 200 points
-(400 a round). A guess is judged by how many *times* off it is, not by how many
-dollars, so being double on a $3,000 campaign costs the same as being double on
-a $3 million one, and too high costs the same as too low.
+**Scoring.** Closest overall wins. Each round has two numbers, and each is worth
+up to 1,000 points (2,000 a round). A guess is judged by how many *times* off it
+is, not by how many dollars, so being double on a $3,000 campaign costs the same
+as being double on a $3 million one, and too high costs the same as too low.
 
 | How far off | Points |
 |---|---|
-| Spot on | 200 |
-| Within 2% | about 199 |
-| Within 10% | about 148 |
-| 2× off (either way) | about 80 |
-| 5× off | about 53 |
-| 10× off | about 33 |
+| Spot on | 1,000 |
+| 2% off | about 994 |
+| 10% off | about 972 |
+| 2× off (either way) | about 796 |
+| 5× off | about 527 |
+| 10× off | about 323 |
 | 30× off or worse | 0 |
 
+The slide is smooth, with no bonus zones: a closer guess never scores less than
+a further one, and landing just inside a cutoff can't swing the game. Missing a
+round scores 0 for it.
+
 Anything under about $100 counts as next to nothing, so a campaign that raised
-**$0** scores like any other: guessing $0 is perfect, $50 still gets 88,
-$1,000 gets 29, and $3,000 or more gets nothing. Phones show this rule under everyone's guesses after
+**$0** scores like any other: guessing $0 is perfect, $50 still gets 881,
+$1,000 gets 295, and $3,000 or more gets nothing. Phones show this rule under everyone's guesses after
 each reveal.
+
+Once a round's answers are up, its guesses are final: going back to it on the TV
+shows it as revealed, and revealing it again only re-scores the original guesses
+(handy if you corrected an answer). To play the same rounds again from scratch,
+use **Fresh room**.
 
 On the last round the **Next round** button becomes **Final results** (there's also a **Results** button any time). The TV counts the table up from last place with the top spot hidden. Then the lights go down, spotlights sweep and a drumroll builds under "And the winner is…". On the boom the screen flashes and shakes, a cymbal crashes and a brass fanfare plays. The winner's name slams in, enormous and gold, with a crown dropping onto it. Light rays spin, marquee bulbs chase round the edge, confetti cannons fire from the corners, fireworks go up and the points count up. Second and third rise on a podium, then the awards: **Sharpest guess**, **Wildest guess** and the **Wooden spoon**. Spooky mode does it in pumpkin and purple, with bats.
 
