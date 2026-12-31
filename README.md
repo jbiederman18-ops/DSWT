@@ -165,7 +165,7 @@ joined, ticking each name the moment they lock in. It never shows guesses or
 amounts.
 
 Keyboard: `→` / `Space` next screenshots · `←` back · `Home` `End` · `1` `2` `3`
-or `V` how many side by side · `R` reveal · `I` info card · `N` next round.
+or `V` how many side by side · `R` reveal · `I` info card · `N` next round · `J` the QR code.
 
 The bar along the bottom has the pens (black, blue, red, green), a
 highlighter, an eraser that removes a whole line at a touch, undo (your own last
@@ -205,8 +205,20 @@ Everyone guesses on their phone while the TV shows the slides. The TV shows a
 quiet `3/8 in` tally in the corner so you know when the room is ready.
 
 **It is already set up.** A database is baked into the app, so there is nothing
-to configure: click **Live play…**, then **Open a room**, and read the
-four-letter code out to the room. Players just tap **Join a game** and type it.
+to configure: click **Start the game**. A room opens and a splash screen shows a
+big **QR code**. Players point their phone's camera at it, type a name (only the
+first time) and they're in this game. Their names appear on the splash as they
+arrive; press **Start round 1** (or Enter) when everyone's there.
+
+- Latecomers scan the small code in the sidebar. Click it, or press `J`, to put
+  the big one back up without disturbing the round.
+- No camera? Open the page, tap **Join on your phone** and type the four letters.
+- No internet? The splash lets you start without phones, and the room opens by
+  itself when the signal is back.
+- If the computer reloads mid-game, load the saved game and click **Start the
+  game**: it returns to the same room and round, with everyone still in it.
+- The code is drawn by the page itself, and only works when the page is open
+  from its web address (not as a file).
 
 If you want to point it at your own database instead, there is a URL field in
 that same panel. Create a project at <https://console.firebase.google.com>, add
