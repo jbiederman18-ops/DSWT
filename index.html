@@ -715,6 +715,27 @@ body.spooky .ph-fin .wname span{background-image:linear-gradient(100deg,#ffe0b8 
 .pf-me{font-weight:700;font-size:1.15rem;color:#efe6cf}
 .ph-fin .hint{margin-top:1.6rem;font-size:.85rem;color:#a99f86}
 
+/* ============================================================
+   YEAR OF THE FIRE GOAT (the Etsy mode): lacquer red and gold on the
+   game screens while a listing is up. Steps in front of spooky mode.
+   ============================================================ */
+.mi.goat .mk{background:#C4260F !important;color:#FFD66B !important}
+body.goat :is(#intake,#check,#gm,#play,#results,#player,#rplayer,#host,#pen){
+  --paper:#FFF4E3; --paper-deep:#F7E2C4; --card:#FFFCF5;
+  --ink:#2A0907; --ink-soft:#80524A;
+  --marker:#F7B52C; --marker-deep:#B92A0C; --hl:#FFE3A3;
+  --stamp:#C8102E; --rule:rgba(42,9,7,.16);
+}
+body.goat #play{background:#1C0504}
+body.goat .tv-side{background:linear-gradient(180deg,#3A0A07,#1C0504);border-left-color:var(--marker)}
+body.goat .reveal{background:radial-gradient(circle at 50% 42%,#8E1A0B 0,#4A0C07 45%,#1C0504 100%)}
+body.goat .reveal .lbl{color:#F3C9A0}
+body.goat .reveal .verdict{color:#FFE9CC}
+body.goat .rv-card :is(.lbl,.rv-verdict),body.goat .rp-dock label span{color:#F3C9A0}
+body.goat #results{background:radial-gradient(ellipse at 50% 0,#7A160A 0,#1C0504 60%)}
+body.goat .winner.fin.boom,body.goat .ph-fin.go{background:radial-gradient(ellipse at 50% 45%,#8E1A0B 0,#3A0A07 50%,#120302 100%)}
+.reveal .rbats.goats i{width:auto;height:auto;font-style:normal;font-size:clamp(2rem,5vw,4rem);line-height:1}
+
 /* phone: final standings */
 .ph-win{text-align:center}
 .ph-win .wl{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
@@ -1769,20 +1790,24 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
         <span class="mk">02</span>
         <span class="mt"><b>Start a new game</b><em>Drop in campaign pages saved as PDFs, one per round, then capture the screenshots to show.</em></span>
       </button>
-      <button class="mi" id="miLoad">
+      <button class="mi goat" id="miGoat">
         <span class="mk">03</span>
+        <span class="mt"><b>ESTY Year of the Fire GOAT 🐐🔥</b><em>(Working title.) Real Etsy listings instead of campaigns. Everyone guesses the price and the average star rating.</em></span>
+      </button>
+      <button class="mi" id="miLoad">
+        <span class="mk">04</span>
         <span class="mt"><b>Load a saved game</b><em>Six characters, and a game you built on another computer comes back.</em></span>
       </button>
       <button class="mi" id="miJoin">
-        <span class="mk">04</span>
+        <span class="mk">05</span>
         <span class="mt"><b>Join on your phone</b><em>Playing, not hosting? Four letters from the host and you're in.</em></span>
       </button>
       <button class="mi" id="miHost">
-        <span class="mk">05</span>
+        <span class="mk">06</span>
         <span class="mt"><b>Host a remote game</b><em>Friends far away? Publish a game you built, then show your screenshots and draw on them while everyone guesses on their own phone and argues in the chat.</em></span>
       </button>
       <button class="mi" id="miPen">
-        <span class="mk">06</span>
+        <span class="mk">07</span>
         <span class="mt"><b>Draw on the TV</b><em>Hosting in the room? Your phone draws on the screenshots up on the TV and steps through them.</em></span>
       </button>
     </nav>
@@ -1803,15 +1828,16 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
 
     <div class="drop" id="drop">
       <h2>Drop your PDFs here</h2>
-      <p>All of them at once. Each file becomes a round; then you check the blackouts and capture the screenshots for each one.</p>
+      <p id="dropNote">All of them at once. Each file becomes a round; then you check the blackouts and capture the screenshots for each one.</p>
       <button class="btn solid" id="pick">Choose files</button>
       <input type="file" id="file" accept="application/pdf" multiple class="hidden">
     </div>
 
+    <p class="tiny hidden" id="goatNote" style="margin:0 0 1rem">Every price, discount and star rating written on the page gets blacked out, on this listing and any others shown around it. <b>Drawn stars have no text to find</b>, so look for any still showing while you pick screenshots, and cover them with ▮ Blackout. Choose listings that have reviews.</p>
     <div class="opts">
-      <label class="opt"><input type="checkbox" id="optBand" checked><span>Cover the whole stats strip, including the progress bar — not just the words.</span></label>
-      <label class="opt"><input type="checkbox" id="optAllMoney"><span>Also hide every other dollar amount over $1,000 in the body copy. Slower to read, but nobody does the arithmetic.</span></label>
-      <label class="opt"><input type="checkbox" id="optImgs" checked><span>Pull out the campaign's own photos for the info card.</span></label>
+      <label class="opt ks-only"><input type="checkbox" id="optBand" checked><span>Cover the whole stats strip, including the progress bar — not just the words.</span></label>
+      <label class="opt ks-only"><input type="checkbox" id="optAllMoney"><span>Also hide every other dollar amount over $1,000 in the body copy. Slower to read, but nobody does the arithmetic.</span></label>
+      <label class="opt"><input type="checkbox" id="optImgs" checked><span>Pull out the page's own photos for the info card.</span></label>
     </div>
 
     <p class="tiny" style="margin:-.6rem 0 1.4rem">Keep this game for another computer: <button class="btn sm ghost" id="cloudBtn">Cloud save &amp; load…</button></p>
@@ -1924,8 +1950,8 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
     <span class="rl" id="gmRoundLabel">Round 1</span>
     <button id="gmNextRound" title="Next round">›</button>
     <input type="text" id="gmTitle" style="flex:1;min-width:11em" aria-label="Round title">
-    <span class="lbl">Raised</span><input type="text" id="gmRaised" style="width:7.5em" aria-label="Amount raised">
-    <span class="lbl">Goal</span><input type="text" id="gmGoal" style="width:7.5em" aria-label="Funding goal">
+    <span class="lbl" id="gmLblA">Raised</span><input type="text" id="gmRaised" style="width:7.5em" aria-label="Amount raised">
+    <span class="lbl" id="gmLblB">Goal</span><input type="text" id="gmGoal" style="width:7.5em" aria-label="Funding goal">
     <button id="gmBlackout">Blackout…</button>
     <button id="gmPreview">Preview</button>
     <button id="gmBack">All rounds</button>
@@ -2362,11 +2388,20 @@ applyLook();
 /* ---------- Halloween ("spooky mode") for the game screens: on unless switched off ---------- */
 function applySpooky(){
   const on = store.get("ds.spooky") !== "off";
-  document.body.classList.toggle("spooky", on);
+  document.body.classList.toggle("spooky", on && !document.body.classList.contains("goat"));
   const b = document.getElementById("spookyTog");
   if (b) b.textContent = on ? "🎃 Spooky mode is on · turn it off" : "Turn spooky mode back on 🎃";
 }
 const isSpooky = () => document.body.classList.contains("spooky");
+/* the Fire GOAT look, on while an Etsy listing is being built or played */
+function setGoat(on){
+  on = !!on;
+  if (document.body.classList.contains("goat") === on) return;
+  document.body.classList.toggle("goat", on);
+  applySpooky();
+}
+const isGoat = () => document.body.classList.contains("goat");
+const crownIcon = () => isGoat() ? "🐐" : isSpooky() ? "🎃" : "👑";
 applySpooky();
 document.getElementById("spookyTog").addEventListener("click", () => {
   store.set("ds.spooky", isSpooky() ? "off" : "on");
@@ -2376,6 +2411,7 @@ document.getElementById("spookyTog").addEventListener("click", () => {
 /* ---------- state ---------- */
 const G = {
   rounds: [],        // {id,title,creator,facts,claims,flags,shots,tiles,pageW,pageH,scale,boxes,raised,goal,src}
+  kind: "ks",        // what newly dropped PDFs are: "ks" (a campaign) or "etsy" (a listing)
   idx: 0,
   panel: 0,
   syncUrl: "",
@@ -2555,6 +2591,244 @@ function findFunding(segs){
     });
   }
   return { raised, goal, raisedTok, goalTok };
+}
+
+/* ============================================================
+   2b. THE TWO KINDS OF ROUND
+   A round is a crowdfunding campaign ("ks", also when nothing is
+   said) or an Etsy listing ("etsy"). Either way it has two answers,
+   always stored as `raised` and `goal`: the database rules, saved
+   games and phones all use those names. For a listing,
+       raised = the price,   goal = the average rating in stars.
+   Everything that reads, shows or scores an answer goes through
+   kindOf(round), so one game can mix the two.
+   ============================================================ */
+const num = v => (v === null || v === undefined || v === "") ? NaN : Number(v);
+const fmtBig = n => isFinite(num(n)) ? money(num(n)) : "\u2014";
+const fmtPrice = n => {
+  n = num(n);
+  if (!isFinite(n)) return "\u2014";
+  const cents = Math.abs(n - Math.round(n)) > 0.004;
+  return "$" + n.toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
+};
+const fmtStars = n => {
+  n = num(n);
+  if (!isFinite(n)) return "\u2014";
+  const two = n.toFixed(2);
+  return (two.endsWith("0") ? n.toFixed(1) : two) + "\u2605";
+};
+/* "4.8", "4,8", "4.8 stars": anything from 1 to 5 */
+function readStars(str){
+  const m = String(str).replace(",", ".").match(/\d+(?:\.\d+)?/);
+  const v = m ? parseFloat(m[0]) : NaN;
+  return v >= 1 && v <= 5 ? v : null;
+}
+const KINDS = {
+  ks: {
+    id: "ks", noun: "campaign", by: "Creator", game: "DICKSHARTER",
+    a: { tag: "raised", short: "Raised", label: "Has raised", gm: "Raised", ph: "$", fmt: fmtBig, read: readAmount, score: scoreGuess, off: timesOff, said: " raised" },
+    b: { tag: "goal", short: "Asked", label: "Requesting", past: "Was asking", ask: "Asking for", gm: "Goal", ph: "$", fmt: fmtBig, read: readAmount, score: scoreGuess, off: timesOff, said: " asking" },
+    need: "Both numbers, please",
+    pair: (a, b) => a + " raised, " + b + " asked",
+    result: (a, b) => a + " raised of " + b,
+    verdict: verdictFor,
+    how: () => SCORE_HOW
+  },
+  etsy: {
+    id: "etsy", noun: "listing", by: "Shop", game: "ESTY YEAR OF THE FIRE GOAT (WORKING TITLE)",
+    a: { tag: "price", short: "Price", label: "Price", gm: "Price", ph: "$", fmt: fmtPrice, read: readAmount, score: scorePrice, off: priceOff, said: "" },
+    b: { tag: "stars", short: "Stars", label: "Average rating", gm: "Stars", ph: "1 to 5", fmt: fmtStars, read: readStars, score: scoreStars, off: starsOff, said: "" },
+    need: "A price, and a rating from 1 to 5 stars",
+    pair: (a, b) => a + " and " + b,
+    result: (a, b) => a + ", rated " + b,
+    verdict: goatVerdict,
+    how: () => SCORE_HOW_ETSY
+  }
+};
+const kindOf = x => (x && x.kind === "etsy") ? KINDS.etsy : KINDS.ks;
+/* both numbers of one guess, against a round's answers */
+const scoreBoth = (K, g, r) => K.a.score(num(g.raised), r.raised) + K.b.score(num(g.goal), r.goal);
+
+function goatVerdict(price, stars){
+  if (!isFinite(num(stars))) return "";
+  if (stars >= 4.9) return price >= 300 ? "That much money, and they’d buy it again." : "Near-perfect. The whole herd approves.";
+  if (stars >= 4.5) return "Well loved. The herd approves.";
+  if (stars >= 4) return "Mostly happy. Somebody expected it to be bigger.";
+  if (stars >= 3) return "Mixed reviews. The goat has eaten worse.";
+  return "Baaaad.";
+}
+
+/* ---------- reading an Etsy listing ---------- */
+/* where the listing ends and other people's listings begin */
+const ETSY_END = /^(?:you may also like|you might also like|explore more related|explore related|more from this shop|similar items|people also (?:viewed|bought)|other people also)|terms of use/i;
+/* a rating as text: "4.8 out of 5", "4.8 / 5", "4.8 (1.2k)", "4.8 ★", or a bare "4.8" on its own */
+const RATING_RES = [
+  /\b([1-5](?:\.\d{1,2})?)\s*(?:out of|\/)\s*5\b(?!\s*["\u201D]|[.\/]\d)(?:\s*stars?\b)?/gi,
+  /\b([1-5]\.\d{1,2})\s*(?=\(\s*\d[\d,.]*\s*k?\s*(?:reviews?|ratings?)?\s*\))/gi,
+  /(?:^|\s)([1-5](?:\.\d{1,2})?)\s*(?:\u2605+|stars?\b)/gi,
+  /\b([1-5]\.\d{1,2})(?=\s*(?:item|shop|average|avg)\b)/gi,
+  /^\s*([1-5]\.\d)\s*$/g
+];
+function findRatings(seg){
+  const out = [];
+  for (const re of RATING_RES){
+    let m; re.lastIndex = 0;
+    while ((m = re.exec(seg.text)) !== null){
+      if (!m[0].length){ re.lastIndex++; continue; }
+      const toks = tokensForMatch(seg, m.index, m.index + m[0].length);
+      if (toks.length) out.push({ v: parseFloat(m[1]), dec: m[1].indexOf(".") > 0, y: seg.y, x: seg.x, tok: unionBox(toks) });
+    }
+  }
+  return out;
+}
+
+function findListing(segs, endY){
+  const own = endY === null ? segs : segs.filter(s => s.y < endY);
+
+  /* the price: the biggest money on the listing that isn't the old price,
+     postage or a "spend $35" banner. A line that says "Price:" wins outright. */
+  let best = null;
+  for (const seg of own){
+    let m; MONEY_RE.lastIndex = 0;
+    while ((m = MONEY_RE.exec(seg.text)) !== null){
+      const v = parseAmount(m[1], m[2]);
+      if (!(v > 0)) continue;
+      const pre = seg.text.slice(Math.max(0, m.index - 28), m.index);
+      const post = seg.text.slice(m.index + m[0].length, m.index + m[0].length + 14);
+      if (/original|\bwas\b|shipping|postage|deliver|orders?|spend|save|over\s*$|\(\s*\+?\s*$|\+\s*$/i.test(pre) || /^\+?\s*(?:off|shipping|orders?)\b/i.test(post)) continue;
+      const rank = seg.fs + (/\bprice:?\s*$/i.test(pre) ? 1000 : 0);
+      if (!best || rank > best.rank + 0.5 ||
+          (Math.abs(rank - best.rank) <= 0.5 && (seg.y < best.y - 4 || (Math.abs(seg.y - best.y) <= 4 && seg.x < best.x)))){
+        best = { v: v, rank: rank, y: seg.y, x: seg.x };
+      }
+    }
+  }
+
+  /* the rating: the item's own average if the reviews section gives one,
+     otherwise the first rating on the page. "4.8" beats a rounded "5". */
+  const pick = list => (list.find(r => r.dec) || list[0] || null);
+  const inOrder = a => a.sort((p, q) => p.y - q.y || p.x - q.x);
+  let stars = null;
+  const head = segs.slice().sort((a, b) => a.y - b.y)
+    .find(s => /reviews? for this item|item (?:average|reviews?|rating)/i.test(s.text));
+  if (head){
+    const near = [];
+    for (const s of segs) if (s.y > head.y - head.h * 3 && s.y < head.y + head.h * 10) near.push(...findRatings(s));
+    /* a lone "5" here is one buyer's review; only a decimal is surely an average */
+    stars = inOrder(near).find(r => r.dec) || null;
+  }
+  if (!stars){
+    const all = [];
+    for (const s of own) all.push(...findRatings(s));
+    stars = pick(inOrder(all));
+  }
+  return { raised: best ? best.v : null, goal: stars ? stars.v : null, raisedTok: null, goalTok: null };
+}
+
+/* Everything that prices or rates anything, anywhere on the page: the old price
+   and "30% off" are the answer with one more step, and so are the neighbours. */
+function buildListingRedactions(segs, fund, pageW){
+  const boxes = [];
+  const add = (b, why) => { if (b && b.w > 1 && b.h > 1) boxes.push(Object.assign({ why: why, on: true }, b)); };
+  const each = (seg, re, cb) => {
+    let m; re.lastIndex = 0;
+    while ((m = re.exec(seg.text)) !== null){
+      if (!m[0].length){ re.lastIndex++; continue; }
+      if (cb && !cb(m)) continue;
+      const toks = tokensForMatch(seg, m.index, m.index + m[0].length);
+      if (toks.length) add(pad(unionBox(toks), 4), "amount");
+    }
+  };
+  for (const seg of segs){
+    each(seg, new RegExp(MONEY_RE.source, "g"));
+    each(seg, /\b\d+\s*%\s*off\b/gi);
+    each(seg, /\b\d+\s*%(?=\s*(?:of )?(?:buyers|recommend))/gi);
+    each(seg, /[\u2605\u2606\u2B50]+/g);
+    /* the price again with no $ in front: "24.50 USD" */
+    if (fund.raised !== null) each(seg, /\b\d[\d,]*\.\d{2}\b/g, m => Math.abs(parseAmount(m[0]) - fund.raised) < 0.005);
+    /* Etsy draws its stars as shapes right beside the number, so each bar
+       stretches both ways along the line until it meets other words */
+    for (const r of findRatings(seg)){
+      const b = pad(r.tok, 4), reach = r.tok.h * 7;
+      let x0 = Math.max(0, b.x - reach), x1 = Math.min(pageW, b.x + b.w + reach);
+      for (const s2 of segs){
+        for (const t of s2.items){
+          if (t.y > b.y + b.h || t.y + t.h < b.y) continue;
+          if (t.x + t.w <= r.tok.x + 1) x0 = Math.max(x0, Math.min(b.x, t.x + t.w + 3));
+          else if (t.x >= r.tok.x + r.tok.w - 1) x1 = Math.min(x1, Math.max(b.x + b.w, t.x - 3));
+        }
+      }
+      add({ x: x0, y: b.y, w: x1 - x0, h: b.h }, "rating");
+    }
+  }
+  return mergeBoxes(boxes);
+}
+
+function scrubListing(s){
+  let out = scrub(s).replace(/\b\d+\s*%\s*off\b/gi, "\u2588\u2588\u2588 off");
+  for (const re of RATING_RES) out = out.replace(new RegExp(re.source, re.flags), " \u2588\u2588\u2588");
+  return tidy(out.replace(/[\u2605\u2606\u2B50]+/g, ""));
+}
+
+const ETSY_FLAGS = [
+  [/\bstar seller\b/i, "Star Seller: ships on time, answers messages, and has the reviews to prove it."],
+  [/\bbest\s?seller\b/i, "Etsy calls it a bestseller."],
+  [/\bonly (?:1|one) (?:left|available)\b/i, "Only one left. Supposedly."],
+  [/\bin (?:over )?\d+\+? (?:other )?(?:people['\u2019]s )?carts\b/i, "Sitting in other people’s carts right now."],
+  [/\b(?:instant|digital) download\b/i, "It’s a digital download. No object will arrive."],
+  [/\b(?:created|made|designed) with (?:the help of |an? )?ai\b|ai[- ]generated|generative ai/i, "AI helped make it."],
+  [/\bmade to order\b/i, "Made to order, so it doesn’t exist yet."],
+  [/(?:returns?|exchanges?)[^.]{0,30}(?:not accepted|aren['\u2019]t accepted)|\bno returns\b/i, "No returns."],
+  [/\bvintage\b/i, "Says vintage."]
+];
+
+function extractListing(segs, meta, endY){
+  const rows = segs.filter(s => endY === null || s.y < endY).sort((a, b) => a.y - b.y);
+  const flat = tidy(rows.map(s => s.text).join(" "));
+
+  /* the browser names the PDF after the tab, "Goat mug, hand-thrown… - Etsy",
+     which is surer than the biggest type (on a listing that's often the price) */
+  let full = "";
+  if (meta && /\betsy\b/i.test(meta.Title || "")) full = tidy(meta.Title.replace(/\s*(?:[-–—|:]\s*)?\betsy\b.*$/i, ""));
+  if (full.length < 4){
+    const words = rows.filter(s => s.text.length > 8 && !/^\s*etsy\b/i.test(s.text) && !/%\s*off/i.test(s.text) && s.text.search(MONEY_RE) < 0 && !findRatings(s).length);
+    const max = Math.max.apply(null, words.map(s => s.fs).concat(0));
+    const i = words.findIndex(s => s.fs >= max - 0.5);
+    full = i >= 0 ? tidy(blockFrom(words, i, true).text) : "";
+  }
+  full = scrubListing(full);
+  /* sellers cram every search word into the title: play the first bit, keep the lot for the card */
+  let title = full;
+  const cut = full.slice(12).search(/\s*[,|\u2022]\s|\s[-–—]\s/);
+  if (full.length > 48 && cut >= 0) title = full.slice(0, 12 + cut);
+  if (title.length > 90) title = title.slice(0, 88).replace(/\s+\S*$/, "") + "\u2026";
+
+  const facts = {};
+  const grab = (k, re) => {
+    for (const s of rows){ const m = tidy(s.text).match(re); if (m){ facts[k] = scrubListing(m[1]).slice(0, 90); return; } }
+  };
+  grab("Materials", /^materials?:\s*(.{3,})/i);
+  grab("Ships from", /\b(?:ships|dispatched) from:?\s+([A-Z].{1,40})/i);
+  grab("Reviews", /\(?\b(\d[\d,.]*k?)\)?\s+(?:shop |item )?reviews\b/i);
+  if (!facts.Reviews) grab("Reviews", /reviews? for this item\s*\(?\s*(\d[\d,.]*k?)/i);
+  grab("Shop sales", /\b(\d[\d,.]*k?)\s+sales\b/i);
+
+  const who = flat.match(/\bowner of\s+([A-Za-z0-9]{3,30})\b/i) || flat.match(/\b(?:[Mm]ade|[Dd]esigned|[Hh]andpicked|[Ss]ourced) by\s+(?!hand\b|the\b|an?\b|me\b|us\b|our\b|my\b)([A-Z][A-Za-z0-9]{2,29})\b/);
+
+  const claims = sentences(flat).map(s => {
+    let score = 0; const hits = [];
+    for (const h of HYPE){ const m = s.match(h[0]); if (m){ score += h[1]; hits.push(m[0]); } }
+    return { s: scrubListing(s), score: score, hits: hits, on: true };
+  }).filter(c => c.score >= 2 && !/\u2588/.test(c.s))
+    .sort((a, b) => b.score - a.score).slice(0, 4);
+
+  return {
+    title: title || "Untitled listing",
+    creator: who ? who[1] : "",
+    pitch: full !== title ? full.slice(0, 340) : "",
+    facts: facts, claims: claims,
+    flags: ETSY_FLAGS.filter(f => f[0].test(flat)).map(f => ({ text: f[1], on: true }))
+  };
 }
 
 /* ============================================================
@@ -3201,6 +3475,8 @@ async function ingest(files){
 }
 
 async function ingestOne(file, opts, recipe){
+  const kind = recipe ? kindOf(recipe).id : G.kind;     /* saved before there were kinds: a campaign */
+  const etsy = kind === "etsy";
   const buf = await file.arrayBuffer();
   const keep = new Uint8Array(buf.slice(0));      // pdf.js detaches what it is given
   /* isEvalSupported off: a booby-trapped PDF can run script through font
@@ -3245,18 +3521,19 @@ async function ingestOne(file, opts, recipe){
   const FOOTER = /report this project|environmental commitments|questions about this project\?|check out the faq|our rules|creator resources|terms of use|cookie policy|similar projects/i;
   let footerY = null;
   for (const seg of allSegs.slice().sort((a, b) => a.y - b.y)){
-    if (FOOTER.test(seg.text)){ footerY = seg.y - 40; break; }
+    if (etsy ? (seg.y > pageW * 0.5 && ETSY_END.test(seg.text.trim())) : FOOTER.test(seg.text)){ footerY = seg.y - 40; break; }
   }
 
-  const fund  = findFunding(allSegs);
-  const boxes = buildRedactions(allSegs, fund, opts, pageW);
-  const info  = extractInfo(allSegs, meta, fund);
+  const fund  = etsy ? findListing(allSegs, footerY) : findFunding(allSegs);
+  const boxes = etsy ? buildListingRedactions(allSegs, fund, pageW) : buildRedactions(allSegs, fund, opts, pageW);
+  const info  = etsy ? extractListing(allSegs, meta, footerY) : extractInfo(allSegs, meta, fund);
 
   // pull the photos before the bars go on, then skip any that overlap a bar
   let shots = [];
   const inPage = regions.filter(r => r.y < offsetY * 0.86);
   if (opts.images){
-    const byArea = inPage.slice().sort((a,b) => b.area - a.area);
+    /* a listing's own photos, not the ones for sale underneath it */
+    const byArea = inPage.filter(r => !etsy || footerY === null || r.y < footerY).sort((a,b) => b.area - a.area);
     for (const r of byArea.slice(0, 6)){
       const clash = boxes.some(b => b.on && b.x < r.x+r.w && r.x < b.x+b.w && b.y < r.y+r.h && r.y < b.y+b.h);
       if (clash) continue;
@@ -3270,6 +3547,7 @@ async function ingestOne(file, opts, recipe){
 
   const round = {
     id: "r" + (G.rounds.length + 1),
+    kind: kind,
     pdfData: keep,
     uid: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     file: file.name,
@@ -3278,7 +3556,7 @@ async function ingestOne(file, opts, recipe){
     cleanTiles: clean, tiles: null, boxes: boxes, imageSpots: inPage.slice().sort((a,b) => a.y - b.y),
     textSpots: allSegs.map(sg => ({ y: sg.y, h: sg.h, len: sg.text.length })),
     footerY: footerY, slides: null,
-    leakBoxes: opts.allMoney ? [] : otherMoneyBoxes(allSegs, fund, boxes),
+    leakBoxes: (opts.allMoney || etsy) ? [] : otherMoneyBoxes(allSegs, fund, boxes),
     pageW: pageW, pageH: offsetY, scale: scale, pageTops: pageTops,
     raised: fund.raised, goal: fund.goal
   };
@@ -3293,7 +3571,7 @@ async function ingestOne(file, opts, recipe){
    exactly the same place on another. Only the decisions need storing. */
 function makeRecipe(r){
   return {
-    v: 1, file: r.file, uid: r.uid, title: r.title, creator: r.creator,
+    v: 1, kind: r.kind, file: r.file, uid: r.uid, title: r.title, creator: r.creator,
     pitch: r.pitch, raised: r.raised, goal: r.goal, reviewed: r.reviewed,
     showPitch: r.showPitch, factOff: r.factOff, facts: r.facts,
     boxes: r.boxes.map(b => ({ x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h), on: !!b.on, why: b.why })),
@@ -3350,14 +3628,15 @@ function renderRoundList(quiet){
   const list = $("#roundlist");
   list.innerHTML = "";
   G.rounds.forEach((r, i) => {
+    const K = kindOf(r);
     const row = document.createElement("div");
     row.className = "round-row";
     row.innerHTML =
       '<div class="n">' + (i+1) + '</div>' +
       '<div class="meta"><div class="title"></div><div class="sub"></div></div>' +
       '<div class="answers">' +
-        '<input type="text" data-k="raised" placeholder="raised" value="' + (r.raised !== null ? money(r.raised) : "") + '">' +
-        '<input type="text" data-k="goal" placeholder="goal" value="' + (r.goal !== null ? money(r.goal) : "") + '">' +
+        '<input type="text" data-k="raised" placeholder="' + K.a.tag + '" title="' + K.a.label + '" value="' + (r.raised !== null ? K.a.fmt(r.raised) : "") + '">' +
+        '<input type="text" data-k="goal" placeholder="' + K.b.tag + '" title="' + K.b.label + '" value="' + (r.goal !== null ? K.b.fmt(r.goal) : "") + '">' +
       '</div>' +
       '<button class="btn sm' + (r.reviewed ? ' ghost' : '') + '" data-act="gm">' +
         (r.caps && r.caps.length ? '\u{1F4F8} ' + r.caps.length + ' \u00b7 ' : '') + (r.reviewed ? '\u2713 Reviewed' : 'Pick screenshots') + '</button>' +
@@ -3368,7 +3647,7 @@ function renderRoundList(quiet){
       '</span>';
     $(".title", row).textContent = G.shield ? "Round " + (i + 1) + " — hidden" : r.title;
     const shortFile = r.file.length > 26 ? r.file.slice(0, 24) + "\u2026" : r.file;
-    const bits = [r.creator, r.facts.Category, shortFile].filter(Boolean);
+    const bits = [K.id === "etsy" ? "🐐 Etsy" : "", r.creator, r.facts.Category, shortFile].filter(Boolean);
     const sub = $(".sub", row);
     sub.textContent = G.shield ? "title, campaign and amounts hidden" : bits.join(" · ");
     if (G.shield) $$("input", row).forEach(inp => { inp.type = "password"; });
@@ -3393,9 +3672,10 @@ function renderRoundList(quiet){
     }
     $$("input", row).forEach(inp => {
       inp.addEventListener("change", () => {
-        const v = parseAmount((inp.value.match(/[\d,\.]+/) || [""])[0], (inp.value.match(/[KkMm]\b/) || [])[0]);
+        const f = inp.dataset.k === "goal" ? K.b : K.a;
+        const v = f.read(inp.value);
         r[inp.dataset.k] = v;
-        inp.value = v !== null ? money(v) : "";
+        inp.value = v !== null ? f.fmt(v) : "";
       });
     });
     $("[data-act=gm]", row).addEventListener("click", () => openGM(i));
@@ -3419,7 +3699,7 @@ function renderRoundList(quiet){
       : "All reviewed \u2014 look again";
     btn.className = "btn " + (unread ? "solid" : "ghost");
   }
-  if (missing && !quiet) toast(missing + " round" + (missing>1?"s":"") + " couldn't be read — type the amounts in");
+  if (missing && !quiet) toast(missing + " round" + (missing>1?"s":"") + " couldn't be read — type the answers in");
 }
 
 /* ============================================================
@@ -3588,8 +3868,12 @@ function openGM(i){
   $("#gmRoundLabel").textContent = "Round " + (gmIdx + 1) + " / " + G.rounds.length;
   $("#gmNextUp").textContent = left ? "Save & next (" + left + " to go)" : "Save & finish";
   $("#gmTitle").value = r.title;
-  $("#gmRaised").value = r.raised !== null ? money(r.raised) : "";
-  $("#gmGoal").value = r.goal !== null ? money(r.goal) : "";
+  const K = kindOf(r);
+  setGoat(K.id === "etsy");
+  $("#gmLblA").textContent = K.a.gm; $("#gmLblB").textContent = K.b.gm;
+  $("#gmRaised").setAttribute("aria-label", K.a.label); $("#gmGoal").setAttribute("aria-label", K.b.label);
+  $("#gmRaised").value = r.raised !== null ? K.a.fmt(r.raised) : "";
+  $("#gmGoal").value = r.goal !== null ? K.b.fmt(r.goal) : "";
   $("#gmPrevRound").disabled = gmIdx === 0;
   $("#gmNextRound").disabled = gmIdx >= G.rounds.length - 1;
   if (G.shield && !gmPeek){ veilGM(); return; }
@@ -3611,7 +3895,7 @@ function veilGM(){
   const h = document.createElement("h3");
   h.textContent = "The shield is up";
   const p = document.createElement("p");
-  p.textContent = "This screen shows every slide, the campaign names and both answers. If anyone can see this screen, go no further.";
+  p.textContent = "This screen shows every slide, the names and both answers. If anyone can see this screen, go no further.";
   const b = document.createElement("button");
   b.className = "btn solid";
   b.textContent = "Nobody is watching \u2014 show me";
@@ -3619,7 +3903,7 @@ function veilGM(){
   const b2 = document.createElement("button");
   b2.className = "btn ghost";
   b2.textContent = "Back to the round list";
-  b2.addEventListener("click", () => { show("intake"); renderRoundList(true); });
+  b2.addEventListener("click", () => { openIntake($("#intakeTitle").textContent); renderRoundList(true); });
   v.appendChild(h); v.appendChild(p); v.appendChild(b); v.appendChild(b2);
   $("#gmGrid").appendChild(v);
 }
@@ -3737,7 +4021,7 @@ function drawSide(){
   check("The pitch \u2014 \u201C" + (r.pitch || "").slice(0, 46) + "\u2026\u201D",
         () => r.showPitch, v => { r.showPitch = v; });
 
-  if (r.creator) check("Creator: " + r.creator, () => !r.factOff.Creator, v => { r.factOff.Creator = !v; });
+  if (r.creator) check(kindOf(r).by + ": " + r.creator, () => !r.factOff.Creator, v => { r.factOff.Creator = !v; });
   for (const k of Object.keys(r.facts)){
     (function(key){
       check(key + ": " + r.facts[key], () => !r.factOff[key], v => { r.factOff[key] = !v; });
@@ -3778,12 +4062,12 @@ function readAmount(str){
 
 $("#gmTitle").addEventListener("change", e => { G.rounds[gmIdx].title = e.target.value.trim() || "Untitled"; });
 $("#gmRaised").addEventListener("change", e => {
-  const v = readAmount(e.target.value);
-  G.rounds[gmIdx].raised = v; e.target.value = v !== null ? money(v) : "";
+  const f = kindOf(G.rounds[gmIdx]).a, v = f.read(e.target.value);
+  G.rounds[gmIdx].raised = v; e.target.value = v !== null ? f.fmt(v) : "";
 });
 $("#gmGoal").addEventListener("change", e => {
-  const v = readAmount(e.target.value);
-  G.rounds[gmIdx].goal = v; e.target.value = v !== null ? money(v) : "";
+  const f = kindOf(G.rounds[gmIdx]).b, v = f.read(e.target.value);
+  G.rounds[gmIdx].goal = v; e.target.value = v !== null ? f.fmt(v) : "";
 });
 $("#gmPrevRound").addEventListener("click", () => openGM(gmIdx - 1));
 $("#gmNextRound").addEventListener("click", () => openGM(gmIdx + 1));
@@ -3817,7 +4101,7 @@ window.addEventListener("keydown", e => {
   else if (e.key === "-" || e.key === "_"){ CAP.rib.zoom(0.8); }
   else if (e.key === "0"){ CAP.rib.fit(); }
 });
-$("#gmBack").addEventListener("click", () => { show("intake"); renderRoundList(true); });
+$("#gmBack").addEventListener("click", () => { openIntake($("#intakeTitle").textContent); renderRoundList(true); });
 
 /* Walk the pile: mark this one done, jump to the next one that isn't. */
 $("#gmNextUp").addEventListener("click", () => {
@@ -3826,7 +4110,7 @@ $("#gmNextUp").addEventListener("click", () => {
   for (let i = gmIdx + 1; i < G.rounds.length; i++) if (!G.rounds[i].reviewed){ next = i; break; }
   if (next < 0) for (let i = 0; i < gmIdx; i++) if (!G.rounds[i].reviewed){ next = i; break; }
   if (next < 0){
-    show("intake");
+    openIntake($("#intakeTitle").textContent);
     renderRoundList(true);
     toast("All " + G.rounds.length + " rounds reviewed.");
   } else {
@@ -3839,11 +4123,14 @@ $("#gmNextUp").addEventListener("click", () => {
    ============================================================ */
 function show(which){
   ["menu","intake","check","gm","play","results","player","rplayer","host","crew","pen"].forEach(id => $("#"+id).classList.toggle("hidden", id !== which));
+  /* the game screens turn the goat back on themselves, round by round */
+  if (/^(menu|crew|player|host|pen)$/.test(which)) setGoat(false);
 }
 
 function loadRound(i){
   G.idx = i;
   const r = G.rounds[i];
+  setGoat(kindOf(r).id === "etsy");
   $("#pRound").textContent = (i+1) + "/" + G.rounds.length;
   $("#pTitle").textContent = r.title;
   $("#bNext").textContent = (i + 1 < G.rounds.length) ? "Next round" : "Final results";
@@ -3872,7 +4159,7 @@ function buildDrawer(r){
   if (r.showPitch && r.pitch) h += "<h3>What this is</h3><p>" + esc(r.pitch) + "</p>";
   if ((r.creator && !r.factOff.Creator) || facts.length){
     h += "<h3>The particulars</h3><dl class='factgrid'>";
-    if (r.creator && !r.factOff.Creator) h += "<dt>Creator</dt><dd>" + esc(r.creator) + "</dd>";
+    if (r.creator && !r.factOff.Creator) h += "<dt>" + kindOf(r).by + "</dt><dd>" + esc(r.creator) + "</dd>";
     for (const k of facts) h += "<dt>" + esc(k) + "</dt><dd>" + esc(r.facts[k]) + "</dd>";
     h += "</dl>";
   }
@@ -3915,18 +4202,10 @@ function highlight(sentence, hits){
 function doReveal(){
   const r = G.rounds[G.idx];
   const box = $("#revealBox");
-  const gap = (r.raised !== null && r.goal) ? (r.raised / r.goal) : null;
-  let verdict = "";
-  if (gap !== null){
-    if (gap <= 0) verdict = "";                 /* $0: the number speaks for itself */
-    else if (gap >= 1) verdict = "Funded. Somebody out there wanted this.";
-    else if (gap >= 0.5) verdict = "Over halfway. It might actually happen.";
-    else if (gap >= 0.1) verdict = "A long way to go.";
-    else verdict = "Barely off the ground.";
-  }
+  const K = kindOf(r), verdict = K.verdict(r.raised, r.goal);
   box.innerHTML =
-    '<div class="slot"><div class="lbl">Has raised</div><div class="amt">' + (r.raised !== null ? money(r.raised) : "\u2014") + '</div></div>' +
-    '<div class="slot"><div class="lbl">Requesting</div><div class="amt goal">' + (r.goal !== null ? money(r.goal) : "\u2014") + '</div></div>' +
+    '<div class="slot"><div class="lbl">' + K.a.label + '</div><div class="amt">' + K.a.fmt(r.raised) + '</div></div>' +
+    '<div class="slot"><div class="lbl">' + K.b.label + '</div><div class="amt goal">' + K.b.fmt(r.goal) + '</div></div>' +
     '<p class="verdict slot">' + esc(verdict) + '</p>';
   if (isSpooky()){
     /* a cloud of bats bursts out as the numbers land */
@@ -3936,6 +4215,15 @@ function doReveal(){
       bats += '<i style="--dx:calc(-50% + ' + Math.round(Math.cos(a) * d) + 'vw);--dy:calc(-50% + ' + Math.round(Math.sin(a) * d) + 'vh);animation-delay:' + (i * 40) + 'ms"><svg viewBox="0 0 64 32" fill="currentColor"><path d="M32 10c-2 0-3 2-3.5 4C26 9 19 4 0 6c7 3 9 8 9 13 4-3 9-2 12 2 2-3 6-4 9-2 1-1 1.5-1 2-1s1 0 2 1c3-2 7-1 9 2 3-4 8-5 12-2 0-5 2-10 9-13-19-2-26 3-28.5 8-.5-2-1.5-4-3.5-4z"/></svg></i>';
     }
     box.insertAdjacentHTML("afterbegin", bats + "</div>");
+  }
+  if (isGoat() && !finCalm()){
+    /* a stampede, on fire */
+    let herd = '<div class="rbats goats" aria-hidden="true">';
+    for (let i = 0; i < 12; i++){
+      const a = (i / 12) * Math.PI * 2 + Math.random() * .5, d = 45 + Math.random() * 25;
+      herd += '<i style="--dx:calc(-50% + ' + Math.round(Math.cos(a) * d) + 'vw);--dy:calc(-50% + ' + Math.round(Math.sin(a) * d) + 'vh);animation-delay:' + (i * 40) + 'ms">' + (i % 2 ? "🔥" : "🐐") + '</i>';
+    }
+    box.insertAdjacentHTML("afterbegin", herd + "</div>");
   }
   box.classList.remove("hidden");
   $$(".slot", box).forEach((sl, i) => setTimeout(() => sl.classList.add("in"), 120 + i * 620));
@@ -3981,7 +4269,7 @@ window.addEventListener("keydown", e => {
 function makeJoinCode(){
   const payload = {
     v: 1,
-    r: G.rounds.map((r,i) => ({ n: i+1, t: r.title.slice(0,60), a: r.raised, g: r.goal }))
+    r: G.rounds.map((r,i) => ({ n: i+1, t: r.title.slice(0,60), a: r.raised, g: r.goal, kind: r.kind === "etsy" ? "etsy" : undefined }))
   };
   return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
 }
@@ -4008,10 +4296,10 @@ async function exportPages(){
   }
   const answers = G.rounds.map((r,i) =>
     (i+1) + ". " + r.title +
-    "\n   has raised: " + (r.raised !== null ? money(r.raised) : "?") +
-    "\n   requesting: " + (r.goal !== null ? money(r.goal) : "?")
+    "\n   " + kindOf(r).a.label.toLowerCase() + ": " + (r.raised !== null ? kindOf(r).a.fmt(r.raised) : "?") +
+    "\n   " + kindOf(r).b.label.toLowerCase() + ": " + (r.goal !== null ? kindOf(r).b.fmt(r.goal) : "?")
   ).join("\n\n");
-  const blob = new Blob(["DICKSHARTER \u2014 answer key\n\n" + answers + "\n"], { type: "text/plain" });
+  const blob = new Blob([kindOf(G.rounds[0]).game + " \u2014 answer key\n\n" + answers + "\n"], { type: "text/plain" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = "answer-key.txt";
   document.body.appendChild(a); a.click(); a.remove();
@@ -4044,17 +4332,43 @@ const P = {
      to both sides before comparing), so a campaign that raised $0 scores like
      any other: $0 is perfect, $25 is close, $5,000 is way off. */
 const SCORE_FLOOR = 100, SCORE_ZERO_AT = Math.log10(30);
-function scoreGuess(guess, actual){
+function timesOff(guess, actual, floor){
+  const f = floor || SCORE_FLOOR;
+  const g = Math.max(0, guess) + f, a = Math.max(0, actual) + f;
+  return Math.max(g, a) / Math.min(g, a);
+}
+function scoreGuess(guess, actual, floor){
   guess = Number(guess); actual = actual === null || actual === undefined ? NaN : Number(actual);
   if (!isFinite(guess) || !isFinite(actual)) return 0;
-  const g = Math.max(0, guess) + SCORE_FLOOR, a = Math.max(0, actual) + SCORE_FLOOR;
-  const times = Math.max(g, a) / Math.min(g, a);
+  const times = timesOff(guess, actual, floor);
   let pts = Math.round(100 * Math.max(0, 1 - Math.log10(times) / SCORE_ZERO_AT));
   if (times <= 1.10 + 1e-9) pts += 50;
   if (times <= 1.02 + 1e-9) pts += 50;
   return pts;
 }
 const SCORE_HOW = "Up to 200 points a number: 100 for spot on, fewer the more times off you are (2× off ≈ 80, 10× ≈ 33), +50 within 10%, +50 more within 2%.";
+
+/* An Etsy price is scored on the same curve, but the $100 cushion would make
+   $20 and $60 look like the same guess, so here it's 50 cents. */
+const PRICE_FLOOR = 0.5;
+function priceOff(g, a){ return timesOff(g, a, PRICE_FLOOR); }
+function scorePrice(g, a){ return scoreGuess(g, a, PRICE_FLOOR); }
+
+/* Stars: nearly everything on Etsy sits between 4.5 and 5, so tenths have to
+   count. 100 for spot on, 10 fewer per tenth of a star, nothing a full star
+   out; +50 within a tenth and +50 more for the exact tenth. */
+function scoreStars(guess, actual){
+  guess = num(guess); actual = num(actual);
+  if (!isFinite(guess) || !isFinite(actual)) return 0;
+  const d = Math.abs(guess - actual);
+  let pts = Math.round(100 * Math.max(0, 1 - d));
+  if (d <= 0.1 + 1e-9) pts += 50;
+  if (d < 0.05 - 1e-9) pts += 50;
+  return pts;
+}
+/* the same yardstick as "times off", for the end-of-night awards: a full star = 30× */
+function starsOff(g, a){ return Math.pow(30, Math.abs(g - a)); }
+const SCORE_HOW_ETSY = "Up to 200 points each. Price: 100 for spot on, fewer the more times off you are (2× off ≈ 80, 10× ≈ 33), +50 within 10%, +50 more within 2%. Stars: 100 for spot on, 10 fewer for every tenth out, +50 within 0.1, +50 more for the exact tenth.";
 
 function renderPlayer(){
   const el = $("#playerInner");
@@ -4096,24 +4410,26 @@ function renderPlayer(){
   let h = '<h1>' + esc(P.name) + '</h1><p style="margin:.4rem 0 0">' + P.game.r.length + ' rounds. Lock in both numbers before the host reveals.</p>';
   h += '<div class="card" style="text-align:center"><div class="tiny" style="color:#555">Running total</div><div class="total" id="ptotal">0</div></div>';
 
+  setGoat(P.game.r.some(rd => rd.kind === "etsy"));
   P.game.r.forEach(rd => {
+    const K = kindOf(rd);
     const key = "g" + rd.n;
     const g = P.guesses[key];
     h += '<div class="card" data-n="' + rd.n + '">';
     h += '<div style="display:flex;gap:.6rem;align-items:baseline"><b style="font-family:var(--display);font-size:1.6rem">' + rd.n + '</b><span style="font-weight:600">' + esc(rd.t) + '</span></div>';
     if (!g){
       h += '<div class="guessrow" style="margin-top:.8rem">' +
-             '<label class="field" style="margin:0"><span>Has raised</span><input type="number" inputmode="numeric" data-f="raised"></label>' +
-             '<label class="field" style="margin:0"><span>Requesting</span><input type="number" inputmode="numeric" data-f="goal"></label>' +
+             '<label class="field" style="margin:0"><span>' + K.a.label + '</span><input type="text" inputmode="decimal" placeholder="' + K.a.ph + '" data-f="raised"></label>' +
+             '<label class="field" style="margin:0"><span>' + K.b.label + '</span><input type="text" inputmode="decimal" placeholder="' + K.b.ph + '" data-f="goal"></label>' +
            '</div><button class="btn solid sm" style="margin-top:.7rem" data-act="lock">Lock it in</button>';
     } else if (!g.scored){
-      h += '<p style="margin-top:.6rem">You said <b>' + money(g.raised) + '</b> raised, <b>' + money(g.goal) + '</b> asked.</p>' +
+      h += '<p style="margin-top:.6rem">You said <b>' + K.pair(K.a.fmt(g.raised), K.b.fmt(g.goal)) + '</b>.</p>' +
            '<button class="btn sm" style="margin-top:.5rem" data-act="score">Host revealed — score me</button>';
     } else {
-      const pr = scoreGuess(g.raised, rd.a), pg = scoreGuess(g.goal, rd.g);
+      const pr = K.a.score(g.raised, rd.a), pg = K.b.score(g.goal, rd.g);
       total += pr + pg;
-      h += '<div class="score-line"><span>Raised · you said ' + money(g.raised) + ', it was ' + money(rd.a) + '</span><b>' + pr + '</b></div>' +
-           '<div class="score-line"><span>Asking · you said ' + money(g.goal) + ', it was ' + money(rd.g) + '</span><b>' + pg + '</b></div>';
+      h += '<div class="score-line"><span>' + K.a.short + ' · you said ' + K.a.fmt(g.raised) + ', it was ' + K.a.fmt(rd.a) + '</span><b>' + pr + '</b></div>' +
+           '<div class="score-line"><span>' + K.b.short + ' · you said ' + K.b.fmt(g.goal) + ', it was ' + K.b.fmt(rd.g) + '</span><b>' + pg + '</b></div>';
     }
     h += '</div>';
   });
@@ -4124,9 +4440,10 @@ function renderPlayer(){
   $$("[data-act=lock]").forEach(b => b.addEventListener("click", ev => {
     const card = ev.target.closest(".card");
     const n = card.dataset.n;
-    const raised = parseFloat($("[data-f=raised]", card).value);
-    const goal = parseFloat($("[data-f=goal]", card).value);
-    if (!isFinite(raised) || !isFinite(goal)){ toast("Both numbers, please"); return; }
+    const K = kindOf(P.game.r.find(rd => String(rd.n) === n));
+    const raised = K.a.read($("[data-f=raised]", card).value);
+    const goal = K.b.read($("[data-f=goal]", card).value);
+    if (raised === null || goal === null){ toast(K.need); return; }
     P.guesses["g"+n] = { raised: raised, goal: goal, scored: false };
     store.set("ds.guesses", JSON.stringify(P.guesses));
     postSync(n, raised, goal);
@@ -5215,7 +5532,7 @@ async function liveAnnounceRound(){
   const r = G.rounds[G.idx];
   /* the round a reopened room was already on: the phones are there already */
   if (LIVE.quietUid){ const q = LIVE.quietUid; LIVE.quietUid = ""; if (q === r.uid){ updateTally(); return; } }
-  await dbPut("/now", { r: G.idx, uid: r.uid, phase: "guessing", title: r.title });
+  await dbPut("/now", { r: G.idx, uid: r.uid, phase: "guessing", title: r.title, kind: r.kind });
   updateTally();
 }
 
@@ -5239,11 +5556,11 @@ async function liveReveal(){
   const scores = {};
   for (const pid in guesses){
     const g = guesses[pid] || {};
-    scores[pid] = scoreGuess(Number(g.raised), r.raised) + scoreGuess(Number(g.goal), r.goal);
+    scores[pid] = scoreBoth(kindOf(r), g, r);
   }
   let ok = await dbPut("/scores/" + r.uid, scores);
   /* moved on to the next round while the guesses came in: keep the scores, leave the phones on the new round */
-  if (ok && G.idx === idx) ok = await dbPut("/now", { r: idx, uid: r.uid, phase: "revealed", title: r.title, raised: r.raised, goal: r.goal });
+  if (ok && G.idx === idx) ok = await dbPut("/now", { r: idx, uid: r.uid, phase: "revealed", title: r.title, kind: r.kind, raised: r.raised, goal: r.goal });
   if (!ok) toast("The phones didn’t get that reveal. Press R twice to send it again.");
 }
 
@@ -5424,6 +5741,7 @@ const FIN_KEY = "ds.fanfare";
 const finMuted = () => store.get(FIN_KEY) === "off";
 const finCalm = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function finColors(){
+  if (isGoat()) return ["#C8102E", "#FFD34D", "#FF7A1A", "#F7B52C", "#FFF4E3", "#E0352B"];
   return isSpooky() ? ["#FF7A1A", "#FFB347", "#A6E22E", "#8E4FD1", "#F4EBDC", "#D9590A"]
                     : ["#FFD34D", "#05CE78", "#FFFFFF", "#FF5C8A", "#4DA3FF", "#FF9F1C"];
 }
@@ -5635,26 +5953,26 @@ function sndFanfare(){
 function finAwards(rows){
   const players = LIVE.state.players || {}, all = LIVE.state.guesses || {};
   const nm = pid => { const n = displayName(pid, (players[pid] || {}).name); return n === null ? "Someone" : n; };
-  const off = (g, a) => { const x = Math.max(0, g) + SCORE_FLOOR, y = Math.max(0, a) + SCORE_FLOOR; return Math.max(x, y) / Math.min(x, y); };
   let best = null, worst = null;
   for (const r of G.rounds){
     const gs = all[r.uid] || {};
     for (const pid in gs){
       const g = gs[pid] || {};
-      for (const [k, what, actual] of [["raised", "raised", r.raised], ["goal", "asking", r.goal]]){
+      const K = kindOf(r);
+      for (const [k, f, actual] of [["raised", K.a, r.raised], ["goal", K.b, r.goal]]){
         const v = Number(g[k]);
         if (!isFinite(v) || actual === null || actual === undefined) continue;
-        const x = off(v, actual);
-        const item = { pid: pid, v: v, a: actual, what: what, title: r.title, x: x };
+        const x = f.off(v, actual);
+        const item = { pid: pid, v: f.fmt(v), a: f.fmt(actual), what: f.said, title: r.title, x: x };
         if (!best || x < best.x) best = item;
         if (!worst || x > worst.x) worst = item;
       }
     }
   }
   const out = [];
-  if (best) out.push({ e: "🎯", t: "Sharpest guess", d: nm(best.pid) + " said " + money(best.v) + " " + best.what + " for " + best.title + " (it was " + money(best.a) + ")" });
+  if (best) out.push({ e: "🎯", t: "Sharpest guess", d: nm(best.pid) + " said " + best.v + best.what + " for " + best.title + " (it was " + best.a + ")" });
   if (worst && worst.x >= 3 && (!best || worst.pid !== best.pid || worst.x !== best.x))
-    out.push({ e: "🚀", t: "Wildest guess", d: nm(worst.pid) + " said " + money(worst.v) + " " + worst.what + " for " + worst.title + " (it was " + money(worst.a) + ")" });
+    out.push({ e: "🚀", t: "Wildest guess", d: nm(worst.pid) + " said " + worst.v + worst.what + " for " + worst.title + " (it was " + worst.a + ")" });
   const lastRank = rows.length ? rows[rows.length - 1].rank : 0;
   const spoons = rows.filter(r => r.rank === lastRank);
   if (rows.length >= 3 && spoons.length === 1 && lastRank > 1) out.push({ e: "🥄", t: "Wooden spoon", d: spoons[0].name + ", with " + spoons[0].total.toLocaleString("en-US") + " points. There’s always next time." });
@@ -5687,7 +6005,7 @@ function tvFinale(rows, opts){
     '<div class="fin-flash"></div>' +
     '<div class="fin-in">' +
       '<div class="drum">' + (tie ? "We have a tie! The winners are…" : "And the winner is…") + '</div>' +
-      '<div class="crown">' + (isSpooky() ? "🎃" : "👑") + '</div>' +
+      '<div class="crown">' + crownIcon() + '</div>' +
       '<div class="wname"><span>' + esc(names.join(" & ")) + '</span></div>' +
       '<div class="wpts"><b class="fin-n">0</b> points' + (top[0].wins ? '<small> · closest on ' + top[0].wins + ' round' + (top[0].wins === 1 ? "" : "s") + '</small>' : "") + '</div>' +
       (podium.length ? '<div class="fin-podium">' + podium.map((g, i) =>
@@ -5768,7 +6086,7 @@ function phoneBoom(now, myId, remote){
   const won = me && me.k === 1;
   $(".pf-main", el).innerHTML =
     (won ? '<div class="pf-you">' + (now.tie ? "You tied for the win!" : "YOU WON!") + '</div>' : "") +
-    '<div class="crown">' + (isSpooky() ? "🎃" : "👑") + '</div>' +
+    '<div class="crown">' + crownIcon() + '</div>' +
     '<div class="wname"><span>' + esc(winners.join(" & ")) + '</span></div>' +
     (me && !won ? '<div class="pf-me">You came ' + ordinal(me.k) + ' of ' + rows.length + '</div>' : "") +
     '<div class="hint">Tap for the full table</div>';
@@ -5979,6 +6297,7 @@ async function cloudLoad(code){
       renderRoundList(true);
       $("#rounds").classList.remove("hidden");
     }
+    setKind(kindOf(G.rounds[G.rounds.length - 1]).id);   /* more PDFs added now are the same sort */
     note.textContent = "Loaded " + meta.rounds + " round" + (meta.rounds > 1 ? "s" : "") + ".";
     toast("Game " + code + " loaded.");
     $("#cloudSheet").classList.add("hidden");
@@ -6080,6 +6399,7 @@ function toJpeg(url, maxW, q){
 /* what the info card shows, as plain data — money already scrubbed */
 function roundInfo(r){
   return {
+    kind: r.kind,
     pitch: (r.showPitch && r.pitch) ? r.pitch : "",
     creator: (r.creator && !r.factOff.Creator) ? r.creator : "",
     facts: Object.keys(r.facts || {}).filter(k => !r.factOff[k]).map(k => ({ k: k, v: String(r.facts[k]) })),
@@ -6094,7 +6414,7 @@ async function publishRemote(){
   if (!G.rounds.length){ note.textContent = "Import some PDFs first."; return; }
   const missing = G.rounds.findIndex(r => r.raised === null || r.goal === null);
   if (missing >= 0){
-    note.textContent = "Round " + (missing + 1) + " is missing an answer. Fill both amounts in the list above first.";
+    note.textContent = "Round " + (missing + 1) + " is missing an answer. Fill both in the list above first.";
     return;
   }
   btn.disabled = true;
@@ -6104,7 +6424,7 @@ async function publishRemote(){
   });
   const total = plan.reduce((a, p) => a + p.slides.length + p.shots.length, 0);
   let done = 0;
-  const tick = () => { note.textContent = "Uploading the campaigns… " + Math.round(done / total * 100) + "%"; };
+  const tick = () => { note.textContent = "Uploading the pages… " + Math.round(done / total * 100) + "%"; };
   tick();
 
   try {
@@ -6125,7 +6445,7 @@ async function publishRemote(){
         ids: p.slides.map(sl => sl.id), as: p.slides.map(sl => r5(sl.a)), hs: p.slides.map(sl => r5(1 / sl.a)),
         title: p.r.title, info: roundInfo(p.r), at: Date.now()
       });
-      rounds.push({ uid: p.r.uid, title: p.r.title, raised: p.r.raised, goal: p.r.goal, deck: id, n: p.slides.length });
+      rounds.push({ uid: p.r.uid, kind: p.r.kind, title: p.r.title, raised: p.r.raised, goal: p.r.goal, deck: id, n: p.slides.length });
     }
     const pkg = { v: 1, created: Date.now(), rounds: rounds };
     await putJSON(savePath("/" + code + "/remote"), pkg);
@@ -6155,7 +6475,7 @@ function renderInfo(info, nx, id, el){
   if (info.pitch) h += "<h4>What this is</h4><p>" + esc(info.pitch) + "</p>";
   if (info.creator || facts.length){
     h += "<h4>The particulars</h4><dl class='factgrid'>";
-    if (info.creator) h += "<dt>Creator</dt><dd>" + esc(info.creator) + "</dd>";
+    if (info.creator) h += "<dt>" + kindOf(info).by + "</dt><dd>" + esc(info.creator) + "</dd>";
     for (const f of facts) h += "<dt>" + esc(f.k) + "</dt><dd>" + esc(f.v) + "</dd>";
     h += "</dl>";
   }
@@ -6171,7 +6491,7 @@ function renderInfo(info, nx, id, el){
   }
   if (nx) h += "<h4>From the page</h4><div class='shots'></div>";
   if (!h){ el.innerHTML = ""; return; }
-  el.innerHTML = "<div class='card rp-info'><h3>About this campaign</h3>" + h + "</div>";
+  el.innerHTML = "<div class='card rp-info'><h3>About this " + kindOf(info).noun + "</h3>" + h + "</div>";
   const box = $(".shots", el);
   if (box){
     const ims = [];
@@ -6198,7 +6518,7 @@ async function loadDeckInto(id, deckEl, infoEl){
   try { meta = await getJSON(savePath("/" + id + "/deck/meta")); } catch (e){ meta = null; }
   if (deckEl.dataset.deck !== id) return;
   if (!meta){
-    deckEl.innerHTML = "<div class='card'><b>Couldn’t load this campaign.</b> <button class='btn sm' data-retry>Try again</button></div>";
+    deckEl.innerHTML = "<div class='card'><b>Couldn’t load this page.</b> <button class='btn sm' data-retry>Try again</button></div>";
     $("[data-retry]", deckEl).addEventListener("click", () => loadDeckInto(id, deckEl, infoEl));
     return;
   }
@@ -6207,7 +6527,7 @@ async function loadDeckInto(id, deckEl, infoEl){
   for (let k = 0; k < meta.n; k++){
     const im = document.createElement("img");
     im.className = "rp-slide loading";
-    im.alt = "Campaign page, part " + (k + 1);
+    im.alt = "Page, part " + (k + 1);
     deckEl.appendChild(im); ims.push(im);
   }
   renderInfo(meta.info, meta.nx || 0, id, infoEl);
@@ -7387,7 +7707,7 @@ function drawLiveBanner(){
   const inIt = live && LIVE.code === live.room;
   const hosting = LIVE.isHost && LIVE.code;
   if (!live || inIt || hosting){ el.classList.add("hidden"); return; }
-  $("#lbText").textContent = "Game going live" + (live.rounds ? " · " + plural(Number(live.rounds), "campaign").replace(" ", "\u00A0") : "");
+  $("#lbText").textContent = "Game going live" + (live.rounds ? " · " + plural(Number(live.rounds), "round").replace(" ", "\u00A0") : "");
   el.classList.remove("hidden");
 }
 
@@ -9221,6 +9541,8 @@ function renderLivePlayer(){
   if (!known && now.r >= 0) now = Object.assign({}, now, { phase: "guessing" });
   const inRound = /^(guessing|revealed)$/.test(now.phase) && now.r >= 0;
 
+  const K = kindOf(now);
+  if (inRound) setGoat(K.id === "etsy");       /* the finale keeps the last round's look */
   $("#rpRound").textContent = inRound ? "Round " + (Number(now.r) + 1) : "Room " + LIVE.code;
   $("#rpTitle").textContent = inRound ? (now.title || "") : (store.get("ds.name") || "");
   $("#rpPts").textContent = liveTotal().toLocaleString("en-US") + " pts";
@@ -9236,7 +9558,7 @@ function renderLivePlayer(){
   $("#rpDeckWrap").classList.toggle("hidden", !(inRound && deckId && deckId === RP.deckId));
   if (inRound && deckId) rpBoardSync(Object.assign({}, now, { deck: deckId }));
   $(".rp-hint").textContent = now.phase === "revealed"
-    ? "The campaign again, for the post-mortem."
+    ? "The " + K.noun + " again, for the post-mortem."
     : tvGame
       ? "What’s on the TV, with the host’s drawings. It follows the host; swipe to look at the others."
       : "The host picks the screenshot and draws on it. Swipe to look at the others, then lock in both numbers at the bottom.";
@@ -9267,7 +9589,7 @@ function rpStatus(now, state){
     h = RP.watch
       ? '<div class="card"><b>' + (RP.deckId ? "Following the TV." : "Getting the TV’s screenshots…") + '</b>' +
         '<p class="tiny" style="margin:.3rem 0 0">Lock in both numbers below before the host reveals. <a href="#" id="rpWatch" style="font-weight:600">In the room after all? Hide it</a></p></div>'
-      : '<div class="card"><b>The campaign is up on the TV.</b><p class="tiny" style="margin:.3rem 0 0">Lock in both numbers below before the host reveals.</p>' +
+      : '<div class="card"><b>The ' + kindOf(now).noun + ' is up on the TV.</b><p class="tiny" style="margin:.3rem 0 0">Lock in both numbers below before the host reveals.</p>' +
         '<button type="button" class="btn sm" id="rpWatch" style="margin-top:.7rem">Not in the room? Show it on my phone</button></div>';
   } else if (now.phase === "revealed"){
     h = rpReveal(now, state);
@@ -9292,7 +9614,7 @@ function rpStatus(now, state){
 }
 
 /* everyone's guesses for one round, best first */
-function guessTable(uid, raised, goal, state, meId){
+function guessTable(uid, K, state, meId){
   const players = state.players || {};
   const guesses = (state.guesses || {})[uid] || {};
   const pts = (state.scores || {})[uid] || {};
@@ -9302,33 +9624,34 @@ function guessTable(uid, raised, goal, state, meId){
   })).sort((a, b) => b.p - a.p);
   if (!rows.length) return '<p class="tiny">Nobody guessed this one.</p>';
   const best = rows[0].p;
-  let h = '<table class="gtable"><tr><th>Who</th><th>Raised</th><th>Asked</th><th>Pts</th></tr>';
+  let h = '<table class="gtable"><tr><th>Who</th><th>' + K.a.short + '</th><th>' + K.b.short + '</th><th>Pts</th></tr>';
   for (const r of rows){
     h += '<tr class="' + (r.id === meId ? "me " : "") + (r.p === best && best > 0 ? "best" : "") + '"><td>' + esc(r.name === null ? "nope" : r.name) + '</td>' +
-         '<td>' + money(Number(r.g.raised)) + '</td><td>' + money(Number(r.g.goal)) + '</td><td><b>' + r.p + '</b></td></tr>';
+         '<td>' + K.a.fmt(r.g.raised) + '</td><td>' + K.b.fmt(r.g.goal) + '</td><td><b>' + r.p + '</b></td></tr>';
   }
   return h + '</table>';
 }
 
 function rpReveal(now, state){
   const mine = ((state.guesses || {})[now.uid] || {})[LIVE.pid];
-  const raised = Number(now.raised), goal = Number(now.goal);
+  const K = kindOf(now), raised = num(now.raised), goal = num(now.goal);
   let h = '<div class="card rv-card"><div class="rv">' +
-          '<div><span class="lbl">Has raised</span><b>' + money(raised) + '</b></div>' +
-          '<div><span class="lbl">Was asking</span><b class="goal">' + money(goal) + '</b></div></div>' +
-          '<p class="rv-verdict">' + esc(verdictFor(raised, goal)) + '</p>';
+          '<div><span class="lbl">' + K.a.label + '</span><b>' + K.a.fmt(raised) + '</b></div>' +
+          '<div><span class="lbl">' + (K.b.past || K.b.label) + '</span><b class="goal">' + K.b.fmt(goal) + '</b></div></div>' +
+          '<p class="rv-verdict">' + esc(K.verdict(raised, goal)) + '</p>';
   if (mine){
-    const pr = scoreGuess(Number(mine.raised), raised), pg = scoreGuess(Number(mine.goal), goal);
-    h += '<div class="rv-mine"><span>You said ' + money(mine.raised) + ' and ' + money(mine.goal) + '</span><b>+' + (pr + pg) + '</b></div>';
+    const pts = scoreBoth(K, mine, { raised: raised, goal: goal });
+    h += '<div class="rv-mine"><span>You said ' + K.a.fmt(mine.raised) + ' and ' + K.b.fmt(mine.goal) + '</span><b>+' + pts + '</b></div>';
   } else {
     h += '<div class="rv-mine"><span>You sat this one out.</span><b>+0</b></div>';
   }
-  h += '</div><div class="card"><h4 class="rp-h4">Everyone’s guesses</h4>' + guessTable(now.uid, raised, goal, state, LIVE.pid) +
-       '<p class="tiny" style="margin:.6rem 0 0">' + esc(SCORE_HOW) + '</p></div>';
+  h += '</div><div class="card"><h4 class="rp-h4">Everyone’s guesses</h4>' + guessTable(now.uid, K, state, LIVE.pid) +
+       '<p class="tiny" style="margin:.6rem 0 0">' + esc(K.how()) + '</p></div>';
   return h;
 }
 
 function rpDock(now, state){
+  const K = kindOf(now);
   const dock = $("#rpDock");
   const round = (state.guesses || {})[now.uid] || {};
   const mine = round[LIVE.pid];
@@ -9344,7 +9667,7 @@ function rpDock(now, state){
   if (mode === "none"){ dock.innerHTML = ""; return; }
 
   if (mode === "locked"){
-    dock.innerHTML = '<div class="lockd"><div style="flex:1;min-width:0"><b>Locked in</b> · ' + money(mine.raised) + ' raised, ' + money(mine.goal) + ' asked' +
+    dock.innerHTML = '<div class="lockd"><div style="flex:1;min-width:0"><b>Locked in</b> · ' + K.pair(K.a.fmt(mine.raised), K.b.fmt(mine.goal)) +
       '<div class="tiny" style="color:#9a9d95">' + inCount + ' of ' + total + ' in · waiting for the reveal</div></div>' +
       '<button type="button" class="btn sm ghost" id="rpChange">Change</button></div>';
     $("#rpChange").addEventListener("click", () => { RP.editing = true; RP.dockSig = ""; renderLivePlayer(); });
@@ -9354,19 +9677,20 @@ function rpDock(now, state){
   const pre = mine ? mine : null;
   dock.innerHTML =
     '<form id="rpGuess" autocomplete="off">' +
-      '<label><span>Has raised</span><input type="text" inputmode="decimal" id="rgRaised" placeholder="$" value="' + (pre ? esc(pre.raised) : "") + '"><small class="pv"></small></label>' +
-      '<label><span>Asking for</span><input type="text" inputmode="decimal" id="rgGoal" placeholder="$" value="' + (pre ? esc(pre.goal) : "") + '"><small class="pv"></small></label>' +
+      '<label><span>' + K.a.label + '</span><input type="text" inputmode="decimal" id="rgRaised" placeholder="' + K.a.ph + '" value="' + (pre ? esc(pre.raised) : "") + '"><small class="pv"></small></label>' +
+      '<label><span>' + (K.b.ask || K.b.label) + '</span><input type="text" inputmode="decimal" id="rgGoal" placeholder="' + K.b.ph + '" value="' + (pre ? esc(pre.goal) : "") + '"><small class="pv"></small></label>' +
       '<button class="btn solid" id="rgLock">Lock in</button>' +
     '</form>';
   $$("#rpGuess input").forEach(inp => {
     const pv = inp.parentElement.querySelector(".pv");
-    const upd = () => { const v = readAmount(inp.value); pv.textContent = (inp.value && v !== null) ? money(v) : ""; };
+    const f = inp.id === "rgGoal" ? K.b : K.a;
+    const upd = () => { const v = f.read(inp.value); pv.textContent = (inp.value && v !== null) ? f.fmt(v) : ""; };
     inp.addEventListener("input", upd); upd();
   });
   $("#rpGuess").addEventListener("submit", async e => {
     e.preventDefault();
-    const a = readAmount($("#rgRaised").value), b = readAmount($("#rgGoal").value);
-    if (a === null || b === null || !isFinite(a) || !isFinite(b)){ toast("Both numbers, please"); return; }
+    const a = K.a.read($("#rgRaised").value), b = K.b.read($("#rgGoal").value);
+    if (a === null || b === null || !isFinite(a) || !isFinite(b)){ toast(K.need); return; }
     const btn = $("#rgLock");
     btn.disabled = true;
     const ok = await liveSubmit(now.uid, a, b);
@@ -9454,6 +9778,12 @@ async function hostLoad(code){
   }
 }
 
+/* "campaign" or "listing"; a mixed game just has "rounds" */
+function pkgNoun(){
+  const ns = new Set(RH.pkg.rounds.map(r => kindOf(r).noun));
+  return ns.size === 1 ? [...ns][0] : "round";
+}
+
 async function hostOpenRoom(){
   if (!RH.pkg) return;
   await authToken();
@@ -9472,9 +9802,9 @@ async function hostOpenRoom(){
   if (crew){
     await fetch(crewPath("/live"), { method: "PUT", body: JSON.stringify({ room: LIVE.code, rounds: RH.pkg.rounds.length, at: { ".sv": "timestamp" } }) }).catch(() => {});
     pushNotifyCrew();
-    sysMsg("\u{1F534} Game going live \u2014 room " + LIVE.code + ", " + plural(RH.pkg.rounds.length, "campaign") + ". Tap Join now up top.", true);
+    sysMsg("\u{1F534} Game going live \u2014 room " + LIVE.code + ", " + plural(RH.pkg.rounds.length, pkgNoun()) + ". Tap Join now up top.", true);
   } else {
-    sysMsg("Room " + LIVE.code + " is open. " + RH.pkg.rounds.length + " campaigns tonight.");
+    sysMsg("Room " + LIVE.code + " is open. " + plural(RH.pkg.rounds.length, pkgNoun()) + " tonight.");
   }
 }
 
@@ -9562,6 +9892,8 @@ function hostRender(force){
   const nm = pid => { const n = displayName(pid, (players[pid] || {}).name); return n === null ? "nope" : n; };
   const cur = now.r >= 0 ? rounds[now.r] : null;
   const isLast = now.r + 1 >= rounds.length;
+  const K = kindOf(cur);
+  setGoat(kindOf(cur || rounds[0]).id === "etsy");
 
   /* the room */
   let h = '<div class="card hs-roomcard"><div class="hs-phase">Room code</div>' +
@@ -9580,7 +9912,7 @@ function hostRender(force){
     const inN = Object.keys(locked).length;
     h += '<div class="hs-phase">Round ' + (now.r + 1) + ' of ' + rounds.length + ' · guessing</div>' +
          '<h3 class="hs-title">' + esc(cur.title) + '</h3>' +
-         '<div class="hs-ans masked"><div><span>Has raised</span><b>••••</b></div><div><span>Asking for</span><b>••••</b></div></div>' +
+         '<div class="hs-ans masked"><div><span>' + K.a.label + '</span><b>••••</b></div><div><span>' + (K.b.ask || K.b.label) + '</span><b>••••</b></div></div>' +
          '<p class="tiny" style="margin:.4rem 0 0">The answers stay hidden on every screen until you reveal.</p>' +
          '<div class="tiny" style="margin-top:.8rem"><b>' + inN + ' of ' + pids.length + '</b> locked in</div>' +
          '<div class="chips">' + pids.map(p => '<span class="hchip' + (locked[p] ? " in" : "") + '">' + esc(nm(p)) + '</span>').join("") + '</div>' +
@@ -9588,8 +9920,8 @@ function hostRender(force){
   } else if (now.phase === "revealed"){
     h += '<div class="hs-phase">Round ' + (now.r + 1) + ' of ' + rounds.length + ' · revealed</div>' +
          '<h3 class="hs-title">' + esc(cur.title) + '</h3>' +
-         '<div class="hs-ans"><div><span>Has raised</span><b>' + money(cur.raised) + '</b></div><div><span>Asking for</span><b>' + money(cur.goal) + '</b></div></div>' +
-         guessTable(cur.uid, cur.raised, cur.goal, state, "") +
+         '<div class="hs-ans"><div><span>' + K.a.label + '</span><b>' + K.a.fmt(cur.raised) + '</b></div><div><span>' + (K.b.ask || K.b.label) + '</span><b>' + K.b.fmt(cur.goal) + '</b></div></div>' +
+         guessTable(cur.uid, K, state, "") +
          (isLast ? '<button class="btn solid hs-act" data-go="final">Final results</button>'
                  : '<button class="btn solid hs-act" data-go="start" data-r="' + (now.r + 1) + '">Start round ' + (now.r + 2) + '</button>');
   } else if (now.phase === "results"){
@@ -9603,7 +9935,7 @@ function hostRender(force){
   h += '</div>';
 
   if (cur && /guessing|revealed/.test(now.phase)){
-    h += '<button class="btn solid" id="hsBoardBtn" style="margin:0 0 12px;width:100%">Show the campaign · scroll, zoom and draw</button>';
+    h += '<button class="btn solid" id="hsBoardBtn" style="margin:0 0 12px;width:100%">Show the ' + K.noun + ' · scroll, zoom and draw</button>';
   }
   $("#hsMain").innerHTML = h;
 
@@ -9653,7 +9985,7 @@ async function hostStartNow(i, replay){
   clearTimeout(RH.timer);
   RB.autoOpen = true;
   if (replay){ await dbPut("/guesses/" + rd.uid, null); await dbPut("/scores/" + rd.uid, null); }
-  const ok = await dbPut("/now", { r: i, uid: rd.uid, phase: "guessing", title: rd.title, deck: rd.deck, n: rd.n, remote: true });
+  const ok = await dbPut("/now", { r: i, uid: rd.uid, phase: "guessing", title: rd.title, kind: rd.kind, deck: rd.deck, n: rd.n, remote: true });
   if (!ok){ toast("Couldn’t reach the database"); return; }
   sysMsg("Round " + (i + 1) + " — " + rd.title);
 }
@@ -9672,7 +10004,7 @@ async function hostRevealNow(){
   let best = -1, who = [];
   for (const pid in guesses){
     const g = guesses[pid] || {};
-    const s = scoreGuess(Number(g.raised), rd.raised) + scoreGuess(Number(g.goal), rd.goal);
+    const s = scoreBoth(kindOf(rd), g, rd);
     scores[pid] = s;
     if (s > best){ best = s; who = [pid]; } else if (s === best) who.push(pid);
   }
@@ -9681,7 +10013,7 @@ async function hostRevealNow(){
   if (!ok){ toast("Couldn’t reach the database"); return; }
   const players = LIVE.state.players || {};
   const names = who.map(p => displayName(p, (players[p] || {}).name)).filter(Boolean);
-  sysMsg("Revealed: " + money(rd.raised) + " raised of " + money(rd.goal) + "." +
+  sysMsg("Revealed: " + kindOf(rd).result(kindOf(rd).a.fmt(rd.raised), kindOf(rd).b.fmt(rd.goal)) + "." +
          (best > 0 && names.length ? " Closest: " + names.join(" & ") + "." : ""));
 }
 
@@ -11116,6 +11448,7 @@ function penRender(){
   const rounds = Number((st.meta || {}).rounds) || 0;
   const inRound = /^(guessing|revealed)$/.test(now.phase) && now.r >= 0 && now.uid;
   $("#penRound").textContent = inRound ? "Round " + (Number(now.r) + 1) + (rounds ? "/" + rounds : "") : "Pen";
+  if (inRound) setGoat(kindOf(now).id === "etsy");
   $("#penTitle").textContent = inRound ? (now.title || "") : "";
   const players = Object.keys(st.players || {});
   const locked = inRound ? (st.guesses || {})[now.uid] || {} : {};
@@ -11223,12 +11556,12 @@ function hsBoardSync(now){
     const fresh = RB.uid !== now.uid;
     RB.uid = now.uid; RB.deckId = now.deck;
     RB.rib.setSegments("", []);
-    RB.rib.message("Loading the campaign…");
+    RB.rib.message("Loading the page…");
     const d = openDeck(now.deck);
     RB.deck = d;
     d.ready.then(async () => {
       if (RB.deck !== d) return;
-      if (!d.meta){ RB.rib.message("Couldn’t load this campaign. Check your signal."); return; }
+      if (!d.meta){ RB.rib.message("Couldn’t load this page. Check your signal."); return; }
       /* back where everyone was, or the first screenshot for a new round */
       let i = 0;
       if (!fresh){ const p = await getJSON(boardUrl("/pos")).catch(() => null); if (p && p.r === RB.uid) i = Number(p.i) || 0; }
@@ -11316,13 +11649,13 @@ function rpBoardSync(now){
     RPB.uid = now.uid; RPB.deckId = now.deck; RPB.i = 0; RPB.hostI = 0;
     RPB.rib.detach(false);
     RPB.rib.setSegments("", []);
-    RPB.rib.message("Loading the campaign…");
+    RPB.rib.message("Loading the page…");
     const d = openDeck(now.deck);
     RPB.deck = d;
     $("#rpInfo").dataset.deck = now.deck;
     d.ready.then(() => {
       if (RPB.deck !== d) return;
-      if (!d.meta){ RPB.rib.message("Couldn’t load this campaign. Check your signal."); return; }
+      if (!d.meta){ RPB.rib.message("Couldn’t load this page. Check your signal."); return; }
       renderInfo(d.meta.info, d.meta.nx || 0, now.deck, $("#rpInfo"));
       const p = BS.data.pos;
       if (p && p.r === RPB.uid) RPB.hostI = RPB.i = Number(p.i) || 0;
@@ -11353,17 +11686,35 @@ function rpCount(){
    ============================================================ */
 
 /* ---------- main menu ---------- */
-function openIntake(title){
+const DROP_NOTE = $("#dropNote").textContent;
+/* what the next PDFs dropped in will be read as */
+function setKind(kind){
+  G.kind = kind;
+  const etsy = kind === "etsy";
+  setGoat(etsy);
+  $("#goatNote").classList.toggle("hidden", !etsy);
+  $$(".ks-only").forEach(el => el.classList.toggle("hidden", etsy));
+  $("#dropNote").textContent = etsy
+    ? "Open an Etsy listing, then Print → Save as PDF. Drop them all in at once: each file becomes a round, with the prices and star ratings blacked out."
+    : DROP_NOTE;
+}
+function openIntake(title, kind){
   show("intake");
+  setKind(kind || G.kind);
   $("#intakeTitle").textContent = title || "New game";
 }
 
+$("#miGoat").addEventListener("click", () => {
+  openIntake("ESTY Year of the Fire GOAT 🐐🔥", "etsy");
+  $("#cloudSheet").classList.add("hidden");
+});
+
 $("#miNew").addEventListener("click", () => {
-  openIntake(G.rounds.length ? "Your game" : "New game");
+  openIntake(G.rounds.length ? "Your game" : "New game", "ks");
   $("#cloudSheet").classList.add("hidden");
 });
 $("#miLoad").addEventListener("click", () => {
-  openIntake("Load a saved game");
+  openIntake("Load a saved game", "ks");
   setShield(true);
   $("#cloudSheet").classList.remove("hidden");
   const box = $("#loadCode");
@@ -11458,7 +11809,7 @@ if (/[?&]oobCode=/.test(location.search)){
 } else if (/^#pen=/i.test(location.hash)){
   openPen((location.hash.match(/^#pen=([A-Z0-9]{6})/i) || [])[1] || "");
 } else if (location.hash === "#new"){
-  openIntake("New game");
+  openIntake("New game", "ks");
 } else if (location.hash === "#player"){
   const saved = store.get("ds.game");
   if (saved) P.game = readJoinCode(saved);
@@ -11505,6 +11856,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.ser
 window.DS = window.REDACTED = {
   G: G, buildTokens: buildTokens, buildSegments: buildSegments, findFunding: findFunding,
   buildRedactions: buildRedactions, extractInfo: extractInfo, parseAmount: parseAmount,
+  findListing: findListing, scorePrice: scorePrice, scoreStars: scoreStars, scoreGuess: scoreGuess,
   imageRegions: imageRegions, MONEY_RE: MONEY_RE, clamp: clamp, money: money,
   sliceAt: sliceAt, contentGaps: contentGaps,
   /* the board, for poking at from the console */
