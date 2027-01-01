@@ -55,13 +55,19 @@ hosting, or **host a remote game** for friends who aren't in the room.
 
 ## ESTY Year of the Fire GOAT (Get it, like It’s the Year of the Fire GOAT lol lol lol) (working title) 🐐🔥
 
-The same game with Etsy listings. Everyone guesses the **price** and the
-**average star rating**. Open door **03**, then drop in listings saved as PDFs.
+The same game with Etsy listings. Everyone guesses the **price** and
+**how many items you'd scroll past** to find it when you search Etsy for its name.
+Open door **03**, then drop in listings saved as PDFs.
 
-- Prices, old prices, "30% off", postage and star ratings written on the page are
-  blacked out, including on the other listings shown around it. Etsy *draws* its
-  stars, so each rating's bar stretches along the line to cover them; look for
-  any it missed while you pick screenshots.
+- Prices, old prices, "30% off" and postage written on the page are blacked out,
+  including on the other listings shown around it. So is the web address a browser
+  prints on each page, which can say how far down a search the listing was. Star
+  ratings stay visible: they're a clue now, not an answer.
+- **The scroll count is yours to look up.** No PDF has it, so while you pick
+  screenshots, tap **Search Etsy for it** in the answers panel. It searches for the
+  round's title, the same name players see. Count every listing before yours, ads
+  included; the very first result is 0. Etsy shows different people different
+  results, so the host's count is the answer. Do it close to game night.
 - **Each round starts with suggested screenshots:** the product photo, the pitch
   (title and options) and the best-written review, or the description if there are
   no reviews. Reorder, drop or add to them as usual; **Add suggestions** puts
@@ -69,25 +75,26 @@ The same game with Etsy listings. Everyone guesses the **price** and the
 - **The listing's photos** sit in a tray under the page: tap one to add it as a
   screenshot, tap again to take it out. Photos that hadn't loaded when the PDF was
   saved aren't there, so scroll the listing to the bottom before you print it.
-- **The answers** panel says where each number came from, warns when a price is only
-  the starting price or a rating may be the shop's, and offers the other numbers on
-  the page to tap instead. It uses the item's own average if the page gives one.
+- **The answers** panel says where the price came from, warns when it is only the
+  starting price, and offers the other prices on the page to tap instead. The round
+  list flags any round still missing its scroll count.
 - **The leak check:** **Save & next** shows each screenshot on its own and asks
-  whether a price, discount or rating is showing. Drag over anything you spot, then
+  whether a price, discount or web address is showing. Drag over anything you spot, then
   **Looks clean**. It only asks again about screenshots that have changed since.
 - **Two side by side** is where listings start on the TV (campaigns start with one).
   Each remembers what you last chose for it.
-- **PDFs saved on an iPhone** store the item's average in scrambled characters. It is
-  still blacked out, and the panel shows you a picture of it to type in.
-- **Price** scores on the usual "how many times off" curve. **Stars** score 1,000
-  for spot on, 100 fewer per tenth of a star.
+- **Scoring:** both numbers use the usual "how many times off" curve. Scroll counts
+  get a cushion of 5 items, so guessing 3 when it was the first result still scores well.
+- **Games saved when it was star ratings** still load and play as star ratings, with
+  the stars blacked out. Drop the PDFs in again to play them the new way.
 - Live rooms, remote games, join codes, cloud saves and drawing all work the same,
   and one game can mix listings and campaigns: each PDF is read as whichever
   door you came in by. The red and gold look comes and goes with the rounds.
 
-In the code, each round has a `kind` (`"ks"` or `"etsy"`) and everything specific
-to one lives in `KINDS`. A listing's price and rating are stored in the existing
-`raised` and `goal` fields, so the database rules need no change.
+In the code, each round has a `kind` (`"ks"`, `"hunt"` for a listing, or `"etsy"`
+for a listing from the star-rating days) and everything specific to one lives in
+`KINDS`. A listing's price and scroll count are stored in the existing `raised` and
+`goal` fields, so the database rules need no change.
 
 ---
 

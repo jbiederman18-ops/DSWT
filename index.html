@@ -975,6 +975,7 @@ body.goat .pen-setup h2{font-family:var(--blaze);font-weight:400;color:var(--mar
 /* the guess box, pinned to the bottom */
 .rp-dock{flex:0 0 auto;background:var(--ink);color:var(--paper);padding:.65rem .8rem;padding-bottom:max(.65rem,env(safe-area-inset-bottom));border-top:3px solid var(--marker)}
 .rp-dock form{display:grid;grid-template-columns:1fr 1fr auto;gap:.5rem;align-items:start;max-width:720px;margin:0 auto}
+.rp-dock .rp-tip{grid-column:1/-1;margin:0;color:#c9ccc3;overflow-wrap:anywhere}
 .rp-dock label span{display:block;font-size:.68rem;font-weight:700;color:#9a9d95;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.2em}
 .rp-dock input[type=text]{border-color:#3a3f3a;background:#151815;color:#fff;font-size:16px;padding:.5em .6em}
 .rp-dock input[type=text]:focus{border-color:var(--marker);outline:none}
@@ -1986,7 +1987,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
       </button>
       <button class="mi goat" id="miGoat">
         <span class="mk">03</span>
-        <span class="mt"><b>ESTY Year of the Fire GOAT (Get it, like It’s the Year of the Fire GOAT lol lol lol) (working title) 🐐🔥</b><em>Real Etsy listings instead of campaigns. Everyone guesses the price and the average star rating.</em></span>
+        <span class="mt"><b>ESTY Year of the Fire GOAT (Get it, like It’s the Year of the Fire GOAT lol lol lol) (working title) 🐐🔥</b><em>Real Etsy listings instead of campaigns. Everyone guesses the price, and how many items you’d scroll past to find it in an Etsy search.</em></span>
       </button>
       <button class="mi" id="miLoad">
         <span class="mk">04</span>
@@ -2032,7 +2033,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
       <input type="file" id="file" accept="application/pdf" multiple class="hidden">
     </div>
 
-    <p class="tiny hidden" id="goatNote" style="margin:1rem 0">Every price, discount and star rating written on the page gets blacked out, on this listing and any others shown around it. Each round starts with suggested screenshots: the product, the pitch, and a review or the description. <b>Drawn stars have no text to find</b>, so look for any still showing while you pick screenshots, and cover them with ▮ Blackout. Choose listings that have reviews.</p>
+    <p class="tiny hidden" id="goatNote" style="margin:1rem 0">Every price and discount written on the page gets blacked out, on this listing and any others shown around it. Each round starts with suggested screenshots: the product, the pitch, and a review or the description. <b>Each round also needs a scroll count:</b> while you pick screenshots, tap <b>Search Etsy for it</b>, count the listings before yours, and type that in.</p>
     <div class="opts">
       <label class="opt ks-only"><input type="checkbox" id="optBand" checked><span>Cover the whole stats strip, including the progress bar — not just the words.</span></label>
       <label class="opt ks-only"><input type="checkbox" id="optAllMoney"><span>Also hide every other dollar amount over $1,000 in the body copy. Slower to read, but nobody does the arithmetic.</span></label>
@@ -2210,7 +2211,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
 <div class="modal leak hidden" id="leak" role="dialog" aria-modal="true" aria-labelledby="leakH">
   <div class="card">
     <div class="leak-top"><h3 id="leakH">Leak check</h3><span class="tiny" id="leakN"></span></div>
-    <p id="leakAsk"><b>Can you see a price, a discount, stars or a rating?</b> <span id="leakHow"></span></p>
+    <p id="leakAsk"><b id="leakWhat"></b> <span id="leakHow"></span></p>
     <div class="leak-pic" id="leakPic"><img id="leakImg" alt="The screenshot being checked" draggable="false"></div>
     <div class="leak-acts">
       <button class="btn ghost" id="leakStop">Back to editing</button>
@@ -2675,7 +2676,7 @@ document.querySelectorAll(".goat-deco").forEach(el => {
 /* ---------- state ---------- */
 const G = {
   rounds: [],        // {id,title,creator,facts,claims,flags,shots,tiles,pageW,pageH,scale,boxes,raised,goal,src}
-  kind: "ks",        // what newly dropped PDFs are: "ks" (a campaign) or "etsy" (a listing)
+  kind: "ks",        // what newly dropped PDFs are: "ks" (a campaign) or "hunt" (an Etsy listing)
   idx: 0,
   panel: 0,
   syncUrl: "",
@@ -2860,10 +2861,13 @@ function findFunding(segs){
 /* ============================================================
    2b. THE TWO KINDS OF ROUND
    A round is a crowdfunding campaign ("ks", also when nothing is
-   said) or an Etsy listing ("etsy"). Either way it has two answers,
+   said) or an Etsy listing ("hunt"). Either way it has two answers,
    always stored as `raised` and `goal`: the database rules, saved
    games and phones all use those names. For a listing,
-       raised = the price,   goal = the average rating in stars.
+       raised = the price,   goal = how many listings you scroll past
+                                    when you search Etsy for the title.
+   "etsy" is the first version of a listing, where goal was the average
+   rating in stars: games saved or published back then still play that way.
    Everything that reads, shows or scores an answer goes through
    kindOf(round), so one game can mix the two.
    ============================================================ */
@@ -2887,6 +2891,14 @@ function readStars(str){
   const v = m ? parseFloat(m[0]) : NaN;
   return v >= 1 && v <= 5 ? v : null;
 }
+/* whole listings, 0 for the very first result */
+const fmtItems = n => {
+  n = num(n);
+  return isFinite(n) ? Math.round(n).toLocaleString("en-US") + (Math.round(n) === 1 ? " item" : " items") : "\u2014";
+};
+function readItems(str){ const v = readAmount(str); return v === null ? null : Math.round(v); }
+/* what to type into Etsy's search box: the title as the players see it */
+const searchFor = title => tidy(String(title || "").replace(/[\u2026\u2588]+/g, " "));
 const KINDS = {
   ks: {
     id: "ks", noun: "campaign", by: "Creator", game: "DICKSHARTER",
@@ -2899,7 +2911,7 @@ const KINDS = {
     how: () => SCORE_HOW
   },
   etsy: {
-    id: "etsy", noun: "listing", by: "Shop", game: "ESTY Year of the Fire GOAT (Get it, like It’s the Year of the Fire GOAT lol lol lol) (working title)",
+    id: "etsy", etsy: true, noun: "listing", by: "Shop", game: "ESTY Year of the Fire GOAT (Get it, like It’s the Year of the Fire GOAT lol lol lol) (working title)",
     a: { tag: "price", short: "Price", label: "Price", gm: "Price", ph: "$", fmt: fmtPrice, read: readAmount, score: scorePrice, off: priceOff, said: "" },
     b: { tag: "stars", short: "Stars", label: "Average rating", gm: "Stars", ph: "1 to 5", fmt: fmtStars, read: readStars, score: scoreStars, off: starsOff, said: "" },
     need: "A price, and a rating from 1 to 5 stars",
@@ -2907,9 +2919,20 @@ const KINDS = {
     result: (a, b) => a + ", rated " + b,
     verdict: goatVerdict,
     how: () => SCORE_HOW_ETSY
+  },
+  hunt: {
+    id: "hunt", etsy: true, noun: "listing", by: "Shop", game: "ESTY Year of the Fire GOAT (Get it, like It’s the Year of the Fire GOAT lol lol lol) (working title)",
+    a: { tag: "price", short: "Price", label: "Price", gm: "Price", ph: "$", fmt: fmtPrice, read: readAmount, score: scorePrice, off: priceOff, said: "" },
+    b: { tag: "items", short: "Scroll", label: "Items to scroll past", past: "Items scrolled past", ask: "Scroll past", gm: "Scroll past", ph: "how many", fmt: fmtItems, read: readItems, score: scoreItems, off: itemsOff, said: "" },
+    need: "A price, and how many items you’d scroll past",
+    tip: title => "Search Etsy for “" + searchFor(title) + "”. How many items do you scroll past before this one?",
+    pair: (a, b) => a + " and " + b,
+    result: (a, b) => a + ", and " + b + " to scroll past",
+    verdict: huntVerdict,
+    how: () => SCORE_HOW_HUNT
   }
 };
-const kindOf = x => (x && x.kind === "etsy") ? KINDS.etsy : KINDS.ks;
+const kindOf = x => (x && (x.kind === "hunt" || x.kind === "etsy")) ? KINDS[x.kind] : KINDS.ks;
 /* both numbers of one guess, against a round's answers */
 const scoreBoth = (K, g, r) => K.a.score(num(g.raised), r.raised) + K.b.score(num(g.goal), r.goal);
 
@@ -2920,6 +2943,15 @@ function goatVerdict(price, stars){
   if (stars >= 4) return "Mostly happy. Somebody expected it to be bigger.";
   if (stars >= 3) return "Mixed reviews. The goat has eaten worse.";
   return "Baaaad.";
+}
+
+function huntVerdict(price, items){
+  if (items === null || !isFinite(num(items))) return "";
+  if (items < 1) return "First result. Top of the mountain.";
+  if (items <= 12) return "Barely had to scroll. This goat knows its keywords.";
+  if (items <= 60) return "A respectable graze.";
+  if (items <= 200) return "That’s a lot of scrolling for one goat.";
+  return "Lost in the herd. Nobody was ever going to find it.";
 }
 
 /* ---------- reading an Etsy listing ---------- */
@@ -3148,9 +3180,10 @@ function hiddenAverage(segs){
   return null;
 }
 
-/* Everything that prices or rates anything, anywhere on the page: the old price
-   and "30% off" are the answer with one more step, and so are the neighbours. */
-function buildListingRedactions(segs, fund, pageW, shopSeg){
+/* Everything that prices anything, anywhere on the page: the old price and
+   "30% off" are the answer with one more step, and so are the neighbours.
+   Ratings are only covered when `stars` are an answer (games saved back then). */
+function buildListingRedactions(segs, fund, pageW, shopSeg, stars){
   const boxes = [];
   const add = (b, why) => { if (b && b.w > 1 && b.h > 1) boxes.push(Object.assign({ why: why, on: true }, b)); };
   const each = (seg, re, cb) => {
@@ -3165,12 +3198,16 @@ function buildListingRedactions(segs, fund, pageW, shopSeg){
   for (const seg of segs){
     each(seg, new RegExp(MONEY_RE.source, "g"));
     each(seg, /\b\d+\s*%\s*off\b/gi);
+    /* a printed page carries its address, and a listing opened from a search
+       says in it how far down the results it was: "ref=sr_gallery-1-12" */
+    each(seg, /\S*(?:etsy\.com\/|sr_gallery|organic_search)\S*/gi);
+    /* the price again with no $ in front: "24.50 USD" */
+    if (fund.raised !== null) each(seg, /\b\d[\d,]*\.\d{2}\b/g, m => Math.abs(parseAmount(m[0]) - fund.raised) < 0.005);
+    if (!stars) continue;
     each(seg, /\b\d+\s*%(?=\s*(?:of )?(?:buyers|recommend))/gi);
     each(seg, /[\u2605\u2606\u2B50]+/g);
     each(seg, /^\s*[1-5](?=\s+this item\b)/gi);              /* each buyer's own rating */
     each(seg, /\b[1-5]\.\d(?=\s+or (?:higher|above|more))/gi);  /* "rating is 4.8 or higher" */
-    /* the price again with no $ in front: "24.50 USD" */
-    if (fund.raised !== null) each(seg, /\b\d[\d,]*\.\d{2}\b/g, m => Math.abs(parseAmount(m[0]) - fund.raised) < 0.005);
     /* Etsy draws its stars as shapes right beside the number, so each bar
        stretches both ways along the line until it meets other words */
     for (const r of findRatings(seg)){
@@ -3186,6 +3223,7 @@ function buildListingRedactions(segs, fund, pageW, shopSeg){
       add({ x: x0, y: b.y, w: x1 - x0, h: b.h }, "rating");
     }
   }
+  if (!stars) return mergeBoxes(boxes);
   const hid = hiddenAverage(segs);
   if (hid) add(pad(hid, 4), "rating");
   /* phones show the shop's stars as drawings beside its name, just under the
@@ -3954,7 +3992,7 @@ async function ingest(files){
 
 async function ingestOne(file, opts, recipe){
   const kind = recipe ? kindOf(recipe).id : G.kind;     /* saved before there were kinds: a campaign */
-  const etsy = kind === "etsy";
+  const etsy = !!KINDS[kind].etsy, stars = kind === "etsy";
   const buf = await file.arrayBuffer();
   const keep = new Uint8Array(buf.slice(0));      // pdf.js detaches what it is given
   /* isEvalSupported off: a booby-trapped PDF can run script through font
@@ -4005,7 +4043,8 @@ async function ingestOne(file, opts, recipe){
 
   const spot  = etsy ? listingTitle(allSegs, meta, footerY, pageW) : null;
   const fund  = etsy ? findListing(allSegs, footerY) : findFunding(allSegs);
-  const boxes = etsy ? buildListingRedactions(allSegs, fund, pageW, spot.shop) : buildRedactions(allSegs, fund, opts, pageW);
+  if (etsy && !stars){ fund.goal = null; fund.found.stars = null; }   /* only a search can say how far down it is */
+  const boxes = etsy ? buildListingRedactions(allSegs, fund, pageW, spot.shop, stars) : buildRedactions(allSegs, fund, opts, pageW);
   const info  = etsy ? extractListing(allSegs, meta, footerY) : extractInfo(allSegs, meta, fund);
   if (etsy && !info.creator && spot.shop) info.creator = spot.shop.text.trim();
 
@@ -4137,7 +4176,7 @@ function renderRoundList(quiet){
       '</span>';
     $(".title", row).textContent = G.shield ? "Round " + (i + 1) + " — hidden" : r.title;
     const shortFile = r.file.length > 26 ? r.file.slice(0, 24) + "\u2026" : r.file;
-    const bits = [K.id === "etsy" ? "🐐 Etsy" : "", starsUnsure(r) ? "⚠ check the stars: may be the shop’s" : starsHidden(r) ? "⚠ type in the stars: see Pick screenshots" : "", r.creator, r.facts.Category, shortFile].filter(Boolean);
+    const bits = [K.etsy ? "🐐 Etsy" : "", starsUnsure(r) ? "⚠ check the stars: may be the shop’s" : starsHidden(r) ? "⚠ type in the stars: see Pick screenshots" : needsCount(r) ? "⚠ needs its scroll count: see Pick screenshots" : "", r.creator, r.facts.Category, shortFile].filter(Boolean);
     const sub = $(".sub", row);
     sub.textContent = G.shield ? "title, campaign and amounts hidden" : bits.join(" · ");
     if (G.shield) $$("input", row).forEach(inp => { inp.type = "password"; });
@@ -4189,7 +4228,10 @@ function renderRoundList(quiet){
       : "All reviewed \u2014 look again";
     btn.className = "btn " + (unread ? "solid" : "ghost");
   }
-  if (missing && !quiet) toast(missing + " round" + (missing>1?"s":"") + " couldn't be read — type the answers in");
+  const unreadable = G.rounds.filter(r => r.raised === null || (r.goal === null && !needsCount(r))).length;
+  if (quiet || !missing) return;
+  toast(unreadable ? unreadable + " round" + (unreadable>1?"s":"") + " couldn't be read — type the answers in"
+                   : missing + " round" + (missing>1?"s":"") + " need" + (missing>1?"":"s") + " a scroll count — see Pick screenshots");
 }
 
 /* ============================================================
@@ -4359,7 +4401,7 @@ function openGM(i){
   $("#gmNextUp").textContent = left ? "Save & next (" + left + " to go)" : "Save & finish";
   $("#gmTitle").value = r.title;
   const K = kindOf(r);
-  setGoat(K.id === "etsy");
+  setGoat(K.etsy);
   $("#gmLblA").textContent = K.a.gm; $("#gmLblB").textContent = K.b.gm;
   $("#gmRaised").setAttribute("aria-label", K.a.label); $("#gmGoal").setAttribute("aria-label", K.b.label);
   $("#gmRaised").value = r.raised !== null ? K.a.fmt(r.raised) : "";
@@ -4491,6 +4533,9 @@ const starsUnsure = r => !!(r.found && r.found.stars && r.found.stars.src === "p
 
 const starsHidden = r => !!(r.found && r.found.stars && r.found.stars.src === "hidden" && r.goal === null);
 
+/* nobody has searched Etsy for this one yet */
+const needsCount = r => kindOf(r).id === "hunt" && r.goal === null;
+
 /* Each answer of a listing, where it was read from, and the other numbers it could be. */
 function drawAnswers(r, side){
   const K = kindOf(r), F = r.found || {};
@@ -4533,14 +4578,26 @@ function drawAnswers(r, side){
   };
   const P = F.price, S = F.stars;
   one(K.a, "raised", P, P && P.more ? "The starting price: it goes up with the options." : "The listing’s main price.", P && P.more);
+  if (K.id === "hunt"){ drawCount(r, side); return; }
   one(K.b, "goal", S, S && S.src === "item" ? "The item’s own average, from its reviews." : "The first rating on the page. It may be the shop’s, not the item’s.", S && S.src !== "item");
+}
+
+/* The scroll count can't be read from a PDF: link to the search and say how to count. */
+function drawCount(r, side){
+  const q = searchFor(r.title), d = document.createElement("div");
+  d.className = "ans" + (r.goal === null ? " warn" : "");
+  d.innerHTML = '<div>Scroll past: <span class="ans-v">' + (r.goal === null ? "needs counting" : esc(fmtItems(r.goal))) + '</span></div>' +
+    '<p class="tiny" style="margin:.3rem 0 .5rem">Search Etsy for the round’s title, which is the name players see, and count every listing before this one, ads included. The very first result is 0. Type the count in at the top.</p>' +
+    '<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.etsy.com/search?q=' + encodeURIComponent(q) + '">Search Etsy for it ↗</a>' +
+    '<p class="tiny" style="margin:.5rem 0 0">Quicker: count the rows above it and multiply by how many sit in a row. Results differ from person to person and day to day, so your count is the answer. Can’t find it? Shorten or reword the title and search again.</p>';
+  side.appendChild(d);
 }
 
 function drawSide(){
   const r = G.rounds[gmIdx];
   const side = $("#gmSide");
   side.innerHTML = "";
-  if (kindOf(r).id === "etsy") drawAnswers(r, side);
+  if (kindOf(r).etsy) drawAnswers(r, side);
 
   const section = (label) => {
     const h = document.createElement("h4"); h.textContent = label;
@@ -4603,7 +4660,7 @@ function readAmount(str){
   return num ? parseAmount(num, suf) : null;
 }
 
-$("#gmTitle").addEventListener("change", e => { G.rounds[gmIdx].title = e.target.value.trim() || "Untitled"; });
+$("#gmTitle").addEventListener("change", e => { G.rounds[gmIdx].title = e.target.value.trim() || "Untitled"; answersChanged(); });
 $("#gmRaised").addEventListener("change", e => {
   const f = kindOf(G.rounds[gmIdx]).a, v = f.read(e.target.value);
   G.rounds[gmIdx].raised = v; e.target.value = v !== null ? f.fmt(v) : "";
@@ -4656,7 +4713,7 @@ $("#gmBack").addEventListener("click", () => { openIntake($("#intakeTitle").text
 
 /* Walk the pile: mark this one done, jump to the next one that isn't. */
 $("#gmNextUp").addEventListener("click", () => {
-  if (kindOf(G.rounds[gmIdx]).id === "etsy") leakCheck(G.rounds[gmIdx], gmDone); else gmDone();
+  if (kindOf(G.rounds[gmIdx]).etsy) leakCheck(G.rounds[gmIdx], gmDone); else gmDone();
 });
 
 /* ---------- the leak check ----------
@@ -4690,6 +4747,7 @@ async function leakCheck(r, done){
 function leakDraw(){
   const r = LEAK.r, caps = !!(r.caps && r.caps.length), last = LEAK.at === LEAK.todo.length - 1;
   $("#leakN").textContent = (LEAK.at + 1) + " of " + LEAK.todo.length;
+  $("#leakWhat").textContent = kindOf(r).id === "etsy" ? "Can you see a price, a discount, stars or a rating?" : "Can you see a price, a discount or a web address?";
   $("#leakImg").src = roundShots(r)[LEAK.todo[LEAK.at]].url;
   $("#leakHow").textContent = caps ? "Drag over it to black it out." : "Press Blackout… to cover it.";
   $("#leakPic").classList.toggle("draw", caps);
@@ -4795,7 +4853,7 @@ function show(which){
 function loadRound(i){
   G.idx = i;
   const r = G.rounds[i];
-  setGoat(kindOf(r).id === "etsy");
+  setGoat(kindOf(r).etsy);
   $("#pRound").textContent = (i+1) + "/" + G.rounds.length;
   $("#pTitle").textContent = r.title;
   $("#bNext").textContent = (i + 1 < G.rounds.length) ? "Next round" : "Final results";
@@ -4818,7 +4876,7 @@ function upCount(){
    each remembering its own choice, so a game can mix them. */
 function upKey(){
   const r = G.rounds[$("#gm").classList.contains("hidden") ? G.idx : gmIdx];
-  return r && kindOf(r).id === "etsy" ? "ds.upEtsy" : "ds.up";
+  return r && kindOf(r).etsy ? "ds.upEtsy" : "ds.up";
 }
 
 function buildDrawer(r){
@@ -4942,7 +5000,7 @@ window.addEventListener("keydown", e => {
 function makeJoinCode(){
   const payload = {
     v: 1,
-    r: G.rounds.map((r,i) => ({ n: i+1, t: r.title.slice(0,60), a: r.raised, g: r.goal, kind: r.kind === "etsy" ? "etsy" : undefined }))
+    r: G.rounds.map((r,i) => ({ n: i+1, t: r.title.slice(0,60), a: r.raised, g: r.goal, kind: kindOf(r).etsy ? r.kind : undefined }))
   };
   return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
 }
@@ -5041,6 +5099,13 @@ function scoreStars(guess, actual){
 function starsOff(g, a){ return Math.pow(30, Math.abs(g - a)); }
 const SCORE_HOW_ETSY = "Price: 1,000 for spot on, fewer the more times off you are (2× off ≈ 800, 10× ≈ 320, 30× or worse = 0). Stars: 1,000 for spot on, 100 fewer for every tenth of a star out. Closest overall wins.";
 
+/* Items scrolled past: the same "times off" curve, with a cushion of 5 (about a
+   row of results) so that the first result, 0, can be guessed at. */
+const ITEMS_FLOOR = 5;
+function itemsOff(g, a){ return timesOff(g, a, ITEMS_FLOOR); }
+function scoreItems(g, a){ return scoreGuess(g, a, ITEMS_FLOOR); }
+const SCORE_HOW_HUNT = "Price and scroll: 1,000 each for spot on, fewer the more times off you are (2× off ≈ 800, 10× ≈ 320, 30× or worse = 0). Closest overall wins.";
+
 /* the room in the link that opened this page (the QR code, or an invite) */
 const linkRoom = () => ((location.hash.match(/^#join=([A-Z0-9]{4})$/i) || [])[1] || "").toUpperCase();
 /* A phone that came in by that link goes straight to the game: the only thing
@@ -5101,7 +5166,7 @@ function renderPlayer(){
   let h = '<h1>' + esc(P.name) + '</h1><p style="margin:.4rem 0 0">' + P.game.r.length + ' rounds. Lock in both numbers before the host reveals.</p>';
   h += '<div class="card" style="text-align:center"><div class="tiny" style="color:#555">Running total</div><div class="total" id="ptotal">0</div></div>';
 
-  setGoat(P.game.r.some(rd => rd.kind === "etsy"));
+  setGoat(P.game.r.some(rd => kindOf(rd).etsy));
   P.game.r.forEach(rd => {
     const K = kindOf(rd);
     const key = "g" + rd.n;
@@ -5109,6 +5174,7 @@ function renderPlayer(){
     h += '<div class="card" data-n="' + rd.n + '">';
     h += '<div style="display:flex;gap:.6rem;align-items:baseline"><b style="font-family:var(--display);font-size:1.6rem">' + rd.n + '</b><span style="font-weight:600">' + esc(rd.t) + '</span></div>';
     if (!g){
+      if (K.tip) h += '<p class="tiny" style="margin:.5rem 0 0">' + esc(K.tip(rd.t)) + '</p>';
       h += '<div class="guessrow" style="margin-top:.8rem">' +
              '<label class="field" style="margin:0"><span>' + K.a.label + '</span><input type="text" inputmode="decimal" placeholder="' + K.a.ph + '" data-f="raised"></label>' +
              '<label class="field" style="margin:0"><span>' + K.b.label + '</span><input type="text" inputmode="decimal" placeholder="' + K.b.ph + '" data-f="goal"></label>' +
@@ -6321,7 +6387,7 @@ const LOB = { mid: false, busy: false, slow: false };
 async function openLobby(mid){
   LOB.mid = mid === true;
   show("lobby");
-  setGoat(kindOf(G.rounds[LOB.mid ? G.idx : 0]).id === "etsy");
+  setGoat(kindOf(G.rounds[LOB.mid ? G.idx : 0]).etsy);
   drawLobby();
   if (LOB.busy || (LIVE.code && LIVE.isHost)) return;
   LOB.busy = true; LOB.slow = false;
@@ -6388,7 +6454,7 @@ function drawLobby(){
 function lobbyGo(){
   if ($("#lobStart").disabled || !G.rounds.length) return;
   show("play");
-  if (LOB.mid){ setGoat(kindOf(G.rounds[G.idx]).id === "etsy"); requestAnimationFrame(tvRelayout);
+  if (LOB.mid){ setGoat(kindOf(G.rounds[G.idx]).etsy); requestAnimationFrame(tvRelayout);
     if (LIVE.code && LIVE.isHost && !LIVE.tvNow) liveAnnounceRound();      /* the room opened just now, mid-round */
     renderSide();
     return;
@@ -7271,7 +7337,7 @@ async function cloudLoad(code){
       renderRoundList(true);
       $("#rounds").classList.remove("hidden");
     }
-    setKind(kindOf(G.rounds[G.rounds.length - 1]).id);   /* more PDFs added now are the same sort */
+    setKind(kindOf(G.rounds[G.rounds.length - 1]).etsy ? "hunt" : "ks");   /* more PDFs added now are the same sort */
     note.textContent = "Loaded " + meta.rounds + " round" + (meta.rounds > 1 ? "s" : "") + ".";
     toast("Game " + code + " loaded.");
     $("#cloudSheet").classList.add("hidden");
@@ -10519,7 +10585,7 @@ function renderLivePlayer(){
   const inRound = /^(guessing|revealed)$/.test(now.phase) && now.r >= 0;
 
   const K = kindOf(now);
-  if (inRound) setGoat(K.id === "etsy");       /* the finale keeps the last round's look */
+  if (inRound) setGoat(K.etsy);       /* the finale keeps the last round's look */
   $("#rpRound").textContent = inRound ? "Round " + (Number(now.r) + 1) : "Room " + LIVE.code;
   $("#rpTitle").textContent = inRound ? (now.title || "") : (store.get("ds.name") || "");
   $("#rpPts").textContent = liveTotal().toLocaleString("en-US") + " pts";
@@ -10658,6 +10724,7 @@ function rpDock(now, state){
   const pre = mine ? mine : null;
   dock.innerHTML =
     '<form id="rpGuess" autocomplete="off">' +
+      (K.tip ? '<p class="tiny rp-tip">' + esc(K.tip(now.title)) + '</p>' : "") +
       '<label><span>' + K.a.label + '</span><input type="text" inputmode="decimal" id="rgRaised" placeholder="' + K.a.ph + '" value="' + (pre ? esc(pre.raised) : "") + '"><small class="pv"></small></label>' +
       '<label><span>' + (K.b.ask || K.b.label) + '</span><input type="text" inputmode="decimal" id="rgGoal" placeholder="' + K.b.ph + '" value="' + (pre ? esc(pre.goal) : "") + '"><small class="pv"></small></label>' +
       '<button class="btn solid" id="rgLock">Lock in</button>' +
@@ -10874,7 +10941,7 @@ function hostRender(force){
   const cur = now.r >= 0 ? rounds[now.r] : null;
   const isLast = now.r + 1 >= rounds.length;
   const K = kindOf(cur);
-  setGoat(kindOf(cur || rounds[0]).id === "etsy");
+  setGoat(kindOf(cur || rounds[0]).etsy);
 
   /* the room */
   let h = '<div class="card hs-roomcard"><div class="hs-phase">Room code</div>' +
@@ -11757,7 +11824,7 @@ async function capSnap(){
 }
 /* ---------- the listing's photos, one tap each ---------- */
 function capTray(r){
-  const etsy = !!r && kindOf(r).id === "etsy";
+  const etsy = !!r && kindOf(r).etsy;
   $("#capTray").hidden = !etsy;
   const el = $("#capPhotos");
   el.innerHTML = "";
@@ -12481,7 +12548,7 @@ function penRender(){
   const rounds = Number((st.meta || {}).rounds) || 0;
   const inRound = /^(guessing|revealed)$/.test(now.phase) && now.r >= 0 && now.uid;
   $("#penRound").textContent = inRound ? "Round " + (Number(now.r) + 1) + (rounds ? "/" + rounds : "") : "Pen";
-  if (inRound) setGoat(kindOf(now).id === "etsy");
+  if (inRound) setGoat(kindOf(now).etsy);
   $("#penTitle").textContent = inRound ? (now.title || "") : "";
   const players = Object.keys(st.players || {});
   const locked = inRound ? (st.guesses || {})[now.uid] || {} : {};
@@ -12723,12 +12790,12 @@ const DROP_NOTE = $("#dropNote").textContent;
 /* what the next PDFs dropped in will be read as */
 function setKind(kind){
   G.kind = kind;
-  const etsy = kind === "etsy";
+  const etsy = !!KINDS[kind].etsy;
   setGoat(etsy);
   $("#goatNote").classList.toggle("hidden", !etsy);
   $$(".ks-only").forEach(el => el.classList.toggle("hidden", etsy));
   $("#dropNote").textContent = etsy
-    ? "Open an Etsy listing, then Print → Save as PDF. Drop them all in at once: each file becomes a round, with the prices and star ratings blacked out."
+    ? "Open an Etsy listing, then Print → Save as PDF. Drop them all in at once: each file becomes a round, with the prices blacked out. You add how far down the search it is."
     : DROP_NOTE;
 }
 function openIntake(title, kind){
@@ -12738,7 +12805,7 @@ function openIntake(title, kind){
 }
 
 $("#miGoat").addEventListener("click", () => {
-  openIntake("ESTY Year of the Fire GOAT (Get it, like It’s the Year of the Fire GOAT lol lol lol) (working title) 🐐🔥", "etsy");
+  openIntake("ESTY Year of the Fire GOAT (Get it, like It’s the Year of the Fire GOAT lol lol lol) (working title) 🐐🔥", "hunt");
   $("#cloudSheet").classList.add("hidden");
 });
 
@@ -12793,7 +12860,12 @@ drop.addEventListener("drop", e => {
   else toast("PDFs only");
 });
 
-$("#start").addEventListener("click", () => { if (G.rounds.length) openLobby(false); });
+$("#start").addEventListener("click", () => {
+  if (!G.rounds.length) return;
+  const bare = G.rounds.map((r, i) => needsCount(r) ? i + 1 : 0).filter(Boolean);
+  if (bare.length && !confirm("No scroll count yet for round" + (bare.length > 1 ? "s " : " ") + bare.join(", ") + ", so nobody can score on that half. Start anyway?")) return;
+  openLobby(false);
+});
 $("#addMore").addEventListener("click", () => $("#file").click());
 $("#reviewBtn").addEventListener("click", () => {
   let first = G.rounds.findIndex(r => !r.reviewed);
@@ -12888,7 +12960,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.ser
 window.DS = window.REDACTED = {
   G: G, buildTokens: buildTokens, buildSegments: buildSegments, findFunding: findFunding,
   buildRedactions: buildRedactions, extractInfo: extractInfo, parseAmount: parseAmount,
-  findListing: findListing, scorePrice: scorePrice, scoreStars: scoreStars, scoreGuess: scoreGuess,
+  findListing: findListing, scorePrice: scorePrice, scoreStars: scoreStars, scoreItems: scoreItems, scoreGuess: scoreGuess,
   imageRegions: imageRegions, MONEY_RE: MONEY_RE, clamp: clamp, money: money,
   sliceAt: sliceAt, contentGaps: contentGaps,
   /* the board, for poking at from the console */
