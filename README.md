@@ -619,6 +619,10 @@ shows it as revealed, and revealing it again only re-scores the original guesses
 (handy if you corrected an answer). To play the same rounds again from scratch,
 use **Fresh room**.
 
+Only the rounds in the current game count, on the TV and on the phones. Points from
+another game played earlier in the same room are left out, and so are those from a
+round you remove (or remove and add again from its PDF).
+
 On the last round the **Next round** button becomes **Final results** (there's also a **Results** button any time). The TV counts the table up from last place with the top spot hidden. Then the lights go down, spotlights sweep and a drumroll builds under "And the winner is…". On the boom the screen flashes and shakes, a cymbal crashes and a brass fanfare plays. The winner's name slams in, enormous and gold, with a crown dropping onto it. Light rays spin, marquee bulbs chase round the edge, confetti cannons fire from the corners, fireworks go up and the points count up. Second and third rise on a podium, then the awards: **Sharpest guess**, **Wildest guess** and the **Wooden spoon**. Fire Goat does it in red and gold, with goats; Spooky does it in pumpkin and purple, with bats.
 
 Every phone gets a drumroll and then the winner the same instant the TV does. The winner's phone says **YOU WON!** and buzzes; everyone else's shows the winner and where they finished, under confetti. In a remote game (no TV) the phones play the drumroll and fanfare themselves.

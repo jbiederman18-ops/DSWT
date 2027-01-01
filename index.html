@@ -6221,7 +6221,7 @@ async function liveOpenRoomNow(quiet){
   LIVE.code = randCode(4);
   LIVE.pending = true;             /* no code on the screen until the room is really there */
   const ok = await dbPut("", {
-    meta: hostTag({ opened: Date.now(), rounds: G.rounds.length }),
+    meta: hostTag({ opened: Date.now(), rounds: G.rounds.length, uids: G.rounds.map(r => r.uid) }),
     now: { r: -1, phase: "lobby", title: "" }
   });
   LIVE.pending = false;
@@ -6340,9 +6340,19 @@ function updateTally(){
   }
 }
 
+/* Which rounds are in the game now. A reused room still holds the points from
+   whatever was played in it before, and only this game's rounds count: the TV
+   goes by its own list, the phones by this one. */
+function liveSendRounds(){
+  if (!LIVE.isHost || !LIVE.code || LIVE.pending || !G.rounds.length) return;
+  const uids = G.rounds.map(r => r.uid);
+  if (asList(((LIVE.state || {}).meta || {}).uids).join() !== uids.join()) dbPut("/meta/uids", uids);
+}
+
 async function liveAnnounceRound(){
   if (!LIVE.code || !dbRoot() || LIVE.pending) return;
   LIVE.isHost = true;
+  liveSendRounds();
   const r = G.rounds[G.idx];
   /* the round a reopened room was already on: the phones are there already */
   if (LIVE.quietUid){ const q = LIVE.quietUid; LIVE.quietUid = ""; if (q === r.uid){ updateTally(); return; } }
@@ -6647,7 +6657,9 @@ function displayName(pid, raw){
 /* ---------- standings ---------- */
 function standings(list){
   const players = LIVE.state.players || {};
-  const scores = LIVE.state.scores || {};
+  /* only this game's rounds: a reused room still has the last game's points in it */
+  const all = LIVE.state.scores || {}, scores = {};
+  for (const r of (list || G.rounds)) if (all[r.uid]) scores[r.uid] = all[r.uid];
   const ids = new Set(Object.keys(players));
   for (const uid in scores) for (const pid in (scores[uid] || {})) ids.add(pid);
 
@@ -6711,7 +6723,7 @@ function runResults(){
     return;
   }
 
-  if (live) dbPut("/now", { r: G.idx, phase: "results", title: "" });
+  if (live){ liveSendRounds(); dbPut("/now", { r: G.idx, phase: "results", title: "" }); }
 
   const rows = st.rows;
   const top = rows.filter(r => r.rank === 1);
@@ -7264,8 +7276,10 @@ async function liveSubmit(uid, raised, goal){
 
 function liveTotal(){
   const sc = LIVE.state.scores || {};
+  /* the rounds the TV is counting (a remote room only ever has its own) */
+  const uids = asList((LIVE.state.meta || {}).uids);
   let t = 0;
-  for (const k in sc){ const row = sc[k] || {}; t += Number(row[LIVE.pid]) || 0; }
+  for (const k in sc){ if (uids.length && !uids.includes(k)) continue; const row = sc[k] || {}; t += Number(row[LIVE.pid]) || 0; }
   return t;
 }
 
