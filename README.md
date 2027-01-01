@@ -202,10 +202,20 @@ Each round's screenshots go up **one, two or three side by side** (`1` `2` `3`
 or the switch in the bottom bar), big enough to read from across the room. When
 a room is open, a sidebar on the right shows the room code and everyone who has
 joined, ticking each name the moment they lock in. It never shows guesses or
-amounts.
+amounts. When the last one is in it says **Everyone’s locked in!** and **Reveal
+answers** lights up. Press it sooner and the TV names who is still guessing and
+checks first; press it again (or **Reveal anyway**) to go ahead.
+
+**After each reveal** the ranking so far comes up beside the answers, with what
+everyone scored on that item, and buttons for **Next item**, **Previous item** and
+**See the item** (the screenshots again). On the last item the ranking stays
+sealed, so **Final results** still has a winner to announce.
+
+**Previous item** goes back. One that has been revealed opens with its answers
+showing and its guesses closed; one you skipped can still be guessed.
 
 Keyboard: `→` / `Space` next screenshots · `←` back · `Home` `End` · `1` `2` `3`
-or `V` how many side by side · `R` reveal · `I` info card · `N` next round · `J` the QR code.
+or `V` how many side by side · `R` reveal · `I` info card · `N` next item · `P` previous item · `J` the QR code.
 
 The bar along the bottom has the pens (black, blue, red, green), a
 highlighter, an eraser that removes a whole line at a touch, undo (your own last
@@ -224,7 +234,7 @@ closes.
 
 The phone shows the screenshots that are on the TV. With two or three up,
 numbered tabs pick which one you're drawing on; ‹ › (or a swipe with ✋) moves
-the TV to the next ones. **Info**, **Reveal** and **Next round** at the top run
+the TV to the next ones. **Prev**, **Info**, **Reveal** and **Next item** at the top run
 the TV, and it shows how many have locked in.
 
 The phone never gets the answers: it only knows what every player's phone knows,
@@ -630,7 +640,7 @@ shows it as revealed, and revealing it again only re-scores the original guesses
 (handy if you corrected an answer). To play the same rounds again from scratch,
 use **Fresh room**.
 
-On the last round the **Next round** button becomes **Final results** (there's also a **Results** button any time). The TV counts the table up from last place with the top spot hidden. Then the lights go down, spotlights sweep and a drumroll builds under "And the winner is…". On the boom the screen flashes and shakes, a cymbal crashes and a brass fanfare plays. The winner's name slams in, enormous and gold, with a crown dropping onto it. Light rays spin, marquee bulbs chase round the edge, confetti cannons fire from the corners, fireworks go up and the points count up. Second and third rise on a podium, then the awards: **Sharpest guess**, **Wildest guess** and the **Wooden spoon**. Fire Goat does it in red and gold, with goats; Spooky does it in pumpkin and purple, with bats.
+On the last round the **Next item** button becomes **Final results** (there's also a **Results** button any time). The TV counts the table up from last place with the top spot hidden. Then the lights go down, spotlights sweep and a drumroll builds under "And the winner is…". On the boom the screen flashes and shakes, a cymbal crashes and a brass fanfare plays. The winner's name slams in, enormous and gold, with a crown dropping onto it. Light rays spin, marquee bulbs chase round the edge, confetti cannons fire from the corners, fireworks go up and the points count up. Second and third rise on a podium, then the awards: **Sharpest guess**, **Wildest guess** and the **Wooden spoon**. Fire Goat does it in red and gold, with goats; Spooky does it in pumpkin and purple, with bats.
 
 Every phone gets a drumroll and then the winner the same instant the TV does. The winner's phone says **YOU WON!** and buzzes; everyone else's shows the winner and where they finished, under confetti. In a remote game (no TV) the phones play the drumroll and fanfare themselves.
 
