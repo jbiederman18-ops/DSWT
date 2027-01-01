@@ -164,6 +164,9 @@ them (only their positions are stored; the pictures are redrawn on loading).
 B or Esc to go back to moving the page. Each screenshot in the strip has its own
 **▮** button that frames it and turns blackout on. A bar belongs to the page, so
 every screenshot showing that spot (and the auto-cut slides) is redrawn to match.
+It works in **Preview** too: press **▮ Blackout** (or B) in the top bar, click a
+bar to lift it, click its dashed outline to put it back, or drag to add one. The
+button isn't there in a real game.
 The full blackout editor (**Blackout…**) works too, and now scrolls the whole
 page rather than stopping at the first screenful.
 

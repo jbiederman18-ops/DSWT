@@ -548,6 +548,10 @@ body.spooky .pen-setup h2{font-family:var(--spook);font-weight:400;letter-spacin
 .cap-strip{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px}
 .cap-bars{position:absolute;inset:0;z-index:6;cursor:crosshair;touch-action:none}
 .cap-bars[hidden]{display:none}
+.tv-board.busy{opacity:.75;pointer-events:none}
+.tv-board .cap-bars i{position:absolute;box-sizing:border-box;pointer-events:none;border:2px solid var(--stamp)}
+.tv-board .cap-bars i.off{border-style:dashed;background:rgba(213,18,26,.10)}
+#bBars.on{background:var(--marker);color:#000;border-color:var(--marker)}
 .cap-ghost{position:absolute;background:rgba(0,0,0,.85);outline:2px solid var(--stamp)}
 :is(.cap-view,.cap-tray).busy{opacity:.75;pointer-events:none}
 #capBar.solid{background:#111;color:#fff;border-color:#111}
@@ -2252,6 +2256,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
     <span class="rnum" id="pRound">1</span>
     <span id="pTitle" style="max-width:38ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
     <span class="grow"></span>
+    <button id="bBars" class="hidden" aria-pressed="false" title="Click a bar to lift it, click its outline to put it back, drag to add one (B)">▮ Blackout</button>
     <button id="bPen" title="Draw on this screen and step through it from your phone">📱 Draw from phone</button>
     <button id="bInfo">Info</button>
     <button id="bReveal">Reveal</button>
@@ -4733,7 +4738,7 @@ $("#gmAuto").addEventListener("click", async () => {
   b.disabled = false; b.textContent = "Back to suggested";
   drawGrid();
 });
-$("#gmPreview").addEventListener("click", () => { show("play"); loadRound(gmIdx); });
+$("#gmPreview").addEventListener("click", () => { G.preview = true; show("play"); loadRound(gmIdx); });
 $("#capSnap").addEventListener("click", capSnap);
 $("#capSuggest").addEventListener("click", () => {
   const r = G.rounds[gmIdx], list = suggestCaps(r);
@@ -4907,6 +4912,8 @@ function loadRound(i){
   $("#drawer").classList.remove("open");
   buildDrawer(r);
   liveAnnounceRound();
+  $("#bBars").classList.toggle("hidden", !G.preview);
+  tvBarMode(false);
   $$("#upSel button").forEach(b => b.classList.toggle("on", Number(b.dataset.up) === upCount()));
   tvShowRound(r);
   renderSide();
@@ -5018,6 +5025,8 @@ $("#bNext").addEventListener("click", () => {
 $("#bResults").addEventListener("click", openResults);
 $("#bQuit").addEventListener("click", () => { openIntake("Your game"); renderRoundList(true); });
 $("#bPen").addEventListener("click", tvPenSheet);
+$("#bBars").addEventListener("click", () => tvBarMode(!TVB.bars));
+$("#tvTools").addEventListener("click", () => tvBarMode(false));      /* picking up a pen puts the bars down */
 $("#penSheetX").addEventListener("click", tvPenClose);
 $("#bPrev").addEventListener("click", () => tvPage(TVB.page - 1));
 $("#bNextPanel").addEventListener("click", () => tvPage(TVB.page + 1));
@@ -5031,7 +5040,8 @@ window.addEventListener("keydown", e => {
   else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp"){ e.preventDefault(); tvPage(TVB.page - 1); }
   else if (k === "1" || k === "2" || k === "3"){ tvSetUp(Number(k)); }
   else if (k === "v" || k === "V"){ tvSetUp(upCount() % 3 + 1); }
-  else if (k === "Escape"){ tvPenClose(); }
+  else if ((k === "b" || k === "B") && G.preview){ tvBarMode(!TVB.bars); }
+  else if (k === "Escape"){ tvPenClose(); tvBarMode(false); }
   else if (k === "r" || k === "R"){ $("#bReveal").click(); }
   else if (k === "i" || k === "I"){ $("#bInfo").click(); }
   else if (k === "j" || k === "J"){ openLobby(true); }
@@ -6508,6 +6518,7 @@ function lobbyGo(){
   /* a reopened room carries on from the round it was on */
   const i = (LIVE.code && LIVE.isHost && LIVE.resumeIdx >= 0 && LIVE.resumeIdx < G.rounds.length) ? LIVE.resumeIdx : 0;
   LIVE.resumeIdx = -1;
+  G.preview = false;          /* the real thing: no lifting bars in front of everyone */
   loadRound(i);
 }
 $("#lobStart").addEventListener("click", lobbyGo);
@@ -11777,10 +11788,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
    blackout changes or a saved game is loaded.
    A round with no screenshots shows its kept auto-cut slides instead.
    ============================================================ */
+/* at: the part of the page it shows, in page pixels */
 function roundShots(r){
-  if (r.caps && r.caps.length) return r.caps.filter(c => c.url).map(c => ({ id: c.id, url: c.url, a: c.w / c.h }));
+  if (r.caps && r.caps.length) return r.caps.filter(c => c.url).map(c => ({ id: c.id, url: c.url, a: c.w / c.h,
+    at: { x: c.x * r.pageW, y: c.y * r.pageW, w: c.w * r.pageW, h: c.h * r.pageW } }));
   const on = r.slides.filter(sl => sl.on);
-  return (on.length ? on : r.slides).map(sl => ({ id: "s" + Math.round(sl.y), url: sl.url, a: r.pageW / sl.h }));
+  return (on.length ? on : r.slides).map(sl => ({ id: "s" + Math.round(sl.y), url: sl.url, a: r.pageW / sl.h,
+    at: { x: 0, y: sl.y, w: r.pageW, h: sl.h } }));
 }
 /* drawings are filed per screenshot: /ink/<round>_<screenshot> */
 const shotKey = (uid, id) => uid + "_" + id;
@@ -12015,13 +12029,17 @@ async function capRebuild(r, msg){
     CAP.rebuilding = false;
     $("#capView").classList.remove("busy");
   }
+  capRefresh(r);
+  if (msg) toast(msg);
+}
+/* the picker, if it's open on this round, with the newly drawn pictures */
+function capRefresh(r){
   if (G.rounds[gmIdx] === r && !$("#gm").classList.contains("hidden")){
     CAP.rib.setSegments("cap_" + r.uid, capSegs(r));
     CAP.rib.refreshSharp();
     capStrip();
     drawGrid();
   }
-  if (msg) toast(msg);
 }
 function setUpCount(n){
   store.set(upKey(), String(n));
@@ -12059,9 +12077,11 @@ function tvInit(){
         if (tvLive()) boardPut("/ink/" + P.key + "/" + k, s);
       },
       onErase: keys => tvErase(P.key, keys),
-      onSwipe: d => tvPage(TVB.page + d)
+      onSwipe: d => tvPage(TVB.page + d),
+      onResize: () => tvBarsDraw()
     });
     P.rib.setTool(TVB.tool);
+    tvBarLayer(P);
     TVB.panels.push(P);
   }
   const group = {
@@ -12078,6 +12098,111 @@ function tvInit(){
     },
     onClear: () => TVB.panels.forEach(P => { if (P.key && P.el.style.display !== "none") tvErase(P.key, Object.keys(P.rib.ink)); })
   });
+}
+
+/* ---------- Preview only: blackout bars on the TV screen itself ----------
+   Click a bar to lift it, click its dashed outline to put it back, drag to
+   cover something. Same bars as the round editor's. */
+function tvBarMode(on){
+  TVB.bars = !!on && !!G.preview;
+  $("#bBars").classList.toggle("on", TVB.bars);
+  $("#bBars").setAttribute("aria-pressed", String(TVB.bars));
+  tvBarsDraw();
+}
+function tvBarsDraw(){
+  const r = G.rounds[G.idx];
+  TVB.panels.forEach(P => {
+    if (!P.bars) return;
+    P.bars.hidden = !TVB.bars || !P.shot;
+    $$("i", P.bars).forEach(x => x.remove());
+    if (P.bars.hidden || !r) return;
+    const q = P.shot.at, a = P.rib.screenOf({ x: 0, y: 0 }), k = (P.rib.screenOf({ x: 1, y: 0 }).x - a.x) / q.w;
+    r.boxes.forEach(b => {
+      const x0 = Math.max(b.x, q.x), y0 = Math.max(b.y, q.y), x1 = Math.min(b.x + b.w, q.x + q.w), y1 = Math.min(b.y + b.h, q.y + q.h);
+      if (x1 <= x0 || y1 <= y0) return;
+      const el = document.createElement("i");
+      if (!b.on) el.className = "off";
+      Object.assign(el.style, { left: a.x + (x0 - q.x) * k + "px", top: a.y + (y0 - q.y) * k + "px", width: (x1 - x0) * k + "px", height: (y1 - y0) * k + "px" });
+      P.bars.appendChild(el);
+    });
+  });
+}
+function tvBarLayer(P){
+  const layer = P.bars = document.createElement("div");
+  layer.className = "cap-bars"; layer.hidden = true;
+  P.el.appendChild(layer);
+  let s0 = null, ghost = null;
+  const at = e => { const b = layer.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+  const stop = () => { s0 = null; if (ghost) ghost.remove(); ghost = null; };
+  layer.addEventListener("pointerdown", e => {
+    if (e.button) return;
+    e.stopPropagation(); e.preventDefault(); stop();
+    s0 = at(e);
+    ghost = document.createElement("div"); ghost.className = "cap-ghost";
+    layer.appendChild(ghost);
+    try { layer.setPointerCapture(e.pointerId); } catch (x){}
+  });
+  layer.addEventListener("pointermove", e => {
+    if (!s0) return;
+    const p = at(e);
+    Object.assign(ghost.style, { left: Math.min(p.x, s0.x) + "px", top: Math.min(p.y, s0.y) + "px",
+      width: Math.abs(p.x - s0.x) + "px", height: Math.abs(p.y - s0.y) + "px" });
+  });
+  layer.addEventListener("pointercancel", stop);
+  layer.addEventListener("pointerup", e => {
+    if (!s0) return;
+    const p0 = s0, p1 = at(e), r = G.rounds[G.idx], q = P.shot && P.shot.at;
+    stop();
+    if (!r || !q || !TVB.bars) return;
+    /* page pixels; a drag that runs off the picture stops at its edge */
+    const page = (p, hold) => {
+      const s = P.rib.sheetOf(p), x = q.x + s.x * q.w, y = q.y + s.y * q.w;
+      return hold ? { x: clamp(x, q.x, q.x + q.w), y: clamp(y, q.y, q.y + q.h) } : { x: x, y: y };
+    };
+    if (Math.abs(p1.x - p0.x) < 6 && Math.abs(p1.y - p0.y) < 6){
+      const c = page(p0);
+      if (c.x < q.x || c.x > q.x + q.w || c.y < q.y || c.y > q.y + q.h) return;
+      const under = r.boxes.filter(b => c.x >= b.x && c.x <= b.x + b.w && c.y >= b.y && c.y <= b.y + b.h).reverse();
+      const hit = under.find(b => b.on) || under[0];
+      if (!hit) return;
+      hit.on = !hit.on;
+      tvRebars(r, hit.on ? "Bar put back." : "Bar lifted. Click its outline to put it back.");
+      return;
+    }
+    const a = page(p0, true), b = page(p1, true);
+    const w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
+    if (w < 2 || h < 2) return;
+    r.boxes.push({ on: true, why: "added in Preview", x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: w, h: h });
+    tvRebars(r, "Blacked out.");
+  });
+}
+/* the page and its pictures again. The auto-cut slides are repainted where they
+   are, not cut afresh, so the ones dropped or moved by hand stay that way. */
+async function tvRebars(r, msg){
+  const board = $("#tvBoard");
+  board.classList.add("busy");
+  tvBarsDraw();
+  while (CAP.rebuilding) await sleep(50);
+  CAP.rebuilding = TVB.redraw = true;
+  try {
+    await composite(r);
+    for (const sl of r.slides){
+      const got = await canvasToImg(cropTiles(r.tiles, { x: 0, y: sl.y, w: r.pageW, h: sl.h })), old = sl.url;
+      sl.url = got.url; sl.img = got.img;
+      URL.revokeObjectURL(old);
+    }
+  } catch (e){ console.error(e); msg = "Couldn’t redraw that. Try again."; }
+  finally {
+    CAP.rebuilding = TVB.redraw = false;
+    board.classList.remove("busy");
+  }
+  if (CAP.again) capRebuild(CAP.again, ""); else capRefresh(r);
+  if (G.rounds[G.idx] === r && !$("#play").classList.contains("hidden")){
+    TVB.shots = roundShots(r);
+    tvPage(TVB.page, true);
+  }
+  if (tvLive()) Promise.resolve(TVB.deckBusy).then(tvPenDecks);      /* phones get the new pictures too */
+  toast(msg);
 }
 
 function tvErase(key, keys){
@@ -12108,6 +12233,7 @@ function tvPage(p, force){
   p = clamp(p, 0, tvPages() - 1);
   if (p === TVB.page && !force) return;
   TVB.page = p;
+  if (TVB.redraw) TVB.shots = roundShots(G.rounds[G.idx]);      /* mid-redraw: the old pictures are going away */
   const up = tvUp();
   $("#tvBoard").dataset.up = String(up);
   TVB.panels.forEach((P, i) => {
@@ -12132,6 +12258,7 @@ function tvPage(p, force){
     }
   });
   requestAnimationFrame(() => TVB.panels.forEach(P => { if (P.el.style.display !== "none") P.rib.layout(); }));
+  tvBarsDraw();
   tvCounter();
   if (tvLive()) boardPut("/pos", { r: TVB.uid, i: p * up, up: up, n: TVB.shots.length, at: Date.now() });
 }
