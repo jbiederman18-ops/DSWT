@@ -83,6 +83,9 @@ input[type=text],input[type=number],input[type=url]{
   font:inherit;padding:.55em .7em;border:2px solid var(--ink);background:var(--card);
   border-radius:var(--r);width:100%;
 }
+/* Only the chat has a dark look. On a device in dark mode the browser would
+   otherwise write in white on the game's light boxes. */
+.screen:not(.msgr){color-scheme:light}
 label.field{display:block;margin-bottom:.9rem}
 label.field > span{display:block;font-size:.8rem;font-weight:600;margin-bottom:.3em;color:var(--ink-soft)}
 
