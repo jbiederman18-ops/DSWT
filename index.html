@@ -21,19 +21,19 @@
 <meta name="apple-mobile-web-app-title" content="JoshChat">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no">
-<link rel="apple-touch-startup-image" href="splash/splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="apple-touch-startup-image" href="splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1320x2868.png?v=goat" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1206x2622.png?v=goat" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1290x2796.png?v=goat" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1179x2556.png?v=goat" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1284x2778.png?v=goat" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1170x2532.png?v=goat" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1125x2436.png?v=goat" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1242x2688.png?v=goat" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-828x1792.png?v=goat" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-750x1334.png?v=goat" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Fredoka:wght@500;600;700&family=Creepster&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Fredoka:wght@500;600;700&family=Creepster&family=Bowlby+One&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#F4F6F3;
@@ -405,7 +405,7 @@ label.field > span{display:block;font-size:.8rem;font-weight:600;margin-bottom:.
 
 /* ============================================================
    HAUNTED: the Halloween look for the game screens.
-   The chats keep their own look. Games → "Spooky mode" turns it off.
+   The chats keep their own look. The bottom of the menu switches it.
    Mostly a palette swap: black becomes midnight purple, the green
    marker becomes pumpkin, white paper becomes parchment. The
    campaign page itself, and every blackout bar, stay as they are.
@@ -438,12 +438,11 @@ body.spooky .wordmark .bar{background:var(--slime);opacity:.85}
 body.spooky #menu :is(.submark,.lede){color:var(--bone)}
 body.spooky #menu .submark{color:var(--mist)}
 body.spooky #menu .foot{color:var(--mist)}
-body.spooky #menu .foot a,body.spooky #menu .spooky-tog{color:var(--bone)}
+body.spooky #menu .foot a,body.spooky #menu .game-look{color:var(--bone)}
 body.spooky .mi{box-shadow:0 6px 22px rgba(0,0,0,.45);border-color:#000;color:var(--ink)}
 @media (max-width:640px){body.spooky .spook-deco .moon{width:64px;right:-14px;top:-14px;opacity:.75}body.spooky .spook-deco .web{width:90px;opacity:.25}}
 body.spooky .mi .mk{font-family:var(--spook);font-weight:400;font-size:1.25rem;letter-spacing:.04em}
 body.spooky .mi:hover{background:#FFE9D1;border-color:var(--marker-deep)}
-.spooky-tog{background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer;color:inherit}
 
 .spook-deco{display:none;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 body.spooky .spook-deco{display:block}
@@ -765,27 +764,137 @@ body.spooky .ph-fin .wname span{background-image:linear-gradient(100deg,#ffe0b8 
 .ph-fin .hint{margin-top:1.6rem;font-size:.85rem;color:#a99f86}
 
 /* ============================================================
-   YEAR OF THE FIRE GOAT (the Etsy mode): lacquer red and gold on the
-   game screens while a listing is up. Steps in front of spooky mode.
+   YEAR OF THE FIRE GOAT: lacquer red, gold and a lot of fire. The look
+   for every game screen (pick it at the bottom of the menu), and always
+   on while an Etsy listing is up. Steps in front of spooky mode. The
+   page being guessed and its blackouts stay as they are.
    ============================================================ */
+:root{
+  --goat-head:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 260'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FFE58A'/%3E%3Cstop offset='.55' stop-color='%23F7B52C'/%3E%3Cstop offset='1' stop-color='%23D9660C'/%3E%3C/linearGradient%3E%3ClinearGradient id='f' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%23FFD84A'/%3E%3Cstop offset='.5' stop-color='%23FF7A1A'/%3E%3Cstop offset='1' stop-color='%23E0260F'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FFD84A'/%3E%3Cstop offset='.45' stop-color='%23FF7A1A'/%3E%3Cstop offset='1' stop-color='%23D81E0C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M120 2C126 24 146 30 142 54C150 50 151 42 150 36C164 56 160 82 146 104H94C80 84 78 62 92 44C92 54 96 58 101 60C98 36 118 28 120 2Z' fill='url(%23f)'/%3E%3Cpath d='M100 92C92 58 74 34 48 32C18 30 2 56 8 84C13 108 36 118 52 106C64 96 60 78 46 78C40 78 36 82 36 87C28 82 27 62 44 57C62 53 74 74 78 108Z' fill='url(%23h)' stroke='%235A1204' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M88 62l-15 9M74 45l-10 14M54 35l-3 17M31 37l8 16M14 55l15 8M9 78l18-2M17 98l12-12' stroke='%23A8430A' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Cpath d='M82 112C60 104 34 112 20 132C42 146 68 144 86 132Z' fill='%23F3D9B4' stroke='%235A1204' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M74 119C60 117 46 121 37 131C52 136 66 134 78 128Z' fill='%23E0573A'/%3E%3Cg transform='matrix(-1 0 0 1 240 0)'%3E%3Cpath d='M100 92C92 58 74 34 48 32C18 30 2 56 8 84C13 108 36 118 52 106C64 96 60 78 46 78C40 78 36 82 36 87C28 82 27 62 44 57C62 53 74 74 78 108Z' fill='url(%23h)' stroke='%235A1204' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M88 62l-15 9M74 45l-10 14M54 35l-3 17M31 37l8 16M14 55l15 8M9 78l18-2M17 98l12-12' stroke='%23A8430A' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Cpath d='M82 112C60 104 34 112 20 132C42 146 68 144 86 132Z' fill='%23F3D9B4' stroke='%235A1204' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M74 119C60 117 46 121 37 131C52 136 66 134 78 128Z' fill='%23E0573A'/%3E%3C/g%3E%3Cpath d='M96 196C92 214 104 220 102 236C110 232 113 226 113 220C118 234 116 246 124 258C124 246 134 240 131 222C136 226 138 231 137 238C149 226 148 212 144 196Z' fill='url(%23g)'/%3E%3Cpath d='M120 84C98 84 78 96 76 118C75 136 86 148 90 166C93 182 92 206 120 208C148 206 147 182 150 166C154 148 165 136 164 118C162 96 142 84 120 84Z' fill='%23FFF6E6' stroke='%235A1204' stroke-width='4'/%3E%3Cpath d='M120 52C124 66 138 72 137 90C136 104 128 112 120 124C112 112 104 104 103 90C102 82 108 78 110 72C112 78 115 80 117 80C115 70 118 62 120 52Z' fill='url(%23f)'/%3E%3Cpath d='M120 82C122 90 128 94 127 100C126 107 123 110 120 115C117 110 114 107 113 100C113 94 119 91 120 82Z' fill='%23FFE58A'/%3E%3Cpath d='M82 124L108 133C105 144 92 146 86 138Z' fill='%23FFC933' stroke='%233A0A07' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M158 124L132 133C135 144 148 146 154 138Z' fill='%23FFC933' stroke='%233A0A07' stroke-width='3.5' stroke-linejoin='round'/%3E%3Crect x='89' y='133' width='13' height='5' rx='2.5' fill='%232A0907'/%3E%3Crect x='138' y='133' width='13' height='5' rx='2.5' fill='%232A0907'/%3E%3Cpath d='M77 117L110 128M163 117L130 128' stroke='%233A0A07' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M104 176C104 168 136 168 136 176C136 184 126 188 120 188C114 188 104 184 104 176Z' fill='%23E0573A'/%3E%3Cpath d='M111 177l4 3M129 177l-4 3M120 188v6M120 194C116 200 108 200 104 195M120 194C125 201 134 199 138 192' stroke='%233A0A07' stroke-width='3.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+  --fire-1:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23A3140A'/%3E%3Cstop offset='1' stop-color='%23D9330C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 100V78C3 60 43 54 46 26C58 52 53 72 67 78C70 58 111 53 114 22C126 50 120 71 133 78C137 55 165 49 168 14C180 46 187 70 200 78C203 62 250 58 253 33C265 55 253 73 267 78C270 59 302 54 305 25C317 51 320 72 333 78C337 51 374 44 378 2C390 40 387 69 400 78V100Z' fill='url(%23a)'/%3E%3C/svg%3E");
+  --fire-2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23E8420E'/%3E%3Cstop offset='1' stop-color='%23FF8A1F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 100V78C2 65 39 61 42 40C51 59 40 73 50 78C52 66 85 62 87 43C96 60 90 74 100 78C102 66 127 63 129 44C138 61 140 74 150 78C152 58 176 52 179 20C188 49 190 71 200 78C202 61 231 56 233 29C242 54 240 72 250 78C252 63 281 58 284 34C293 56 290 73 300 78C302 65 337 61 340 41C349 60 340 74 350 78C352 66 377 63 379 44C388 61 390 74 400 78V100Z' fill='url(%23a)'/%3E%3C/svg%3E");
+  --fire-3:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FF9A1F'/%3E%3Cstop offset='1' stop-color='%23FFDD55'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 100V78C2 68 28 65 30 50C38 64 32 75 40 78C42 67 71 64 73 46C80 62 72 74 80 78C82 67 111 64 113 47C120 63 112 74 120 78C122 72 145 71 147 61C154 70 152 76 160 78C162 66 187 62 189 43C196 61 192 74 200 78C202 66 220 63 222 44C229 61 232 74 240 78C242 69 261 67 263 53C271 65 272 75 280 78C282 69 306 66 308 51C315 65 312 75 320 78C322 72 341 71 343 62C350 70 352 76 360 78C362 70 391 68 393 56C400 67 392 75 400 78V100Z' fill='url(%23a)'/%3E%3C/svg%3E");
+}
 .mi.goat .mk{background:#C4260F !important;color:#FFD66B !important}
-body.goat :is(#intake,#check,#gm,#lobby,#play,#results,#player,#rplayer,#host,#pen){
+body.goat :is(#menu,#intake,#check,#gm,#lobby,#play,#results,#player,#rplayer,#host,#pen){
   --paper:#FFF4E3; --paper-deep:#F7E2C4; --card:#FFFCF5;
   --ink:#2A0907; --ink-soft:#80524A;
   --marker:#F7B52C; --marker-deep:#B92A0C; --hl:#FFE3A3;
   --stamp:#C8102E; --rule:rgba(42,9,7,.16);
+  --coal:#1C0504; --ember:#F3C9A0; --blaze:"Bowlby One",var(--display);
+  --molten:linear-gradient(180deg,#FFF0A8 8%,#FFC933 38%,#FF7A1A 68%,#E0260F 100%);
 }
-body.goat :is(#intake,#check){background:var(--paper)}
-body.goat #play{background:#1C0504}
-body.goat #lobby{background:radial-gradient(circle at 50% 42%,#8E1A0B 0,#4A0C07 45%,#1C0504 100%)}
-body.goat .tv-side{background:linear-gradient(180deg,#3A0A07,#1C0504);border-left-color:var(--marker)}
-body.goat .reveal{background:radial-gradient(circle at 50% 42%,#8E1A0B 0,#4A0C07 45%,#1C0504 100%)}
-body.goat .reveal .lbl{color:#F3C9A0}
+/* flames along the bottom edge, for screens that don't scroll their own backdrop */
+body.goat :is(#results,#player,#rplayer,#host,.pen-setup,.reveal){
+  background:
+    var(--fire-3) 0 100%/340px 44px repeat-x,
+    var(--fire-2) 60px 100%/430px 74px repeat-x,
+    var(--fire-1) 0 100%/520px 110px repeat-x,
+    radial-gradient(ellipse at 50% 30%,#8E1A0B 0,#4A0C07 48%,#1C0504 100%)}
+body.goat :is(.btn.solid,.chip.in,.sd-list li.in,.rp-chatbtn,.rb-follow,.pen-game .btn.solid){color:#2A0907}
+body.goat :is(.opt input,.chk input,.shotpick input){accent-color:var(--marker-deep)}
+body.goat :is(.tl.on,.ptab.on){background:rgba(247,181,44,.25)}
+
+/* big titles in molten gold. They keep a plain colour where clipping isn't supported */
+body.goat :is(.wordmark h1,.lb-info h1,.res-h,#player h1){font-family:var(--blaze);font-weight:400;letter-spacing:-.01em;color:#FFC933}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  body.goat :is(.wordmark h1,.lb-info h1,.res-h,#player h1,.reveal .amt.goal){background:var(--molten);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 0 #5A1204) drop-shadow(0 0 16px rgba(255,110,20,.5))}
+}
+body.goat .wordmark h1{display:inline-block}
+
+/* ---------- the blaze itself: the menu and the scan-to-play splash ---------- */
+.goat-deco{display:none;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+body.goat .goat-deco{display:block}
+.goat-deco .head{position:absolute;aspect-ratio:240/260;background:var(--goat-head) center/contain no-repeat;
+  filter:drop-shadow(0 0 30px rgba(255,120,20,.55));animation:goatbob 4.5s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes goatbob{from{transform:rotate(-2.5deg)}to{transform:translateY(-10px) rotate(2.5deg)}}
+.goat-deco .fl{position:absolute;left:-6%;right:-6%;bottom:-2px;transform-origin:50% 100%;animation:flicker 1.3s ease-in-out infinite alternate}
+.goat-deco .f1{height:clamp(110px,24vh,230px);background:var(--fire-1) 0 100%/620px 100% repeat-x;animation-duration:1.9s}
+.goat-deco .f2{height:clamp(75px,16vh,155px);background:var(--fire-2) 90px 100%/500px 100% repeat-x;animation-delay:-.6s}
+.goat-deco .f3{height:clamp(45px,9vh,90px);background:var(--fire-3) 30px 100%/400px 100% repeat-x;animation-duration:.9s;animation-delay:-.3s}
+@keyframes flicker{0%{transform:scaleY(.9) skewX(-2deg)}50%{transform:scaleY(1.07) skewX(1deg)}100%{transform:scaleY(.97) skewX(3deg)}}
+.goat-deco .em{position:absolute;bottom:4%;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#FFC933;
+  box-shadow:0 0 8px 2px rgba(255,120,20,.85);opacity:0;animation:ember var(--t) linear var(--d) infinite}
+@keyframes ember{0%{opacity:0;transform:none}10%{opacity:1}70%{opacity:.7}100%{opacity:0;transform:translate(var(--dx),-88vh) scale(.3)}}
+
+body.goat #menu{position:relative;color:#FFF4E3;background:radial-gradient(circle at 78% 24%,#A8230E 0,rgba(168,35,14,0) 42%),linear-gradient(180deg,#1C0504 0,#4A0C07 60%,#8E1A0B 100%)}
+body.goat #menu .menu-inner{position:relative;z-index:1;padding-bottom:clamp(130px,26vh,240px)}
+body.goat #menu .head{right:max(2%,calc(50% - 620px));top:5%;width:clamp(150px,23vw,300px)}
+body.goat .wordmark .bar{background:#E0260F}
+body.goat #menu :is(.submark,.foot,.game-look){color:var(--ember)}
+body.goat #menu .lede{color:#FFF4E3}
+body.goat .mi{border-color:#2A0907;box-shadow:0 6px 22px rgba(0,0,0,.45);color:var(--ink)}
+body.goat .mi .mk{font-family:var(--blaze);font-weight:400;color:#2A0907;background:linear-gradient(180deg,#FFD84A,#FF8A1F)}
+body.goat .mi:hover{background:#FFEBC2;border-color:#FF7A1A}
+body.goat .mi:hover em{color:var(--ink-soft)}
+
+/* the splash: a goat looks over the top of the code */
+body.goat #lobby{position:relative;background:radial-gradient(circle at 50% 42%,#A8230E 0,#4A0C07 50%,#1C0504 100%)}
+body.goat #lobby > :is(.lb-top,.lb-body){position:relative;z-index:1}
+body.goat .lb-body{padding-bottom:clamp(40px,9vh,90px)}
+body.goat .lb-qr{position:relative;width:min(60vh,40vw);margin-top:min(17vh,12vw);border:5px solid #F7B52C;box-shadow:0 0 50px rgba(255,120,20,.6)}
+body.goat .lb-qr::before{content:"";position:absolute;z-index:-1;left:50%;bottom:100%;width:min(27vh,19vw);aspect-ratio:240/260;margin:0 0 max(-9.5vh,-6.6vw) max(-13.5vh,-9.5vw);
+  background:var(--goat-head) center/contain no-repeat;filter:drop-shadow(0 0 24px rgba(255,120,20,.6))}
+body.goat .lb-body{isolation:isolate}
+body.goat .lb-code{color:#FFF4E3;text-shadow:0 0 22px rgba(255,120,20,.75)}
+body.goat .lb-start{box-shadow:0 0 26px rgba(255,140,30,.6)}
+@media (max-width:760px){
+  body.goat #menu .head{width:88px;right:10px;top:8px}
+  body.goat .lb-qr{width:min(72vw,42vh);margin-top:min(24vw,14vh)}
+  body.goat .lb-qr::before{width:38vw;max-width:22vh;margin:0 0 max(-13.3vw,-7.7vh) max(-19vw,-11vh)}
+}
+
+/* ---------- building the game: cream paper over the coals ---------- */
+body.goat :is(#intake,#check){padding-bottom:110px;
+  background:var(--fire-3) 0 100%/340px 30px repeat-x,var(--fire-2) 60px 100%/430px 54px repeat-x,var(--fire-1) 0 100%/520px 84px repeat-x,var(--paper)}
+body.goat :is(#intake h1,#intake .backbar h2,#check h1,#gm h1){font-family:var(--blaze);font-weight:400;color:var(--marker-deep)}
+
+/* ---------- the TV ---------- */
+body.goat #play,body.goat :is(#pen,.pen-work,.hs-board){background:var(--coal)}
+body.goat .tv-board{background:#2E0805}
+body.goat .topbar{box-shadow:inset 0 -3px 0 #E0260F}
+body.goat .topbar .rnum{font-family:var(--blaze);font-weight:400}
+body.goat .tv-side{background:var(--fire-2) 0 100%/300px 46px repeat-x,var(--fire-1) 40px 100%/360px 76px repeat-x,linear-gradient(180deg,#3A0A07,#1C0504);border-left-color:var(--marker)}
+body.goat .sd-join span::before{content:"🔥 "}
+body.goat .sd-list li{border-color:rgba(243,201,160,.25)}
+body.goat .sd-list li.in{box-shadow:0 0 14px rgba(255,140,30,.5)}
+body.goat .sd-list li.in i{font-size:0}
+body.goat .sd-list li.in i::after{content:"🐐";font-size:clamp(1rem,1.45vw,1.75rem)}
+body.goat .reveal .lbl{color:var(--ember)}
+body.goat .reveal .amt.goal{padding:.06em .05em}
 body.goat .reveal .verdict{color:#FFE9CC}
-body.goat .rv-card :is(.lbl,.rv-verdict),body.goat .rp-dock label span{color:#F3C9A0}
-body.goat #results{background:radial-gradient(ellipse at 50% 0,#7A160A 0,#1C0504 60%)}
-body.goat .winner.fin.boom,body.goat .ph-fin.go{background:radial-gradient(ellipse at 50% 45%,#8E1A0B 0,#3A0A07 50%,#120302 100%)}
 .reveal .rbats.goats i{width:auto;height:auto;font-style:normal;font-size:clamp(2rem,5vw,4rem);line-height:1}
+
+/* ---------- results ---------- */
+body.goat .board li{background:#2E0805;border-color:#5A1A10}
+body.goat .board li.top{background:#6E1509;border-color:var(--marker)}
+body.goat .board :is(.rk,.nm small){color:#D9A07E}
+body.goat .res-sub{color:var(--ember)}
+body.goat .winner.fin.boom,body.goat .ph-fin.go{background:var(--fire-3) 0 100%/340px 50px repeat-x,var(--fire-2) 60px 100%/430px 90px repeat-x,var(--fire-1) 0 100%/520px 140px repeat-x,radial-gradient(ellipse at 50% 45%,#8E1A0B 0,#3A0A07 50%,#120302 100%)}
+body.goat .fin .wname span,body.goat .ph-fin .wname span{background-image:linear-gradient(100deg,#FFF0A8 0%,#FFC933 22%,#FF7A1A 42%,#FFE58A 52%,#FF7A1A 66%,#E0260F 86%,#FFF0A8 100%)}
+body.goat .fin-bulbs{border-color:#FF9A1F;filter:drop-shadow(0 0 6px #FF5A00) drop-shadow(0 0 14px rgba(224,38,15,.8))}
+body.goat .fin-rays{background:repeating-conic-gradient(from 0deg,rgba(255,140,30,.24) 0deg 7deg,rgba(224,38,15,0) 7deg 18deg)}
+body.goat :is(.winner,.ph-fin) .hint{color:#FFF4E3;text-shadow:0 0 4px #1C0504,0 1px 3px #1C0504,0 0 10px #1C0504}
+.fin-bats.goats i{width:auto;height:auto;font-style:normal;font-size:clamp(2.4rem,6vw,5rem);line-height:1}
+
+/* ---------- phones ---------- */
+body.goat .rv-card :is(.lbl,.rv-verdict),body.goat .rp-dock label span{color:var(--ember)}
+body.goat :is(#rplayer,#host) .rp-main > :is(p,.tiny),body.goat #rpStatus > :is(p,.tiny),body.goat :is(.rp-hint,.rp-leave,.rp-leave a,.rp-shotn){color:var(--ember)}
+body.goat .card .rp-hint{color:var(--ink-soft)}
+body.goat :is(#rplayer,#host) .rp-main a{color:#FFE9CC}
+body.goat :is(#rplayer,#host) .card a{color:var(--marker-deep);font-weight:600}
+body.goat .pen-setup h2{font-family:var(--blaze);font-weight:400;color:var(--marker-deep)}
+
+@media (prefers-reduced-motion:reduce){
+  .goat-deco .head,.goat-deco .fl{animation:none}
+  .goat-deco .em{animation:none;opacity:.8;bottom:var(--y)}
+}
+
+/* the picker at the bottom of the menu */
+.game-look{font-size:.8rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-top:.8rem}
+.game-look button{background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:99px;padding:.4em .95em;font:inherit;font-weight:700;cursor:pointer}
+.game-look button[aria-pressed=true]{background:var(--marker);border-color:var(--marker);color:#1a1000}
 
 /* phone: final standings */
 .ph-win{text-align:center}
@@ -1598,6 +1707,36 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
 .msgr .convo[data-scene=eugene] .ch-sys{color:#5B4A7A}
 .msgr .convo[data-scene=eugene] .ch-top{color:#5B4A7A}
 
+/* --- Year of the Fire Goat: the goat watches over the chat, flames lick up from
+   the composer. Yours are molten gold; everyone else's are lacquer red. --- */
+.msgr .convo[data-scene=firegoat]{
+  --m-bg:#2A0705; --m-surf:#3A0C08; --m-ink:#FFF1DE; --m-soft:#E0A98A; --m-line:rgba(255,201,51,.18);
+  --m-bubble:#5A140B; --m-press:rgba(255,201,51,.1); --m-mint:#6E1A0C; --th-font:"Bowlby One",Impact,sans-serif;
+  background:radial-gradient(ellipse 90% 50% at 50% 42%,rgba(190,40,14,.75),transparent 75%),linear-gradient(180deg,#1C0504,#4A0C07 60%,#8E1A0B);
+}
+.msgr .convo[data-scene=firegoat]::before{content:"";position:absolute;left:50%;top:42%;width:min(62%,300px);aspect-ratio:240/260;transform:translate(-50%,-50%);
+  background:var(--goat-head) center/contain no-repeat;opacity:.2;pointer-events:none}
+.msgr .convo[data-scene=firegoat]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:210px;pointer-events:none;opacity:.8;
+  background:var(--fire-3) 0 100%/330px 110px repeat-x,var(--fire-2) 70px 100%/420px 155px repeat-x,var(--fire-1) 0 100%/520px 205px repeat-x}
+.msgr .convo[data-scene=firegoat] > :not(.cv-top){position:relative;z-index:1}
+.msgr .convo[data-scene=firegoat] .cv-top{background:rgba(42,7,5,.92);border-bottom:0;box-shadow:0 2px 0 #F7B52C,0 5px 0 #E0260F;margin-bottom:5px}
+.msgr .convo[data-scene=firegoat] .cv-txt b{font-weight:400;font-size:1rem;color:#FFC933}
+.msgr .convo[data-scene=firegoat] .ch-n{font-weight:400;font-size:.68rem;letter-spacing:.03em;color:#FFC933 !important}
+.msgr .convo[data-scene=firegoat] .ch-b{border:1px solid rgba(247,181,44,.38);border-radius:6px 18px 18px 18px}
+.msgr .convo[data-scene=firegoat] .ch-msg.me .ch-b{background:linear-gradient(180deg,#FFD84A,#FF9A2E);color:#2A0907;border-color:#FFE58A;border-radius:18px 6px 18px 18px;box-shadow:0 0 16px rgba(255,120,20,.45)}
+.msgr .convo[data-scene=firegoat] .ch-msg.me .ch-b :is(a,.ch-at){color:#7A1206}
+.msgr .convo[data-scene=firegoat] .ch-b.big,.msgr .convo[data-scene=firegoat] .ch-msg.me .ch-b.big{background:none;border:0;box-shadow:none}
+.msgr .convo[data-scene=firegoat] .ch-msg.mention .ch-b{box-shadow:0 0 0 2.5px #FFC933,0 0 18px rgba(255,120,20,.6)}
+.msgr .convo[data-scene=firegoat] .ch-sys{font-family:var(--th-font);font-weight:400;font-size:.68rem;letter-spacing:.05em;color:#FFC933}
+.msgr .convo[data-scene=firegoat] .ch-pill{background:#4A0C07;border-color:rgba(247,181,44,.4);color:#FFF1DE}
+.msgr .convo[data-scene=firegoat] .ch-pill.on{background:#A8230E;border-color:#FFC933}
+.msgr .convo[data-scene=firegoat] :is(.ch-status,.ch-react,.ch-form){background:rgba(42,7,5,.72)}
+.msgr .convo[data-scene=firegoat] .ch-react{padding-top:.4rem}
+.msgr .convo[data-scene=firegoat] .ch-form .ch-in{background:#3A0C08;border-color:rgba(247,181,44,.35);color:#FFF1DE}
+.msgr .convo[data-scene=firegoat] .ch-form .btn,.msgr .convo[data-scene=firegoat] .ch-form .btn.solid{background:linear-gradient(140deg,#FFC933,#FF6A1A);color:#2A0907}
+.msgr .convo[data-scene=firegoat] .ch-msg.me.fresh{animation:goatButt .45s cubic-bezier(.3,1.7,.5,1)}
+@keyframes goatButt{from{transform:translateX(70px) rotate(5deg);opacity:0}}
+
 @media (prefers-reduced-motion:reduce){
   .msgr .convo[data-scene] .ch-msg.me.fresh{animation:none}
 }
@@ -1818,6 +1957,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
 <!-- ============ INTAKE ============ -->
 <!-- ============ MENU ============ -->
 <section id="menu" class="screen">
+  <div class="goat-deco" aria-hidden="true"></div>
   <div class="spook-deco" aria-hidden="true">
     <div class="stars"></div>
     <div class="moon"></div>
@@ -1864,7 +2004,12 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
     </nav>
 
     <p class="tiny foot">Save a page from any browser with Print → Save as PDF. Building a game happens on this device; nothing goes online until you start the game, open a room, save, or publish.</p>
-    <p class="tiny foot" style="margin-top:.6rem"><button type="button" class="spooky-tog" id="spookyTog"></button></p>
+    <div class="game-look" id="lookPick" role="group" aria-label="Game look">
+      <span>Game look:</span>
+      <button type="button" data-game-look="goat">🐐🔥 Fire Goat</button>
+      <button type="button" data-game-look="spooky">🎃 Spooky</button>
+      <button type="button" data-game-look="plain">Plain</button>
+    </div>
   </div>
 </section>
 
@@ -2077,6 +2222,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
 
 <!-- ============ LOBBY: the splash with the QR code ============ -->
 <section id="lobby" class="screen hidden">
+  <div class="goat-deco" aria-hidden="true"></div>
   <div class="lb-top">
     <button type="button" id="lobBack">‹ Rounds</button>
     <span style="flex:1"></span>
@@ -2482,27 +2628,45 @@ function applyLook(){
 }
 applyLook();
 
-/* ---------- Halloween ("spooky mode") for the game screens: on unless switched off ---------- */
-function applySpooky(){
-  const on = store.get("ds.spooky") !== "off";
-  document.body.classList.toggle("spooky", on && !document.body.classList.contains("goat"));
-  const b = document.getElementById("spookyTog");
-  if (b) b.textContent = on ? "🎃 Spooky mode is on · turn it off" : "Turn spooky mode back on 🎃";
+/* ---------- the game screens' look: Fire Goat, Spooky or Plain (bottom of the menu) ---------- */
+const GAME_LOOKS = ["goat", "spooky", "plain"];
+let etsyUp = false;      /* an Etsy listing is being built or played: Fire Goat, whatever was picked */
+function gameLook(){
+  const v = store.get("ds.gameLook");
+  if (GAME_LOOKS.includes(v)) return v;
+  /* someone who switched spooky mode off or back on before there was a choice of looks */
+  const old = store.get("ds.spooky");
+  return old === "off" ? "plain" : old === "on" ? "spooky" : "goat";
+}
+function applyGameLook(){
+  const look = gameLook(), goat = etsyUp || look === "goat";
+  document.body.classList.toggle("goat", goat);
+  document.body.classList.toggle("spooky", look === "spooky" && !goat);
+  document.querySelectorAll("#lookPick [data-game-look]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.gameLook === look)));
 }
 const isSpooky = () => document.body.classList.contains("spooky");
-/* the Fire GOAT look, on while an Etsy listing is being built or played */
 function setGoat(on){
-  on = !!on;
-  if (document.body.classList.contains("goat") === on) return;
-  document.body.classList.toggle("goat", on);
-  applySpooky();
+  etsyUp = !!on;
+  applyGameLook();
 }
 const isGoat = () => document.body.classList.contains("goat");
 const crownIcon = () => isGoat() ? "🐐" : isSpooky() ? "🎃" : "👑";
-applySpooky();
-document.getElementById("spookyTog").addEventListener("click", () => {
-  store.set("ds.spooky", isSpooky() ? "off" : "on");
-  applySpooky();
+applyGameLook();
+document.getElementById("lookPick").addEventListener("click", e => {
+  const b = e.target.closest("[data-game-look]");
+  if (!b) return;
+  store.set("ds.gameLook", b.dataset.gameLook);
+  applyGameLook();
+});
+/* the flames and embers behind the menu and the splash. Only the menu has the
+   goat in its backdrop: on the splash it looks over the top of the QR code */
+document.querySelectorAll(".goat-deco").forEach(el => {
+  let h = el.closest("#menu") ? '<div class="head"></div>' : "";
+  for (let i = 0; i < 16; i++){
+    h += '<i class="em" style="--x:' + ((i * 37 + 5) % 100) + '%;--y:' + ((i * 23) % 70 + 12) + '%;--s:' + (3 + i % 4) + 'px;--dx:' + ((i * 53) % 120 - 60) +
+         'px;--t:' + (5 + (i * 7) % 6) + 's;--d:-' + ((i * 11) % 10) + 's"></i>';
+  }
+  el.innerHTML = h + '<div class="fl f1"></div><div class="fl f2"></div><div class="fl f3"></div>';
 });
 
 /* ---------- state ---------- */
@@ -6485,7 +6649,7 @@ function runResults(){
 function confetti(host){
   const box = document.createElement("div");
   box.className = "confetti";
-  const colors = isSpooky() ? ["#FF7A1A", "#F4EBDC", "#A6E22E", "#8E4FD1", "#D9590A"] : ["#05CE78", "#ffffff", "#B9F3D8", "#FFD23F", "#03A861"];
+  const colors = isGoat() ? finColors() : isSpooky() ? ["#FF7A1A", "#F4EBDC", "#A6E22E", "#8E4FD1", "#D9590A"] : ["#05CE78", "#ffffff", "#B9F3D8", "#FFD23F", "#03A861"];
   for (let i = 0; i < 140; i++){
     const c = document.createElement("i");
     c.style.left = (Math.random() * 100) + "%";
@@ -6801,6 +6965,7 @@ function tvFinale(rows, opts){
   w.innerHTML =
     '<div class="fin-rays"></div><div class="fin-spots"><i></i><i></i></div><canvas class="fin-fx"></canvas><div class="fin-bulbs"></div>' +
     (isSpooky() ? '<div class="fin-bats">' + Array.from({ length: 7 }, (_, i) => '<i style="--d:' + (i * 0.35) + 's;--y:' + (10 + (i * 37) % 70) + '%">' + BAT_SVG + '</i>').join("") + '</div>' : "") +
+    (isGoat() ? '<div class="fin-bats goats">' + Array.from({ length: 9 }, (_, i) => '<i style="--d:' + (i * 0.3) + 's;--y:' + (15 + (i * 37) % 75) + '%">' + (i % 3 === 2 ? "🔥" : "🐐") + '</i>').join("") + '</div>' : "") +
     '<div class="fin-flash"></div>' +
     '<div class="fin-in">' +
       '<div class="drum">' + (tie ? "We have a tie! The winners are…" : "And the winner is…") + '</div>' +
@@ -9320,7 +9485,10 @@ const THEMES = [
     rx: ["\u{1F377}", "\u{1F3E1}", "\u{1F436}", "\u{1F62C}", "\u{1F47B}", "\u{1F56F}\u{FE0F}", "\u{1F942}"] },
   { id: "eugene", n: "Eugene", scene: 1, a: "#2F6B3A", b: "#3F8A4B", t: "#FFFFFF", ic: ["#8E79C2", "#2F6B3A", "#FFFFFF"],
     prev: "linear-gradient(180deg,#B9A3D6 0 45%,#2F6B3A 45%)",
-    rx: ["\u{1F332}", "\u{1F986}", "\u{1F6B2}", "\u{2615}", "\u{1F327}\u{FE0F}", "\u{1F3D4}\u{FE0F}", "\u{1F308}"] }
+    rx: ["\u{1F332}", "\u{1F986}", "\u{1F6B2}", "\u{2615}", "\u{1F327}\u{FE0F}", "\u{1F3D4}\u{FE0F}", "\u{1F308}"] },
+  { id: "firegoat", n: "Year of the Fire Goat", scene: 1, a: "#FFC933", b: "#FF7A1A", t: "#2A0907", ic: ["#C4260F", "#FF7A1A", "#FFF0A8"],
+    font: "Bowlby+One", prev: "var(--goat-head) 50% 40%/auto 92% no-repeat,var(--fire-2) 0 100%/70px 20px repeat-x,linear-gradient(180deg,#4A0C07,#A8230E)",
+    rx: ["\u{1F410}", "\u{1F525}", "\u{1F9E8}", "\u{1F9E7}", "\u{1F336}\u{FE0F}", "\u{1F451}", "\u{1F4AF}"] }
 ];
 /* a chat's picture uses the scene's own colours, so the list shows its mood too */
 const iconVars = (id, meta) => { const t = themeOf(id, meta); return t.ic ? "--me-a:" + t.ic[0] + ";--me-b:" + t.ic[1] + ";--me-t:" + t.ic[2] : themeVars(id, meta); };

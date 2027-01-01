@@ -25,12 +25,16 @@ and it works.
 
 *For now the site opens straight to the game menu; the chats are door **01**.*
 
-**Spooky mode** 🎃 is on: the game screens go midnight purple and pumpkin
-orange, with a moonlit menu, bats at every reveal and a jack-o'-lantern for the
-winner. The chats keep their usual look, and the campaign page and its
-blackouts are untouched. **Spooky mode is on · turn it off** at the bottom of
-the menu switches it (remembered on each device).
-
+**Year of the Fire Goat** 🐐🔥 is the look for the game screens: lacquer red and
+molten gold, flames along the bottom of the screen, a fire-bearded goat on the
+menu and looking over the top of the QR code on the splash, and a stampede at
+every reveal and for the winner. **Game look** at the bottom of the menu switches
+between **Fire Goat**, **Spooky** 🎃 (midnight purple, pumpkins and bats) and
+**Plain**, remembered on each device. Anyone who had already switched spooky mode
+off stays on Plain until they pick. Etsy games are always Fire Goat. The campaign
+page and its blackouts are untouched, and chats have their own themes, with a
+matching **Year of the Fire Goat** scene. The screen an installed app shows while
+it opens is on fire too, whichever look is picked.
 
 Opening the page gives you the **crew chat** (if you're in one) and more doors: **start a new game**,
 **ESTY Year of the Fire GOAT** (the Etsy version, below), **load a saved
@@ -409,6 +413,8 @@ your avatar opens your profile.
   - **Pep Rally of the Dead:** zombie green against cheer pink.
   - **Family Weekend:** blue velvet and lamplight.
   - **Eugene:** dusk over the ridgelines and downtown's colours.
+  - **Year of the Fire Goat:** the goat behind your messages, flames under them,
+    and your own bubbles in molten gold.
 
 - **Tap any message** to react (😂 🤑 💀 🙄 🔥 👀 ❤️ 👍), **Reply**, **Copy**, or
   **Edit** / **Delete** your own. Reaction counts show under the bubble; tap a
@@ -601,7 +607,7 @@ shows it as revealed, and revealing it again only re-scores the original guesses
 (handy if you corrected an answer). To play the same rounds again from scratch,
 use **Fresh room**.
 
-On the last round the **Next round** button becomes **Final results** (there's also a **Results** button any time). The TV counts the table up from last place with the top spot hidden. Then the lights go down, spotlights sweep and a drumroll builds under "And the winner is…". On the boom the screen flashes and shakes, a cymbal crashes and a brass fanfare plays. The winner's name slams in, enormous and gold, with a crown dropping onto it. Light rays spin, marquee bulbs chase round the edge, confetti cannons fire from the corners, fireworks go up and the points count up. Second and third rise on a podium, then the awards: **Sharpest guess**, **Wildest guess** and the **Wooden spoon**. Spooky mode does it in pumpkin and purple, with bats.
+On the last round the **Next round** button becomes **Final results** (there's also a **Results** button any time). The TV counts the table up from last place with the top spot hidden. Then the lights go down, spotlights sweep and a drumroll builds under "And the winner is…". On the boom the screen flashes and shakes, a cymbal crashes and a brass fanfare plays. The winner's name slams in, enormous and gold, with a crown dropping onto it. Light rays spin, marquee bulbs chase round the edge, confetti cannons fire from the corners, fireworks go up and the points count up. Second and third rise on a podium, then the awards: **Sharpest guess**, **Wildest guess** and the **Wooden spoon**. Fire Goat does it in red and gold, with goats; Spooky does it in pumpkin and purple, with bats.
 
 Every phone gets a drumroll and then the winner the same instant the TV does. The winner's phone says **YOU WON!** and buzzes; everyone else's shows the winner and where they finished, under confetti. In a remote game (no TV) the phones play the drumroll and fanfare themselves.
 
