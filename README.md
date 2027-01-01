@@ -640,6 +640,28 @@ Keys on the results screen: Space skips the build-up · **R** runs it all again 
 
 "Bippity boppity" is banned. Type it — or paste it, or spell it b1ppity-B0PPITY, or try "bibbidi bobbidi" — into any box in the app and the box empties and the screen tells you, in very large red letters, to STOP THAT THIS INSTANT. A name that gets into the room some other way is struck out on the TV and the TV says the same thing.
 
+## Autosave
+
+Every change you make while building a game is saved on the device you're using,
+within a second or so, for campaigns and Etsy listings alike: PDFs added or
+removed, answers, titles, blackout bars, screenshots (pasted ones too), slides,
+what the info card shows, and what's been reviewed. **✓ Autosaved** shows beside the buttons.
+
+Close the tab, reload or lose the battery, and **Pick up where you left off** is at
+the top of the menu next time. The last 10 games are kept; older ones are
+under **Load a saved game**, where **✕** deletes one. They're listed by date and
+number of rounds, never by title, and opening one puts the spoiler shield up.
+Pages are re-rendered, so allow a few seconds a round.
+
+It stays in that browser, on that device, and clearing the browser's site data
+erases it. To move a game to another computer, or keep it for good, use
+**Cloud save**. If the browser won't allow it (some private windows) or the device
+is full, a red note says so. Scores and drawings from a game being played aren't
+part of it: those live in the room. In the code it's `AS`, in the browser's
+`dswt-autosave` database.
+
+---
+
 ## Cloud save
 
 Prepare a game on one computer, play it on another. **Cloud save…** uploads the

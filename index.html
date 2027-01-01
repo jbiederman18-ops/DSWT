@@ -128,6 +128,15 @@ label.field > span{display:block;font-size:.8rem;font-weight:600;margin-bottom:.
 .round-row .answers{display:flex;gap:.5rem}
 .round-row .answers input{width:8.5em;font-variant-numeric:tabular-nums}
 .rowmove{display:flex;gap:2px;margin-left:.4rem}
+/* autosave: the note beside the buttons, and the list of games kept on this device */
+.as-note{font-size:.8rem;white-space:nowrap;opacity:.8}
+.as-note:empty{display:none}
+.as-note.bad{opacity:1;font-weight:700;background:var(--stamp);color:#fff !important;padding:.15em .55em;border-radius:4px;white-space:normal}
+.as-box{margin:0 0 1.4rem}
+.as-box h3{font-size:1rem;margin-bottom:.2rem}
+.as-row{display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--rule)}
+.as-row span{flex:1;min-width:0}
+.as-box .tiny{margin-top:.6rem}
 .rowmove .mini{border:1px solid var(--rule);background:transparent;padding:.15em .45em;font-size:.85rem;line-height:1.2}
 .rowmove .mini:hover:not([disabled]){background:var(--hl)}
 .rowmove .mini[disabled]{opacity:.25;cursor:default}
@@ -1984,6 +1993,10 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
     <p class="lede">Screenshots of a real crowdfunding page go up on the screen with the money blacked out. Everyone guesses what it has raised and what it is asking for. Then you find out.</p>
 
     <nav class="menu">
+      <button class="mi hidden" id="miResume">
+        <span class="mk" aria-hidden="true">↺</span>
+        <span class="mt"><b>Pick up where you left off</b><em id="miResumeD"></em></span>
+      </button>
       <button class="mi" id="miCrew">
         <span class="mk">01</span>
         <span class="mt"><b id="miCrewT">Crew chat</b><em id="miCrewD">A group chat that's always on. When a game goes live, everyone gets pinged and joins with one tap.</em></span>
@@ -1998,7 +2011,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
       </button>
       <button class="mi" id="miLoad">
         <span class="mk">04</span>
-        <span class="mt"><b>Load a saved game</b><em>Six characters, and a game you built on another computer comes back.</em></span>
+        <span class="mt"><b>Load a saved game</b><em>One autosaved on this device, or type six characters for a game you built on another computer.</em></span>
       </button>
       <button class="mi" id="miJoin">
         <span class="mk">05</span>
@@ -2014,7 +2027,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
       </button>
     </nav>
 
-    <p class="tiny foot">Save a page from any browser with Print → Save as PDF. Building a game happens on this device; nothing goes online until you start the game, open a room, save, or publish.</p>
+    <p class="tiny foot">Save a page from any browser with Print → Save as PDF. Building a game happens on this device; every change is saved here as you make it, and nothing goes online until you start the game, open a room, cloud save, or publish.</p>
     <div class="game-look" id="lookPick" role="group" aria-label="Game look">
       <span>Game look:</span>
       <button type="button" data-game-look="goat">🐐🔥 Fire Goat</button>
@@ -2030,7 +2043,14 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
       <button class="btn sm ghost" id="toMenu">‹ Menu</button>
       <h2 id="intakeTitle">New game</h2>
       <span style="flex:1"></span>
+      <span class="as-note" data-as role="status"></span>
       <button class="btn sm" id="shieldBtn" title="Hide titles and answers from anyone watching">Shield: off</button>
+    </div>
+
+    <div class="sheet as-box hidden" id="asBox">
+      <h3>Autosaved on this device</h3>
+      <div id="asList"></div>
+      <p class="tiny">The last 10 games you worked on are kept here. Opening one puts the shield up.</p>
     </div>
 
     <div class="drop" id="drop">
@@ -2145,6 +2165,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
     <button class="btn sm" id="barNext">bar ↓</button>
     <button class="btn sm" id="imgNext" style="background:var(--marker)">check images ↓</button>
     <span class="tiny" id="imgCount" style="min-width:5.5em;text-align:center"></span>
+    <span class="as-note" data-as></span>
     <button class="btn" id="checkPrev">Previous round</button>
     <button class="btn solid" id="checkDone">Looks right</button>
   </div>
@@ -2160,6 +2181,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
     <input type="text" id="gmTitle" style="flex:1;min-width:11em" aria-label="Round title">
     <span class="lbl" id="gmLblA">Raised</span><input type="text" id="gmRaised" style="width:7.5em" aria-label="Amount raised">
     <span class="lbl" id="gmLblB">Goal</span><input type="text" id="gmGoal" style="width:7.5em" aria-label="Funding goal">
+    <span class="lbl as-note" data-as></span>
     <button id="gmBlackout">Blackout…</button>
     <button id="gmPreview">Preview</button>
     <button id="gmBack">All rounds</button>
@@ -3973,18 +3995,21 @@ function sliceAt(r){
   return cuts;
 }
 
-async function buildSlides(r){
+/* spans: cut exactly here, for a saved game that says where its slides were.
+   A bar added since they were cut would move a fresh cut somewhere else. */
+async function buildSlides(r, spans){
   if (r.slides) r.slides.forEach(sl => URL.revokeObjectURL(sl.url));
-  const cuts = sliceAt(r);
+  if (!spans){
+    const cuts = sliceAt(r).map(Math.round);
+    spans = cuts.slice(1).map((c, i) => ({ y: cuts[i], h: c - cuts[i] }));
+  }
   const out = [];
-  for (let i = 0; i + 1 < cuts.length; i++){
-    const y = Math.round(cuts[i]);
-    const h = Math.round(cuts[i + 1]) - y;
+  for (const { y, h } of spans){
     if (h < 40) continue;
     const got = await canvasToImg(cropTiles(r.tiles, { x: 0, y: y, w: r.pageW, h: h }));
     const score = slideInterest(r, y, h);
     const isFooter = r.footerY !== null && y >= r.footerY;
-    const isNav = i === 0 && score.imgs === 0 && score.chars < 120;
+    const isNav = y === 0 && score.imgs === 0 && score.chars < 120;
     out.push({
       y: y, h: h, url: got.url, img: got.img,
       chars: score.chars, imgs: score.imgs,
@@ -4011,6 +4036,7 @@ function tilesToImages(tiles){
    7. INGEST
    ============================================================ */
 async function ingest(files){
+  if (AS.opening){ toast("Still opening your saved game. Add those in a moment."); return; }
   const opts = {
     band: $("#optBand").checked,
     allMoney: $("#optAllMoney").checked,
@@ -4043,6 +4069,7 @@ async function ingest(files){
 async function ingestOne(file, opts, recipe){
   const kind = recipe ? kindOf(recipe).id : G.kind;     /* saved before there were kinds: a campaign */
   const etsy = !!KINDS[kind].etsy, stars = kind === "etsy";
+  if (recipe && typeof recipe.imgs === "boolean") opts = { ...opts, images: recipe.imgs };
   const buf = await file.arrayBuffer();
   const keep = new Uint8Array(buf.slice(0));      // pdf.js detaches what it is given
   /* isEvalSupported off: a booby-trapped PDF can run script through font
@@ -4123,7 +4150,7 @@ async function ingestOne(file, opts, recipe){
   const round = {
     id: "r" + (G.rounds.length + 1),
     kind: kind,
-    pdfData: keep,
+    pdfData: keep, imgs: !!opts.images,
     uid: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     file: file.name,
     title: info.title, creator: info.creator, pitch: info.pitch, showPitch: true, factOff: {}, reviewed: false,
@@ -4145,7 +4172,8 @@ async function ingestOne(file, opts, recipe){
   }
   if (recipe) applyRecipe(round, recipe);
   await composite(round);
-  await buildSlides(round);
+  const spans = asList(recipe && recipe.slides).map(sl => ({ y: Number(sl.y), h: Number(sl.h) }));
+  await buildSlides(round, spans.length && spans.every(q => q.y >= 0 && q.h >= 40) ? spans : null);   /* older saves have no heights */
   if (recipe && recipe.slides) applySlideRecipe(round, recipe.slides);
   return round;
 }
@@ -4161,7 +4189,7 @@ function makeRecipe(r){
     claimsOn: r.claims.map(c => !!c.on),
     flagsOn: r.flags.map(f => !!f.on),
     shotsOn: r.shots.map(sh => !!sh.on),
-    slides: r.slides.map(sl => ({ y: Math.round(sl.y), on: !!sl.on })),
+    slides: r.slides.map(sl => ({ y: Math.round(sl.y), h: Math.round(sl.h), on: !!sl.on })),
     caps: (r.caps || []).map(c => ({ id: c.id, x: c.x, y: c.y, w: c.w, h: c.h, why: c.why || "",
       /* a pasted one: its picture is saved beside the recipe, under pics/<id> */
       ...(c.pic ? { pasted: true, bars: barsOf(r, c).map(b => ({ x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h), on: !!b.on, why: b.why })) } : {}) }))
@@ -4186,7 +4214,7 @@ function applyRecipe(r, rec){
   if (rec.shotsOn) r.shots.forEach((sh, i) => { if (i < rec.shotsOn.length) sh.on = rec.shotsOn[i]; });
   if (rec.caps) r.caps = asList(rec.caps).filter(c => c && c.w > 0 && c.h > 0 && (!c.pasted || /^data:image\/jpeg;base64,/.test(c.pic))).map(c => ({ id: String(c.id), x: Number(c.x), y: Number(c.y), w: Number(c.w), h: Number(c.h), why: String(c.why || "").slice(0, 20),
     ...(c.pasted ? { pic: String(c.pic), bars: asList(c.bars).filter(b => b && b.w > 0 && b.h > 0).map(b => ({ x: Number(b.x), y: Number(b.y), w: Number(b.w), h: Number(b.h), on: b.on !== false, why: String(b.why || "saved") })) } : {}) }));
-  r.leakBoxes = [];
+  r.leakBoxes = asList(rec.leak);      /* amounts still showing: only an autosave remembers them */
 }
 
 /* Slides are matched on their position down the page, then put back in the
@@ -4258,6 +4286,7 @@ function renderRoundList(quiet){
       sub.appendChild(warn);
     }
     $$("input", row).forEach(inp => {
+      inp.addEventListener("input", () => { r[inp.dataset.k] = (inp.dataset.k === "goal" ? K.b : K.a).read(inp.value); });
       inp.addEventListener("change", () => {
         const f = inp.dataset.k === "goal" ? K.b : K.a;
         const v = f.read(inp.value);
@@ -4729,6 +4758,10 @@ $("#gmGoal").addEventListener("change", e => {
   G.rounds[gmIdx].goal = v; e.target.value = v !== null ? f.fmt(v) : "";
   answersChanged();
 });
+/* as it's typed too, so the autosave has it even if the page closes with the box still open */
+$("#gmTitle").addEventListener("input", e => { G.rounds[gmIdx].title = e.target.value.trim() || "Untitled"; });
+$("#gmRaised").addEventListener("input", e => { G.rounds[gmIdx].raised = kindOf(G.rounds[gmIdx]).a.read(e.target.value); });
+$("#gmGoal").addEventListener("input", e => { G.rounds[gmIdx].goal = kindOf(G.rounds[gmIdx]).b.read(e.target.value); });
 /* not while the shield is hiding the panel */
 function answersChanged(){ if ($("#gmSide").childElementCount) drawSide(); }
 $("#gmPrevRound").addEventListener("click", () => openGM(gmIdx - 1));
@@ -7400,6 +7433,7 @@ async function cloudSave(){
 
 async function cloudLoad(code){
   const note = $("#loadNote");
+  if (AS.opening){ note.textContent = "Still opening your saved game. Try again in a moment."; return; }
   setShield(true);
   code = String(code).toUpperCase().trim();
   if (!/^[A-Z0-9]{6}$/.test(code)){ note.textContent = "That should be six characters."; return; }
@@ -7450,6 +7484,240 @@ $("#loadBtn").addEventListener("click", () => cloudLoad($("#loadCode").value));
 $("#copySave").addEventListener("click", () => {
   navigator.clipboard.writeText($("#saveCode").textContent).then(() => toast("Copied"), () => {});
 });
+
+/* ============================================================
+   15b. AUTOSAVE
+   Every change, kept on this device as it's made. Rather than each
+   button remembering to save, the whole game is compared with what
+   was last saved, more than once a second, so nothing added to the
+   editor later can be forgotten. Same recipe as a cloud save. PDFs
+   and pasted pictures never change, so each is written once; after
+   that it's only the few kilobytes of decisions.
+   ============================================================ */
+const AS = { id: "", rev: 0, sig: "", db: null, saving: null, retry: 0, opening: false, showList: false, games: [],
+             tab: Math.random().toString(36).slice(2) };
+const AS_KEEP = 10, AS_EVERY = 700;
+function asDb(){
+  if (!AS.db){
+    AS.db = new Promise((res, rej) => {
+      const q = indexedDB.open("dswt-autosave", 1);
+      q.onupgradeneeded = () => { q.result.createObjectStore("games", { keyPath: "id" }); q.result.createObjectStore("files"); };
+      q.onsuccess = () => { q.result.onclose = () => { AS.db = null; }; res(q.result); };
+      q.onerror = () => rej(q.error);
+    });
+    AS.db.catch(() => { AS.db = null; });     /* try again next time */
+  }
+  return AS.db;
+}
+const asAsk = q => new Promise((res, rej) => { q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+const asDone = t => new Promise((res, rej) => { t.oncomplete = res; t.onabort = t.onerror = () => rej(t.error || new Error("stopped")); });
+const asPicKey = (uid, id) => "pic/" + uid + "/" + id;
+const asNewId = () => "g" + Date.now().toString(36) + randCode(4);
+
+function asNote(text, bad){
+  $$("[data-as]").forEach(el => { if (el.textContent !== text) el.textContent = text; el.classList.toggle("bad", !!bad); });
+}
+function asRecipes(){
+  return G.rounds.map(r => ({ ...makeRecipe(r), leak: r.leakBoxes || [], imgs: r.imgs }));
+}
+/* the files one saved game needs */
+function asFiles(recipes){
+  return recipes.flatMap(x => ["pdf/" + x.uid].concat(x.caps.filter(c => c.pasted).map(c => asPicKey(x.uid, c.id))));
+}
+/* drop any file no saved game uses, inside a write that's already open */
+function asSweep(t, games){
+  const used = new Set(games.flatMap(g => asFiles(g.recipes))), F = t.objectStore("files");
+  return asAsk(F.getAllKeys()).then(keys => keys.forEach(k => { if (!used.has(k)) F.delete(k); }));
+}
+
+/* Save if anything has changed. One at a time; a change made meanwhile goes next. */
+async function asSave(){
+  if (AS.saving) return AS.saving;
+  if ((!G.rounds.length && !AS.id) || Date.now() < AS.retry) return;
+  const recipes = asRecipes(), sig = JSON.stringify(recipes);
+  if (sig === AS.sig) return;
+  AS.saving = asWrite(recipes).then(() => {
+    AS.sig = sig; AS.retry = 0;
+    if (AS.parked && JSON.stringify(asRecipes()) === sig){ AS.parked = false; store.set(AS_LAST, ""); }
+    asNote(recipes.length ? "✓ Autosaved" : "");
+  }, e => {
+    console.error("autosave", e);
+    AS.retry = Date.now() + 10000;
+    if (!AS.told){ AS.told = true; toast("Autosave isn’t working here. Use Cloud save to keep this game.", 6000); }
+    asNote(/quota/i.test((e && e.name) || "") ? "Not autosaving: this device is out of space. Use Cloud save."
+                                              : "Not autosaving in this browser. Use Cloud save.", true);
+  }).then(() => { AS.saving = null; });
+  return AS.saving;
+}
+async function asWrite(recipes){
+  const files = new Map();
+  G.rounds.forEach(r => {
+    files.set("pdf/" + r.uid, r.pdfData);
+    (r.caps || []).forEach(c => { if (c.pic) files.set(asPicKey(r.uid, c.id), c.pic); });
+  });
+  const db = await asDb();
+  const t = db.transaction(["games", "files"], "readwrite"), done = asDone(t);
+  let why = null;
+  done.catch(e => { why = e; });
+  const S = t.objectStore("games"), F = t.objectStore("files");
+  try {
+    let id = AS.id || asNewId(), rev = AS.rev;
+    const was = await asAsk(S.get(id));
+    /* the same game was changed in another tab: keep both, rather than write over that one */
+    if (was && was.rev !== rev){ id = asNewId(); rev = 0; }
+    if (recipes.length){
+      const have = new Set(await asAsk(F.getAllKeys()));
+      files.forEach((v, k) => { if (!have.has(k)) F.put(v, k); });
+      S.put({ id: id, rev: ++rev, by: AS.tab, at: Date.now(), recipes: recipes });
+    } else {
+      S.delete(id); id = ""; rev = 0;          /* every round was taken out */
+    }
+    const games = (await asAsk(S.getAll())).sort((a, b) => b.at - a.at);
+    games.slice(AS_KEEP).forEach(g => S.delete(g.id));
+    await asSweep(t, games.slice(0, AS_KEEP));
+    await done;
+    AS.id = id; AS.rev = rev;
+    if (rev !== 1) return;
+  } catch (e){
+    await sleep(0);
+    throw why || e;            /* out of space shows up on the write as a whole, not on the step that noticed */
+  }
+  asRefresh();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   /* ask the browser not to clear it */
+}
+
+/* ---------- opening one again ---------- */
+const asPlural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+function asWhat(g){
+  const e = g.recipes.filter(x => kindOf(x).etsy).length, n = g.recipes.length;
+  const ready = g.recipes.filter(x => x.reviewed).length;
+  /* no titles: somebody may be looking at this screen */
+  return (e === n ? "🐐 Etsy" : e ? "Etsy and Dicksharter" : "Dicksharter") + " · " + asPlural(n, "round") + (ready ? ", " + ready + " reviewed" : "") +
+    " · " + new Date(g.at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+async function asRefresh(){
+  try { AS.games = (await asAsk((await asDb()).transaction("games").objectStore("games").getAll())).sort((a, b) => b.at - a.at); }
+  catch (e){ AS.games = []; }
+  asDraw();
+}
+function asDraw(){
+  const list = AS.games.filter(g => g.id !== AS.id);
+  $("#miResume").classList.toggle("hidden", !list.length || !!G.rounds.length);
+  if (list.length) $("#miResumeD").textContent = asWhat(list[0]);
+  $("#asBox").classList.toggle("hidden", !list.length || AS.opening || (!!G.rounds.length && !AS.showList));
+  const el = $("#asList");
+  el.innerHTML = "";
+  list.forEach(g => {
+    const d = document.createElement("div");
+    d.className = "as-row";
+    d.innerHTML = '<span></span><button class="btn sm">Open</button><button class="btn sm ghost" title="Delete this autosave" aria-label="Delete this autosave">✕</button>';
+    $("span", d).textContent = asWhat(g);
+    const [open, del] = $$("button", d);
+    open.addEventListener("click", () => asOpen(g.id));
+    del.addEventListener("click", () => asDelete(g));
+    el.appendChild(d);
+  });
+}
+async function asDelete(g){
+  if (!confirm("Delete this autosaved game from this device? " + asWhat(g))) return;
+  try {
+    const t = (await asDb()).transaction(["games", "files"], "readwrite"), done = asDone(t);
+    done.catch(() => {});
+    t.objectStore("games").delete(g.id);
+    await asSweep(t, await asAsk(t.objectStore("games").getAll()));
+    await done;
+  } catch (e){ toast("Couldn’t delete that. Try again."); }
+  asRefresh();
+}
+/* Rebuilt off to one side and swapped in only when every round is back, so if
+   something fails neither the saved game nor the one that's open is touched. */
+async function asOpen(id){
+  if (AS.opening) return;
+  AS.opening = true;
+  openIntake("Your game");
+  setShield(true);
+  asDraw();
+  const txt = $("#progtxt"), bar = $("#prog i"), rounds = [];
+  $("#prog").classList.remove("hidden"); bar.style.width = "0";
+  try {
+    const db = await asDb();
+    const g = await asAsk(db.transaction("games").objectStore("games").get(id));
+    if (!g) throw new Error("it isn’t on this device any more");
+    const file = k => asAsk(db.transaction("files").objectStore("files").get(k));
+    for (const rec of g.recipes){
+      const pdf = await file("pdf/" + rec.uid);
+      if (!pdf) throw new Error("round " + (rounds.length + 1) + " has lost its PDF");
+      for (const c of rec.caps) if (c.pasted) c.pic = await file(asPicKey(rec.uid, c.id));
+      const r = await ingestOne(new File([pdf], rec.file || "round.pdf", { type: "application/pdf" }),
+        { band: true, allMoney: false, images: true }, rec);
+      r.id = "r" + (rounds.length + 1);
+      rounds.push(r);
+      bar.style.width = (rounds.length / g.recipes.length * 100) + "%";
+    }
+    /* whatever was open until now gets its last change saved first */
+    while (AS.saving) await AS.saving;
+    await asSave();
+    if (G.rounds.length && JSON.stringify(asRecipes()) !== AS.sig) throw new Error("the one you have open couldn’t be saved first");
+    G.rounds.forEach(r => [r.cleanTiles, r.tiles, r.slides, r.caps].forEach(l => (l || []).forEach(x => { if (x.url) URL.revokeObjectURL(x.url); })));
+    G.rounds = rounds; gmIdx = 0; G.idx = 0;
+    AS.id = g.id; AS.rev = g.rev; AS.sig = JSON.stringify(asRecipes());
+    AS.showList = false;
+    openIntake("Your game", kindOf(rounds[rounds.length - 1]).etsy ? "hunt" : "ks");
+    $("#cloudSheet").classList.add("hidden");
+    $("#rounds").classList.remove("hidden");
+    renderRoundList(true);
+    txt.textContent = asPlural(rounds.length, "round") + " ready";
+    asNote("✓ Autosaved");
+    toast("Back where you left off.");
+  } catch (e){
+    console.error(e);
+    txt.textContent = "Couldn’t open that game: " + e.message + ". The autosave hasn’t been changed.";
+  }
+  $("#prog").classList.add("hidden");
+  AS.opening = false;
+  asRefresh();
+}
+$("#miResume").addEventListener("click", () => {
+  const g = AS.games.find(x => x.id !== AS.id);
+  if (g) asOpen(g.id);
+});
+/* ---------- the very last change before the page goes ----------
+   A closing page doesn't wait for the database, so whatever isn't in it yet is
+   parked in localStorage, which is instant, and put in its game on the next visit. */
+const AS_LAST = "ds.autosaveLast";
+function asPark(){
+  if (AS.id && G.rounds.length){
+    const recipes = asRecipes();
+    if (JSON.stringify(recipes) !== AS.sig){
+      AS.parked = true;
+      store.set(AS_LAST, JSON.stringify({ id: AS.id, rev: AS.rev, by: AS.tab, recipes: recipes }));
+    }
+  }
+  asSave();
+}
+async function asUnpark(){
+  let p = null;
+  try { p = JSON.parse(store.get(AS_LAST) || "null"); } catch (e){}
+  if (!p) return;
+  try {
+    const t = (await asDb()).transaction(["games", "files"], "readwrite"), done = asDone(t);
+    done.catch(() => {});
+    const S = t.objectStore("games"), g = await asAsk(S.get(p.id));
+    /* only onto the version it was made from, or one that was still being written as the page closed */
+    if (g && (g.rev === p.rev || (g.rev === p.rev + 1 && g.by === p.by))){
+      const have = new Set(await asAsk(t.objectStore("files").getAllKeys()));
+      const recipes = p.recipes.filter(x => have.has("pdf/" + x.uid));
+      recipes.forEach(x => { x.caps = x.caps.filter(c => !c.pasted || have.has(asPicKey(x.uid, c.id))); });
+      if (recipes.length) S.put({ ...g, rev: g.rev + 1, by: p.by, at: Date.now(), recipes: recipes });
+    }
+    await done;
+    store.set(AS_LAST, "");
+  } catch (e){ console.error("autosave", e); }
+}
+setInterval(asSave, AS_EVERY);
+window.addEventListener("pagehide", asPark);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") asPark(); });
+AS.ready = asUnpark().then(asRefresh);
 
 /* ============================================================
    16. REMOTE PLAY
@@ -13099,6 +13367,8 @@ function openIntake(title, kind){
   show("intake");
   setKind(kind || G.kind);
   $("#intakeTitle").textContent = title || "New game";
+  AS.showList = false;
+  asRefresh();
 }
 
 $("#miGoat").addEventListener("click", () => {
@@ -13112,6 +13382,7 @@ $("#miNew").addEventListener("click", () => {
 });
 $("#miLoad").addEventListener("click", () => {
   openIntake("Load a saved game", "ks");
+  AS.showList = true;          /* the autosaves too, even with a game already open */
   setShield(true);
   $("#cloudSheet").classList.remove("hidden");
   const box = $("#loadCode");
@@ -13130,7 +13401,7 @@ $("#penNav").addEventListener("click", e => {
   const b = e.target.closest("[data-pc]");
   if (b) penCmd(b.dataset.pc);
 });
-$("#toMenu").addEventListener("click", () => show("menu"));
+$("#toMenu").addEventListener("click", () => { show("menu"); asRefresh(); });
 
 function setShield(on){
   G.shield = !!on;
