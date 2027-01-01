@@ -2256,6 +2256,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
     <span class="rnum" id="pRound">1</span>
     <span id="pTitle" style="max-width:38ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
     <span class="grow"></span>
+    <button id="bPaste" class="hidden" title="Add a screenshot you've copied to this round (Ctrl+V or ⌘V works too)">📋 Paste screenshot</button>
     <button id="bBars" class="hidden" aria-pressed="false" title="Click a bar to lift it, click its outline to put it back, drag to add one (B)">▮ Blackout</button>
     <button id="bPen" title="Draw on this screen and step through it from your phone">📱 Draw from phone</button>
     <button id="bInfo">Info</button>
@@ -3167,7 +3168,7 @@ const capFrom = (r, q, why) => ({
   id: "c" + Date.now().toString(36) + randCode(2).toLowerCase(), why: why,
   x: r5(q.x / r.pageW), y: r5(q.y / r.pageW), w: r5(q.w / r.pageW), h: r5(q.h / r.pageW)
 });
-const sameCap = (a, b) => ["x", "y", "w", "h"].every(k => Math.abs(a[k] - b[k]) < 0.002);
+const sameCap = (a, b) => !a.pic && !b.pic && ["x", "y", "w", "h"].every(k => Math.abs(a[k] - b[k]) < 0.002);
 /* the product, the pitch, the evidence: whichever of them the page has */
 function suggestCaps(r){
   const S = r.suggest || {}, P = r.photos || [];
@@ -4158,7 +4159,9 @@ function makeRecipe(r){
     flagsOn: r.flags.map(f => !!f.on),
     shotsOn: r.shots.map(sh => !!sh.on),
     slides: r.slides.map(sl => ({ y: Math.round(sl.y), on: !!sl.on })),
-    caps: (r.caps || []).map(c => ({ id: c.id, x: c.x, y: c.y, w: c.w, h: c.h, why: c.why || "" }))
+    caps: (r.caps || []).map(c => ({ id: c.id, x: c.x, y: c.y, w: c.w, h: c.h, why: c.why || "",
+      /* a pasted one: its picture is saved beside the recipe, under pics/<id> */
+      ...(c.pic ? { pasted: true, bars: barsOf(r, c).map(b => ({ x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h), on: !!b.on, why: b.why })) } : {}) }))
   };
 }
 
@@ -4178,7 +4181,8 @@ function applyRecipe(r, rec){
   if (rec.claimsOn) r.claims.forEach((c, i) => { if (i < rec.claimsOn.length) c.on = rec.claimsOn[i]; });
   if (rec.flagsOn) r.flags.forEach((f, i) => { if (i < rec.flagsOn.length) f.on = rec.flagsOn[i]; });
   if (rec.shotsOn) r.shots.forEach((sh, i) => { if (i < rec.shotsOn.length) sh.on = rec.shotsOn[i]; });
-  if (rec.caps) r.caps = asList(rec.caps).filter(c => c && c.w > 0 && c.h > 0).map(c => ({ id: String(c.id), x: Number(c.x), y: Number(c.y), w: Number(c.w), h: Number(c.h), why: String(c.why || "").slice(0, 20) }));
+  if (rec.caps) r.caps = asList(rec.caps).filter(c => c && c.w > 0 && c.h > 0 && (!c.pasted || /^data:image\/jpeg;base64,/.test(c.pic))).map(c => ({ id: String(c.id), x: Number(c.x), y: Number(c.y), w: Number(c.w), h: Number(c.h), why: String(c.why || "").slice(0, 20),
+    ...(c.pasted ? { pic: String(c.pic), bars: asList(c.bars).filter(b => b && b.w > 0 && b.h > 0).map(b => ({ x: Number(b.x), y: Number(b.y), w: Number(b.w), h: Number(b.h), on: b.on !== false, why: String(b.why || "saved") })) } : {}) }));
   r.leakBoxes = [];
 }
 
@@ -4738,7 +4742,13 @@ $("#gmAuto").addEventListener("click", async () => {
   b.disabled = false; b.textContent = "Back to suggested";
   drawGrid();
 });
-$("#gmPreview").addEventListener("click", () => { G.preview = true; show("play"); loadRound(gmIdx); });
+function openPreview(){ G.preview = true; show("play"); loadRound(gmIdx); }
+function previewAt(c, bars){
+  openPreview();
+  tvPage(Math.floor(Math.max(0, TVB.shots.findIndex(x => x.id === c.id)) / tvUp()), true);
+  tvBarMode(bars);
+}
+$("#gmPreview").addEventListener("click", openPreview);
 $("#capSnap").addEventListener("click", capSnap);
 $("#capSuggest").addEventListener("click", () => {
   const r = G.rounds[gmIdx], list = suggestCaps(r);
@@ -4775,14 +4785,14 @@ const LEAK = { r: null, todo: [], at: 0, done: null, bars: [] };
 const leakSpot = (r, i) => {
   if (r.caps && r.caps.length){
     const c = r.caps[i], W = r.pageW;
-    return c && { x: c.x * W, y: c.y * W, w: c.w * W, h: c.h * W };
+    return c && { x: c.x * W, y: c.y * W, w: c.w * W, h: c.h * W, cap: c.pic ? c : null };
   }
   const on = r.slides.filter(sl => sl.on), sl = (on.length ? on : r.slides)[i];
   return sl && { x: 0, y: sl.y, w: r.pageW, h: sl.h };
 };
 function leakSig(r, q){
   const n = b => [b.x, b.y, b.w, b.h].map(Math.round).join("_");
-  return n(q) + "|" + r.boxes.filter(b => b.on && b.x < q.x + q.w && b.x + b.w > q.x && b.y < q.y + q.h && b.y + b.h > q.y).map(n).sort().join("|");
+  return (q.cap ? q.cap.id + "|" : "") + n(q) + "|" + barsOf(r, q.cap).filter(b => b.on && b.x < q.x + q.w && b.x + b.w > q.x && b.y < q.y + q.h && b.y + b.h > q.y).map(n).sort().join("|");
 }
 async function leakCheck(r, done){
   if (G.shield && !gmPeek){ toast("The shield is up. Lift it to check this round."); return; }
@@ -4831,7 +4841,8 @@ $("#leakEdit").addEventListener("click", () => { leakClose(); openCheck(gmIdx); 
 $("#leakUndo").addEventListener("click", () => {
   const b = LEAK.bars.pop();
   if (!b) return;
-  LEAK.r.boxes = LEAK.r.boxes.filter(x => x !== b);
+  const list = barsOf(LEAK.r, leakSpot(LEAK.r, LEAK.todo[LEAK.at]).cap);
+  list.splice(list.indexOf(b), 1);
   leakRedraw();
 });
 $("#leak").addEventListener("keydown", e => {
@@ -4872,7 +4883,7 @@ $("#leak").addEventListener("keydown", e => {
     if (!r || q.w < 0.006 || q.h < 0.006) return;
     const c = leakSpot(r, LEAK.todo[LEAK.at]);
     const bar = { on: true, why: "added in the leak check", x: c.x + q.x * c.w, y: c.y + q.y * c.h, w: q.w * c.w, h: q.h * c.h };
-    r.boxes.push(bar); LEAK.bars.push(bar);
+    barsOf(r, c.cap).push(bar); LEAK.bars.push(bar);
     leakRedraw();
   });
   pic.addEventListener("pointercancel", stop);
@@ -4913,6 +4924,7 @@ function loadRound(i){
   buildDrawer(r);
   liveAnnounceRound();
   $("#bBars").classList.toggle("hidden", !G.preview);
+  $("#bPaste").classList.toggle("hidden", !G.preview);
   tvBarMode(false);
   $$("#upSel button").forEach(b => b.classList.toggle("on", Number(b.dataset.up) === upCount()));
   tvShowRound(r);
@@ -5026,6 +5038,23 @@ $("#bResults").addEventListener("click", openResults);
 $("#bQuit").addEventListener("click", () => { openIntake("Your game"); renderRoundList(true); });
 $("#bPen").addEventListener("click", tvPenSheet);
 $("#bBars").addEventListener("click", () => tvBarMode(!TVB.bars));
+const canPaste = () => G.preview && !$("#play").classList.contains("hidden") && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+document.addEventListener("beforepaste", e => { if (canPaste()) e.preventDefault(); });      /* older Safari: yes, this page takes a paste */
+document.addEventListener("paste", e => {
+  if (!canPaste()) return;
+  e.preventDefault();
+  tvPaste(Array.from((e.clipboardData && e.clipboardData.files) || []));
+});
+$("#bPaste").addEventListener("click", async () => {
+  const pics = [];
+  try {
+    for (const it of await navigator.clipboard.read()){
+      const t = it.types.find(x => /^image\//.test(x));
+      if (t) pics.push(await it.getType(t));
+    }
+  } catch (e){ toast("The browser wouldn’t hand it over. Press Ctrl+V (⌘V on a Mac) instead."); return; }
+  tvPaste(pics);
+});
 $("#tvTools").addEventListener("click", () => tvBarMode(false));      /* picking up a pen puts the bars down */
 $("#penSheetX").addEventListener("click", tvPenClose);
 $("#bPrev").addEventListener("click", () => tvPage(TVB.page - 1));
@@ -5035,6 +5064,7 @@ $$("#upSel button").forEach(b => b.addEventListener("click", () => tvSetUp(Numbe
 window.addEventListener("keydown", e => {
   if ($("#play").classList.contains("hidden")) return;
   if (/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;      /* Ctrl+V is a paste, not V */
   const k = e.key;
   if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || k === " "){ e.preventDefault(); tvPage(TVB.page + 1); }
   else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp"){ e.preventDefault(); tvPage(TVB.page - 1); }
@@ -7345,6 +7375,9 @@ async function cloudSave(){
         await putJSON(savePath("/" + code + "/r" + i + "/pdf/c" + p), data.slice(p * CHUNK, (p + 1) * CHUNK));
       }
       await putJSON(savePath("/" + code + "/r" + i + "/parts"), parts);
+      for (const c of (r.caps || [])) if (c.pic)
+        for (let p = 0; p * CHUNK < c.pic.length; p++)
+          await putJSON(savePath("/" + code + "/r" + i + "/pics/" + c.id + "/c" + p), c.pic.slice(p * CHUNK, (p + 1) * CHUNK));
       sent += r.pdfData.length;
       note.textContent = "Uploading — round " + (i+1) + " of " + G.rounds.length +
                          " (" + Math.round(sent / total * 100) + "%)";
@@ -7385,6 +7418,11 @@ async function cloudLoad(code){
       let data = "";
       for (let p = 0; p < (node.parts || Object.keys(node.pdf).length); p++) data += node.pdf["c" + p] || "";
       const bytes = unb64(data);
+      for (const c of asList(node.recipe && node.recipe.caps)) if (c && c.pasted){
+        const q = (node.pics || {})[c.id] || {};
+        c.pic = "";
+        for (let p = 0; q["c" + p]; p++) c.pic += q["c" + p];
+      }
       const file = new File([bytes], (node.recipe && node.recipe.file) || ("round-" + (i+1) + ".pdf"),
                             { type: "application/pdf" });
       const round = await ingestOne(file, {
@@ -11788,10 +11826,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
    blackout changes or a saved game is loaded.
    A round with no screenshots shows its kept auto-cut slides instead.
    ============================================================ */
-/* at: the part of the page it shows, in page pixels */
+/* A pasted screenshot is a cap with its own picture (pic, a data: URL with no
+   bars on it) and its own bars, measured as if the picture were a page as wide
+   as the round's. Every other cap is a part of the page, under the page's bars. */
+const barsOf = (r, c) => c && c.pic ? (c.bars = c.bars || []) : r.boxes;
+/* at: the part of the page it shows, in page pixels. cap: the pasted screenshot, if it is one */
 function roundShots(r){
   if (r.caps && r.caps.length) return r.caps.filter(c => c.url).map(c => ({ id: c.id, url: c.url, a: c.w / c.h,
-    at: { x: c.x * r.pageW, y: c.y * r.pageW, w: c.w * r.pageW, h: c.h * r.pageW } }));
+    at: { x: c.x * r.pageW, y: c.y * r.pageW, w: c.w * r.pageW, h: c.h * r.pageW }, cap: c.pic ? c : null }));
   const on = r.slides.filter(sl => sl.on);
   return (on.length ? on : r.slides).map(sl => ({ id: "s" + Math.round(sl.y), url: sl.url, a: r.pageW / sl.h,
     at: { x: 0, y: sl.y, w: r.pageW, h: sl.h } }));
@@ -11800,7 +11842,21 @@ function roundShots(r){
 const shotKey = (uid, id) => uid + "_" + id;
 
 const CAP_LONG = 2600;          /* a screenshot's longer side, in pixels: sharp on a 4K TV */
+async function renderPasted(r, c){
+  const im = new Image();
+  im.src = c.pic;
+  await im.decode();
+  const out = document.createElement("canvas");
+  out.width = im.naturalWidth; out.height = im.naturalHeight;
+  const ctx = out.getContext("2d"), k = out.width / r.pageW;
+  ctx.drawImage(im, 0, 0);
+  ctx.fillStyle = "#000";
+  for (const b of barsOf(r, c)) if (b.on) ctx.fillRect(Math.floor(b.x * k), Math.floor(b.y * k), Math.ceil(b.w * k) + 1, Math.ceil(b.h * k) + 1);
+  return canvasJpeg(out);
+}
+const canvasJpeg = c => new Promise(res => c.toBlob(b => { c.width = c.height = 1; res(b ? URL.createObjectURL(b) : ""); }, "image/jpeg", 0.92));
 async function renderCap(r, c){
+  if (c.pic) return renderPasted(r, c);
   const a = c.w / c.h;
   const W = Math.round(a >= 1 ? CAP_LONG : CAP_LONG * a), H = Math.round(a >= 1 ? CAP_LONG / a : CAP_LONG);
   const out = document.createElement("canvas");
@@ -11948,12 +12004,15 @@ function capStrip(toEnd){
       '<button type="button" class="mini del" data-x title="Remove">✕</button></div>';
     if (c.why){ const w = document.createElement("span"); w.className = "cap-why"; w.textContent = c.why; $(".cap-row b", d).after(w); }
     $("img", d).src = c.url;
-    $(".cap-pic", d).addEventListener("click", () => CAP.rib.setView(c));
+    /* a pasted one isn't on the page: it's looked at, and blacked out, in Preview */
+    if (c.pic){ $(".cap-pic", d).title = "See this one in Preview"; $("[data-b]", d).title = "Add blackout bars to this one, in Preview"; }
+    $(".cap-pic", d).addEventListener("click", () => c.pic ? previewAt(c, false) : CAP.rib.setView(c));
     $$("[data-m]", d).forEach(b => b.addEventListener("click", () => {
       const j = i + Number(b.dataset.m);
       const list = r.caps.slice(); list.splice(j, 0, list.splice(i, 1)[0]); r.caps = list; capStrip();
     }));
     $("[data-b]", d).addEventListener("click", () => {
+      if (c.pic){ previewAt(c, true); return; }
       CAP.rib.setView(c); capBarMode(true);
       $("#capView").scrollIntoView({ block: "nearest", behavior: "smooth" });
     });
@@ -12117,7 +12176,7 @@ function tvBarsDraw(){
     $$("i", P.bars).forEach(x => x.remove());
     if (P.bars.hidden || !r) return;
     const q = P.shot.at, a = P.rib.screenOf({ x: 0, y: 0 }), k = (P.rib.screenOf({ x: 1, y: 0 }).x - a.x) / q.w;
-    r.boxes.forEach(b => {
+    barsOf(r, P.shot.cap).forEach(b => {
       const x0 = Math.max(b.x, q.x), y0 = Math.max(b.y, q.y), x1 = Math.min(b.x + b.w, q.x + q.w), y1 = Math.min(b.y + b.h, q.y + q.h);
       if (x1 <= x0 || y1 <= y0) return;
       const el = document.createElement("i");
@@ -12154,6 +12213,7 @@ function tvBarLayer(P){
     const p0 = s0, p1 = at(e), r = G.rounds[G.idx], q = P.shot && P.shot.at;
     stop();
     if (!r || !q || !TVB.bars) return;
+    const cap = P.shot.cap, bars = barsOf(r, cap);
     /* page pixels; a drag that runs off the picture stops at its edge */
     const page = (p, hold) => {
       const s = P.rib.sheetOf(p), x = q.x + s.x * q.w, y = q.y + s.y * q.w;
@@ -12162,36 +12222,97 @@ function tvBarLayer(P){
     if (Math.abs(p1.x - p0.x) < 6 && Math.abs(p1.y - p0.y) < 6){
       const c = page(p0);
       if (c.x < q.x || c.x > q.x + q.w || c.y < q.y || c.y > q.y + q.h) return;
-      const under = r.boxes.filter(b => c.x >= b.x && c.x <= b.x + b.w && c.y >= b.y && c.y <= b.y + b.h).reverse();
+      const under = bars.filter(b => c.x >= b.x && c.x <= b.x + b.w && c.y >= b.y && c.y <= b.y + b.h).reverse();
       const hit = under.find(b => b.on) || under[0];
       if (!hit) return;
       hit.on = !hit.on;
-      tvRebars(r, hit.on ? "Bar put back." : "Bar lifted. Click its outline to put it back.");
+      tvRebars(r, hit.on ? "Bar put back." : "Bar lifted. Click its outline to put it back.", cap);
       return;
     }
     const a = page(p0, true), b = page(p1, true);
     const w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
     if (w < 2 || h < 2) return;
-    r.boxes.push({ on: true, why: "added in Preview", x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: w, h: h });
-    tvRebars(r, "Blacked out.");
+    bars.push({ on: true, why: "added in Preview", x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: w, h: h });
+    tvRebars(r, "Blacked out.", cap);
   });
 }
 /* the page and its pictures again. The auto-cut slides are repainted where they
    are, not cut afresh, so the ones dropped or moved by hand stay that way. */
-async function tvRebars(r, msg){
-  const board = $("#tvBoard");
-  board.classList.add("busy");
+function tvRebars(r, msg, cap){
   tvBarsDraw();
-  while (CAP.rebuilding) await sleep(50);
-  CAP.rebuilding = TVB.redraw = true;
-  try {
+  return tvRework(r, async () => {
+    if (cap){
+      /* a pasted screenshot's bars are its own: nothing else changes */
+      const old = cap.url;
+      cap.url = await renderCap(r, cap);
+      if (old) URL.revokeObjectURL(old);
+      return msg;
+    }
     await composite(r);
     for (const sl of r.slides){
       const got = await canvasToImg(cropTiles(r.tiles, { x: 0, y: sl.y, w: r.pageW, h: sl.h })), old = sl.url;
       sl.url = got.url; sl.img = got.img;
       URL.revokeObjectURL(old);
     }
-  } catch (e){ console.error(e); msg = "Couldn’t redraw that. Try again."; }
+    return msg;
+  }, "Couldn’t redraw that. Try again.");
+}
+/* ---------- Preview only: a screenshot pasted into the round ----------
+   It goes in after whatever is on screen, and the TV turns to it. */
+const PASTE_LONG = 2600;
+async function tvPaste(files){
+  const r = G.rounds[G.idx], pics = files.filter(f => /^image\//.test(f.type));
+  if (!r) return;
+  if (!pics.length){ toast("No picture to paste. Copy a screenshot or an image first."); return; }
+  const onScreen = TVB.panels.filter(P => P.shot && P.el.style.display !== "none").map(P => P.shot.id), after = onScreen[onScreen.length - 1];
+  let first = "";
+  await tvRework(r, async () => {
+    const fresh = [];
+    for (const f of pics){
+      const c = { id: "p" + Date.now().toString(36) + randCode(3).toLowerCase(), x: 0, y: 0, w: 1, h: 1, why: "Pasted", bars: [] };
+      const src = URL.createObjectURL(f), im = new Image();
+      try {
+        im.src = src; await im.decode();
+        const k = Math.min(1, PASTE_LONG / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+        const x = cv.getContext("2d");
+        x.fillStyle = "#fff"; x.fillRect(0, 0, cv.width, cv.height);
+        x.drawImage(im, 0, 0, cv.width, cv.height);
+        c.h = cv.height / cv.width;
+        c.pic = cv.toDataURL("image/jpeg", 0.92);
+        cv.width = cv.height = 1;
+      } finally { URL.revokeObjectURL(src); }
+      c.url = await renderCap(r, c);
+      fresh.push(c);
+    }
+    let list = (r.caps || []).slice();
+    if (!list.length){
+      /* The round was showing its auto-cut slides, which step aside as soon as there
+         are screenshots: keep them by making screenshots of the ones on show. */
+      const on = r.slides.filter(sl => sl.on);
+      for (const sl of (on.length ? on : r.slides)){
+        const cv = cropTiles(r.tiles, { x: 0, y: sl.y, w: r.pageW, h: sl.h });
+        list.push({ id: "s" + Math.round(sl.y), x: 0, y: sl.y / r.pageW, w: 1, h: sl.h / r.pageW, why: "", url: await canvasJpeg(cv) });
+      }
+    }
+    const at = list.findIndex(c => c.id === after);
+    list.splice(at < 0 ? list.length : at + 1, 0, ...fresh);
+    r.caps = list;
+    first = fresh[0].id;
+    return (fresh.length > 1 ? fresh.length + " screenshots added." : "Screenshot added.") + " Anything to hide? Press B and drag over it.";
+  }, "Couldn’t read that picture. Try copying it again.");
+  if (first && G.rounds[G.idx] === r && !$("#play").classList.contains("hidden"))
+    tvPage(Math.floor(Math.max(0, TVB.shots.findIndex(x => x.id === first)) / tvUp()), true);
+}
+/* change a round's pictures while it's up in Preview, one job at a time */
+async function tvRework(r, job, sorry){
+  const board = $("#tvBoard");
+  let msg = sorry;
+  board.classList.add("busy");
+  while (CAP.rebuilding || CAP.busy) await sleep(50);
+  CAP.rebuilding = TVB.redraw = true;
+  try { msg = await job(); }
+  catch (e){ console.error(e); }
   finally {
     CAP.rebuilding = TVB.redraw = false;
     board.classList.remove("busy");

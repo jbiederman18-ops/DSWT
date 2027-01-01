@@ -167,6 +167,14 @@ every screenshot showing that spot (and the auto-cut slides) is redrawn to match
 It works in **Preview** too: press **▮ Blackout** (or B) in the top bar, click a
 bar to lift it, click its dashed outline to put it back, or drag to add one. The
 button isn't there in a real game.
+
+**Pasting in something that isn't in the PDF.** Copy a screenshot or an image
+from anywhere, open **Preview** and press Ctrl+V (⌘V), or **📋 Paste screenshot**.
+It goes in after the one on screen and lines up with the others in the strip, to
+reorder or remove. If the round was showing its auto-cut slides, those become
+screenshots too, so nothing drops out. Nothing reads a pasted picture, so check it
+for prices: **▮ Blackout** works on it, with bars of its own. Cloud saves keep it.
+
 The full blackout editor (**Blackout…**) works too, and now scrolls the whole
 page rather than stopping at the first screenful.
 
@@ -635,7 +643,7 @@ Keys on the results screen: Space skips the build-up · **R** runs it all again 
 ## Cloud save
 
 Prepare a game on one computer, play it on another. **Cloud save…** uploads the
-source PDFs plus every decision you've made — answers, blackout bars, slide
+source PDFs, any pasted screenshots and every decision you've made — answers, blackout bars, slide
 order, what the info card shows — and gives you a six-character code. Enter it
 on the other machine and the game comes back exactly as you left it, still
 fully editable.
