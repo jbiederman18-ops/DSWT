@@ -63,6 +63,11 @@ Open door **03**, then drop in listings saved as PDFs.
   including on the other listings shown around it. So is the web address a browser
   prints on each page, which can say how far down a search the listing was. Star
   ratings stay visible: they're a clue now, not an answer.
+- **Safari's Export as PDF works too**, as one long page. Keep the file name Safari
+  suggests: those PDFs don't carry the title, and the headline's digits come out
+  scrambled, so the game reads the title from the file name. With any other name,
+  check the title before you play.
+- The ZIP code Etsy shows beside "Ships to" is blacked out as well.
 - **The scroll count is yours to look up.** No PDF has it, so while you pick
   screenshots, tap **Search Etsy for it** in the answers panel. It searches for the
   round's title, the same name players see. Count every listing before yours, ads

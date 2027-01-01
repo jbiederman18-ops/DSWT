@@ -2956,6 +2956,8 @@ function huntVerdict(price, items){
 
 /* ---------- reading an Etsy listing ---------- */
 /* where the listing ends and other people's listings begin */
+/* "30% off", and Safari's "30% o`" where the ff was one joined-up letter */
+const OFF_RE = /\bsave\s+\d+\s*%|\b\d+\s*%\s*o(?:ff\b|\ufb00|[^\s\w.,])/i;
 const ETSY_END = /^(?:you may also like|you might also like|explore more related|explore related|more from this shop|similar items|people also (?:viewed|bought)|other people also|looking for more\?)|terms of use/i;
 /* a rating as text: "4.8 out of 5", "4.8 / 5", "4.8 (1.2k)", "4.8 ★", or a bare "4.8" on its own */
 const RATING_RES = [
@@ -3040,6 +3042,8 @@ function findListing(segs, endY){
    The joke is nearly always the photo, the title and something somebody wrote
    about it, so find those three. Rectangles are in stored-page pixels; they
    become ordinary screenshots, so everything after this treats them as such. */
+/* under the item's reviews: the seller's card, then reviews of other things they sell */
+const REVIEWS_END = new RegExp(ETSY_END.source + "|^(?:all )?reviews from this shop|^(?:smooth shipping|speedy replies|rave reviews)\\b|\\byears? on etsy\\b|^\\S.*\\s\u00b7\\s", "i");
 function suggestText(segs, title, endY, pageW){
   const rows = segs.slice().sort((a, b) => a.y - b.y || a.x - b.x);
   const own = rows.filter(s => endY === null || s.y < endY);
@@ -3108,9 +3112,11 @@ function suggestText(segs, title, endY, pageW){
     const i = rows.findIndex(s => s.y > pageW * 0.3 && re.test(s.text.trim()));
     if (i < 0) return [];
     const from = rows[i], n = rows.findIndex((s, j) => j > i && s.y > from.y + from.h && until.test(s.text.trim()));
-    return rows.slice(i + 1, n < 0 ? rows.length : n).filter(s => s.y > from.y + from.h * 0.5);
+    /* on a wide page the title's column runs down beside the reviews: stay on the heading's side */
+    const split = title && title.x > pageW * 0.4 ? title.x - title.fs : 0;
+    return rows.slice(i + 1, n < 0 ? rows.length : n).filter(s => s.y > from.y + from.h * 0.5 && (!split || (s.x >= split) === (from.x >= split)));
   };
-  let b = best(para(between(/reviews? for this item|^item (?:average|reviews?|rating)/i, ETSY_END)));
+  let b = best(para(between(/reviews? for this item|^item (?:average|reviews?|rating)/i, REVIEWS_END)));
   out.wordsAre = "Review";
   if (!b){
     b = best(para(between(/^(?:description|item details|about this item)\b/i, /^(?:shipping and|delivery and|did you know|meet your seller|faqs?\b|reviews?\b)|reviews? for this item|^you may also like|^more from this shop/i)));
@@ -3197,7 +3203,9 @@ function buildListingRedactions(segs, fund, pageW, shopSeg, stars){
   };
   for (const seg of segs){
     each(seg, new RegExp(MONEY_RE.source, "g"));
-    each(seg, /\b\d+\s*%\s*off\b/gi);
+    each(seg, new RegExp(OFF_RE.source, "gi"));
+    /* "Ships to United States, 97402": where the host lives is nobody's business */
+    if (/\b(?:ships|delivers?|delivery|dispatched) to\b/i.test(seg.text)) each(seg, /\b\d{5}(?:-\d{4})?\b/g);
     /* a printed page carries its address, and a listing opened from a search
        says in it how far down the results it was: "ref=sr_gallery-1-12" */
     each(seg, /\S*(?:etsy\.com\/|sr_gallery|organic_search)\S*/gi);
@@ -3237,8 +3245,33 @@ function buildListingRedactions(segs, fund, pageW, shopSeg, stars){
   return mergeBoxes(boxes);
 }
 
+/* Safari's "Export as PDF" leaves the page's title out of the file, and its
+   headline font comes out with the digits scrambled ("3 packs, 1996" reads
+   "! packs, >AAB"). It does name the file after the page, though. */
+function fileTitle(name){
+  return tidy(String(name || "").replace(/\.pdf$/i, "").replace(/[_\s]+/g, " ")
+    .replace(/\s*\(\d+\)\s*$/, "").replace(/\s*[-\u2013\u2014|:]\s*etsy\b.*$/i, ""));
+}
+const plainWords = t => String(t || "").toLowerCase().match(/\p{L}{3,}/gu) || [];
+/* nearly all of this line's words are in that name */
+function wordsFrom(line, name){
+  const a = plainWords(line), b = new Set(plainWords(name));
+  return a.length > 0 && a.filter(w => b.has(w)).length >= a.length * 0.6;
+}
+/* the whole headline: from the file name if that's what it is, or else off the
+   page without the symbols that used to be digits */
+function headlineText(segs, title, file){
+  const col = segs.filter(s => s.y >= title.y && Math.abs(s.x - title.x) < title.fs && s.text.search(MONEY_RE) < 0).sort((a, b) => a.y - b.y);
+  const head = tidy(blockFrom(col, 0, true).text), name = fileTitle(file);
+  if (plainWords(name).length && wordsFrom(name, head)){
+    const size = t => plainWords(t).join("").length;
+    return size(head) > size(name) + 3 ? name.replace(/\s+\S*$/, "") + "\u2026" : name;      /* file names get cut short */
+  }
+  return tidy(head.split(" ").filter(w => !/^[<>=;:@?!]/.test(w)).join(" "));
+}
+
 /* the title as it sits on the page, and the shop's name if it's the line below */
-function listingTitle(segs, meta, endY, pageW){
+function listingTitle(segs, meta, endY, pageW, file){
   const own = segs.filter(s => endY === null || s.y < endY).sort((a, b) => a.y - b.y || a.x - b.x);
   const key = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
   const name = key(String((meta && meta.Title) || "").replace(/\s*(?:[-\u2013\u2014|:]\s*)?\betsy\b.*$/i, ""));
@@ -3247,15 +3280,20 @@ function listingTitle(segs, meta, endY, pageW){
     const k = key(s.text);
     if (k.length >= 8 && name.startsWith(k.slice(0, 40)) && (!title || s.fs > title.fs + 0.5)) title = s;
   }
+  const named = !!title;
+  if (!title){
+    const from = fileTitle(file);
+    for (const s of own) if (s.y < pageW * 2 && s.text.search(MONEY_RE) < 0 && wordsFrom(s.text, from) && (!title || s.fs > title.fs + 0.5)) title = s;
+  }
   const sure = !!title;
   if (!title){
-    for (const s of own) if (s.y < pageW * 2 && s.text.length > 20 && s.text.search(MONEY_RE) < 0 && !/%\s*off/i.test(s.text) && (!title || s.fs > title.fs + 0.5)) title = s;
+    for (const s of own) if (s.y < pageW * 2 && s.text.length > 20 && s.text.search(MONEY_RE) < 0 && !/\breviews?\b/i.test(s.text) && !OFF_RE.test(s.text) && (!title || s.fs > title.fs + 0.5)) title = s;
   }
   let shop = null, last = title;
   if (sure) for (const s of own){
     if (s.y <= last.y + last.h * 0.4 || Math.abs(s.x - title.x) > title.fs) continue;
     if (s.y - (last.y + last.h) > title.fs * 1.2) break;
-    if (name.includes(key(s.text)) && Math.abs(s.fs - title.fs) < 1){ last = s; continue; }
+    if ((!named || name.includes(key(s.text))) && Math.abs(s.fs - title.fs) < 1){ last = s; continue; }
     if (/^[A-Za-z0-9]{3,30}$/.test(s.text.trim())) shop = s;
     break;
   }
@@ -3263,7 +3301,7 @@ function listingTitle(segs, meta, endY, pageW){
 }
 
 function scrubListing(s){
-  let out = scrub(s).replace(/\b\d+\s*%\s*off\b/gi, "\u2588\u2588\u2588 off");
+  let out = scrub(s).replace(new RegExp(OFF_RE.source, "gi"), "\u2588\u2588\u2588 off");
   for (const re of RATING_RES) out = out.replace(new RegExp(re.source, re.flags), " \u2588\u2588\u2588");
   return tidy(out.replace(/[\u2605\u2606\u2B50]+/g, ""));
 }
@@ -3280,7 +3318,7 @@ const ETSY_FLAGS = [
   [/\bvintage\b/i, "Says vintage."]
 ];
 
-function extractListing(segs, meta, endY){
+function extractListing(segs, meta, endY, title0, file){
   const rows = segs.filter(s => endY === null || s.y < endY).sort((a, b) => a.y - b.y);
   const flat = tidy(rows.map(s => s.text).join(" "));
 
@@ -3288,8 +3326,9 @@ function extractListing(segs, meta, endY){
      which is surer than the biggest type (on a listing that's often the price) */
   let full = "";
   if (meta && /\betsy\b/i.test(meta.Title || "")) full = tidy(meta.Title.replace(/\s*(?:[-–—|:]\s*)?\betsy\b.*$/i, ""));
+  if (full.length < 4 && title0) full = headlineText(rows, title0, file);
   if (full.length < 4){
-    const words = rows.filter(s => s.text.length > 8 && !/^\s*etsy\b/i.test(s.text) && !/%\s*off/i.test(s.text) && s.text.search(MONEY_RE) < 0 && !findRatings(s).length);
+    const words = rows.filter(s => s.text.length > 8 && !/^\s*etsy\b/i.test(s.text) && !OFF_RE.test(s.text) && s.text.search(MONEY_RE) < 0 && !findRatings(s).length);
     const max = Math.max.apply(null, words.map(s => s.fs).concat(0));
     const i = words.findIndex(s => s.fs >= max - 0.5);
     full = i >= 0 ? tidy(blockFrom(words, i, true).text) : "";
@@ -3297,7 +3336,8 @@ function extractListing(segs, meta, endY){
   full = scrubListing(full);
   /* sellers cram every search word into the title: play the first bit, keep the lot for the card */
   let title = full;
-  const cut = full.slice(12).search(/\s*[,|\u2022]\s|\s[-–—]\s/);
+  /* a full stop after a real word ends the first bit too */
+  const cut = full.slice(12).replace(/([a-z]{4})\.\s+(?=\S)/g, "$1 | ").search(/\s*[,|\u2022]\s|\s[-–—]\s/);
   if (full.length > 48 && cut >= 0) title = full.slice(0, 12 + cut);
   if (title.length > 90) title = title.slice(0, 88).replace(/\s+\S*$/, "") + "\u2026";
 
@@ -3307,6 +3347,7 @@ function extractListing(segs, meta, endY){
   };
   grab("Materials", /^materials?:\s*(.{3,})/i);
   grab("Ships from", /\b(?:ships|dispatched) from:?\s+([A-Z].{1,40})/i);
+  if (!facts["Ships from"]) grab("Ships from", /\bestimated delivery\b.*\bfrom\s+([A-Z].{1,40})/i);
   grab("Reviews", /\(?\b(\d[\d,.]*k?)\)?\s+(?:shop |item )?reviews\b/i);
   if (!facts.Reviews) grab("Reviews", /reviews? for this item\s*\(?\s*(\d[\d,.]*k?)/i);
   grab("Shop sales", /\b(\d[\d,.]*k?)\s+sales\b/i);
@@ -4041,19 +4082,24 @@ async function ingestOne(file, opts, recipe){
     if (etsy ? (seg.y > pageW * 0.5 && ETSY_END.test(seg.text.trim())) : FOOTER.test(seg.text)){ footerY = seg.y - 40; break; }
   }
 
-  const spot  = etsy ? listingTitle(allSegs, meta, footerY, pageW) : null;
+  const spot  = etsy ? listingTitle(allSegs, meta, footerY, pageW, file.name) : null;
   const fund  = etsy ? findListing(allSegs, footerY) : findFunding(allSegs);
   if (etsy && !stars){ fund.goal = null; fund.found.stars = null; }   /* only a search can say how far down it is */
   const boxes = etsy ? buildListingRedactions(allSegs, fund, pageW, spot.shop, stars) : buildRedactions(allSegs, fund, opts, pageW);
-  const info  = etsy ? extractListing(allSegs, meta, footerY) : extractInfo(allSegs, meta, fund);
+  const info  = etsy ? extractListing(allSegs, meta, footerY, spot.title, file.name) : extractInfo(allSegs, meta, fund);
   if (etsy && !info.creator && spot.shop) info.creator = spot.shop.text.trim();
+
+  /* "Buy together" sits up beside the listing, but it's photos of other things */
+  const pair = etsy && allSegs.find(s => /^(?:buy|frequently bought) together\b/i.test(s.text.trim()));
+  const pairEnd = pair && allSegs.filter(s => s.y > pair.y && /^(?:add (?:\d+|both|all) (?:items )?to (?:cart|basket|bag)|see more items|details|item details|highlights|description)\b/i.test(s.text.trim())).sort((a, b) => a.y - b.y)[0];
+  const other = q => !!pairEnd && q.y > pair.y && q.y < pairEnd.y && q.x > pair.x - 40;
 
   // pull the photos before the bars go on, then skip any that overlap a bar
   let shots = [];
   const inPage = regions.filter(r => r.y < offsetY * 0.86);
   if (opts.images){
     /* a listing's own photos, not the ones for sale underneath it */
-    const byArea = inPage.filter(r => !etsy || footerY === null || r.y < footerY).sort((a,b) => b.area - a.area);
+    const byArea = inPage.filter(r => !etsy || ((footerY === null || r.y < footerY) && !other(r))).sort((a,b) => b.area - a.area);
     for (const r of byArea.slice(0, 6)){
       const clash = boxes.some(b => b.on && b.x < r.x+r.w && r.x < b.x+b.w && b.y < r.y+r.h && r.y < b.y+b.h);
       if (clash) continue;
@@ -4084,7 +4130,7 @@ async function ingestOne(file, opts, recipe){
     round.found = fund.found;
     round.suggest = suggestText(allSegs, spot.title, footerY, pageW);
     const who = allSegs.find(s => /^meet (?:your|the) seller/i.test(s.text.trim()));
-    round.photos = listingPhotos(round, photoSpots).filter(q => !who || q.y < who.y || q.y > who.y + who.fs * 14);
+    round.photos = listingPhotos(round, photoSpots.filter(q => !other(q.vis || q))).filter(q => !who || q.y < who.y || q.y > who.y + who.fs * 14);
     /* a saved game keeps whatever was picked, even if that was nothing */
     if (!recipe) round.caps = suggestCaps(round);
   }
