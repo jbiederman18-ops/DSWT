@@ -1042,12 +1042,15 @@ body.goat .pen-setup h2{font-family:var(--blaze);font-weight:400;color:var(--mar
 .rp-dock form .btn{margin-top:1.15rem;padding:.6em .9em}
 .rp-dock .lockd{display:flex;align-items:center;gap:.7rem;max-width:720px;margin:0 auto;font-size:.92rem}
 .rp-dock .btn.ghost{color:var(--paper);border-color:rgba(255,255,255,.35)}
-.rp-dock label i{display:none;font-style:normal}
+.rp-dock label i{font-style:normal}
+.rp-dock label i.q{display:none}
+@media (max-width:360px){.rp-dock label span{font-size:.62rem;letter-spacing:0;white-space:nowrap}.rp-dock input[type=text]::placeholder{font-size:.74rem}#rplayer.big-guess .rp-dock input[type=text]::placeholder{font-size:inherit}#rplayer.big-guess .rp-dock label span{white-space:normal}}
 /* the listing is on the TV, so the phone is all guess boxes, up top where the keyboard can't cover them */
 #rplayer.big-guess .rp-dock{order:1;border-top:0;border-bottom:3px solid var(--marker);padding:1rem 1rem 1.2rem}
 #rplayer.big-guess .rp-body{order:2}
 #rplayer.big-guess .rp-dock form{grid-template-columns:1fr;gap:.45rem}
-#rplayer.big-guess .rp-dock label i{display:inline}
+#rplayer.big-guess .rp-dock label i.q{display:inline}
+#rplayer.big-guess .rp-dock label i.s{display:none}
 #rplayer.big-guess .rp-dock label span{font-size:.85rem}
 #rplayer.big-guess .rp-dock input[type=text]{font-size:1.9rem;font-weight:700;padding:.4em .5em;width:100%}
 #rplayer.big-guess .rp-dock input[type=text]::placeholder{font-weight:500;opacity:.5}
@@ -2988,6 +2991,9 @@ const fmtItems = n => {
 function readItems(str){ const v = readAmount(str); return v === null ? null : Math.round(v); }
 /* what to type into Etsy's search box: the title as the players see it */
 const searchFor = title => tidy(String(title || "").replace(/[\u2026\u2588]+/g, " "));
+/* q, if there is one, is the label as a full question, for phones with room
+   for it; hint sits by an empty guess box. */
+const askFor = f => f.q ? '<i class="q">' + f.q + '</i><i class="s">' + f.label + '</i>' : (f.ask || f.label);
 const KINDS = {
   ks: {
     id: "ks", noun: "campaign", by: "Creator", game: "DICKSHARTER",
@@ -3011,8 +3017,8 @@ const KINDS = {
   },
   hunt: {
     id: "hunt", etsy: true, noun: "listing", by: "Shop", game: "ESTY Year of the Fire GOAT (Get it, like It’s the Year of the Fire GOAT lol lol lol) (working title)",
-    a: { tag: "price", short: "Price", label: "Price", gm: "Price", ph: "$", fmt: fmtPrice, read: readAmount, score: scorePrice, off: priceOff, said: "" },
-    b: { tag: "items", short: "Found after", label: "Found after", where: "In Etsy search, ", gm: "Found after", ph: "how many items", fmt: fmtItems, read: readItems, score: scoreItems, off: itemsOff, said: "" },
+    a: { tag: "price", short: "Price", label: "Price", q: "What does it cost?", hint: "Sale price, before shipping", gm: "Price", ph: "$", fmt: fmtPrice, read: readAmount, score: scorePrice, off: priceOff, said: "" },
+    b: { tag: "items", short: "Items before", label: "Items before it", q: "How many items come before it in Etsy search?", gm: "Items before it", ph: "0 = first result", fmt: fmtItems, read: readItems, score: scoreItems, off: itemsOff, said: "" },
     need: "A price, and how many items come before it",
     pair: (a, b) => a + " and " + b,
     result: (a, b) => a + ", found after " + b,
@@ -4746,7 +4752,7 @@ function drawAnswers(r, side){
 function drawCount(r, side){
   const q = searchFor(r.title), d = document.createElement("div");
   d.className = "ans" + (r.goal === null ? " warn" : "");
-  d.innerHTML = '<div>Found after: <span class="ans-v">' + (r.goal === null ? "needs counting" : esc(fmtItems(r.goal))) + '</span></div>' +
+  d.innerHTML = '<div>Items before it: <span class="ans-v">' + (r.goal === null ? "needs counting" : esc(fmtItems(r.goal))) + '</span></div>' +
     '<p class="tiny" style="margin:.3rem 0 .5rem">Search Etsy for the round’s title, which is the name players see, and count every listing before this one, ads included. The very first result is 0. Type the count in at the top.</p>' +
     '<a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.etsy.com/search?q=' + encodeURIComponent(q) + '">Search Etsy for it ↗</a>' +
     '<p class="tiny" style="margin:.5rem 0 0">Quicker: count the rows above it and multiply by how many sit in a row. Results differ from person to person and day to day, so your count is the answer. Can’t find it? Shorten or reword the title and search again.</p>';
@@ -5489,9 +5495,9 @@ function renderPlayer(){
     h += '<div class="card" data-n="' + rd.n + '">';
     h += '<div style="display:flex;gap:.6rem;align-items:baseline"><b style="font-family:var(--display);font-size:1.6rem">' + rd.n + '</b><span style="font-weight:600">' + esc(rd.t) + '</span></div>';
     if (!g){
-      h += '<div class="guessrow" style="margin-top:.8rem">' +
-             '<label class="field" style="margin:0"><span>' + K.a.label + '</span><input type="text" inputmode="decimal" placeholder="' + K.a.ph + '" data-f="raised"></label>' +
-             '<label class="field" style="margin:0"><span>' + K.b.label + '</span><input type="text" inputmode="decimal" placeholder="' + K.b.ph + '" data-f="goal"></label>' +
+      h += '<div class="guessrow" style="margin-top:.8rem' + (K.a.q ? ";grid-template-columns:1fr" : "") + '">' +
+             '<label class="field" style="margin:0"><span>' + (K.a.q || K.a.label) + '</span><input type="text" inputmode="decimal" placeholder="' + K.a.ph + '" data-f="raised">' + (K.a.hint ? '<small class="tiny">' + K.a.hint + '</small>' : "") + '</label>' +
+             '<label class="field" style="margin:0"><span>' + (K.b.q || K.b.label) + '</span><input type="text" inputmode="decimal" placeholder="' + K.b.ph + '" data-f="goal"></label>' +
            '</div><button class="btn solid sm" style="margin-top:.7rem" data-act="lock">Lock it in</button>';
     } else if (!g.scored){
       h += '<p style="margin-top:.6rem">You said <b>' + K.pair(K.a.fmt(g.raised), K.b.fmt(g.goal)) + '</b>.</p>' +
@@ -11296,14 +11302,14 @@ function rpDock(now, state){
   const pre = mine ? mine : null;
   dock.innerHTML =
     '<form id="rpGuess" autocomplete="off">' +
-      '<label><span>' + K.a.label + '</span><input type="text" inputmode="decimal" id="rgRaised" placeholder="' + K.a.ph + '" value="' + (pre ? esc(pre.raised) : "") + '"><small class="pv"></small></label>' +
-      '<label><span>' + (K.b.where ? '<i>' + K.b.where + '</i>' : "") + (K.b.ask || K.b.label) + '</span><input type="text" inputmode="decimal" id="rgGoal" placeholder="' + K.b.ph + '" value="' + (pre ? esc(pre.goal) : "") + '"><small class="pv"></small></label>' +
+      '<label><span>' + askFor(K.a) + '</span><input type="text" inputmode="decimal" id="rgRaised" placeholder="' + K.a.ph + '" value="' + (pre ? esc(pre.raised) : "") + '"><small class="pv"></small></label>' +
+      '<label><span>' + askFor(K.b) + '</span><input type="text" inputmode="decimal" id="rgGoal" placeholder="' + K.b.ph + '" value="' + (pre ? esc(pre.goal) : "") + '"><small class="pv"></small></label>' +
       '<button class="btn solid" id="rgLock">Lock in</button>' +
     '</form>';
   $$("#rpGuess input").forEach(inp => {
     const pv = inp.parentElement.querySelector(".pv");
     const f = inp.id === "rgGoal" ? K.b : K.a;
-    const upd = () => { const v = f.read(inp.value); pv.textContent = (inp.value && v !== null) ? f.fmt(v) : ""; };
+    const upd = () => { const v = f.read(inp.value); pv.textContent = !inp.value ? (f.hint || "") : v !== null ? f.fmt(v) : ""; };
     inp.addEventListener("input", upd); upd();
   });
   $("#rpGuess").addEventListener("submit", async e => {
