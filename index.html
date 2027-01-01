@@ -550,14 +550,28 @@ body.spooky .pen-setup h2{font-family:var(--spook);font-weight:400;letter-spacin
 .cap-bars{position:absolute;inset:0;z-index:6;cursor:crosshair;touch-action:none}
 .cap-bars[hidden]{display:none}
 .cap-ghost{position:absolute;background:rgba(0,0,0,.85);outline:2px solid var(--stamp)}
-.cap-view.busy{opacity:.75;pointer-events:none}
+:is(.cap-view,.cap-tray).busy{opacity:.75;pointer-events:none}
 #capBar.solid{background:#111;color:#fff;border-color:#111}
 .cap-item{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}
-.cap-pic{padding:0;border:2px solid var(--ink);border-radius:4px;background:#fff;cursor:pointer;line-height:0}
+.cap-pic{padding:0;border:2px solid var(--ink);border-radius:4px;background:#fff;cursor:pointer;line-height:0;align-self:flex-start}
 .cap-pic img{height:110px;width:auto;max-width:260px;object-fit:contain;display:block}
 .cap-row{display:flex;align-items:center;gap:4px;font-size:.85rem}
 .cap-row .grow{flex:1}
 .cap-none{margin:.3rem 0}
+.cap-why{font-size:.75rem;color:var(--ink);opacity:.75}
+.cap-tray{margin:0 0 .6rem}
+.cap-tray[hidden]{display:none}
+.cap-tray-head{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.3rem}
+.cap-photos{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}
+.cap-photo{position:relative;flex:0 0 auto;padding:0;border:2px solid var(--ink);border-radius:4px;background:#fff;cursor:pointer;line-height:0}
+.cap-photo img{height:84px;width:auto;max-width:170px;object-fit:contain;display:block}
+.cap-photo b{position:absolute;right:3px;top:3px;min-width:1.6em;padding:.25em .3em;border-radius:3px;background:var(--ink);color:var(--paper);font-size:.8rem;line-height:1.1;text-align:center}
+.cap-photo.on{box-shadow:0 0 0 3px var(--marker)}
+.ans{border:1px solid var(--rule);padding:.5rem .6rem;margin-bottom:.5rem;font-size:.85rem}
+.ans.warn{border:2px solid var(--stamp)}
+.ans-v{font-weight:800;font-size:1.1rem}
+.ans-pic{display:block;height:54px;width:auto;margin-top:.4rem;border:1px solid var(--rule)}
+.ans-alts{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.4rem}
 .pen-nav{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.4rem .6rem;border-top:1px solid rgba(255,255,255,.14)}
 .pen-nav:empty{display:none}
 .pen-nav .btn{color:var(--paper);border-color:rgba(255,255,255,.4);min-width:2.6em}
@@ -1861,7 +1875,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
       <input type="file" id="file" accept="application/pdf" multiple class="hidden">
     </div>
 
-    <p class="tiny hidden" id="goatNote" style="margin:1rem 0">Every price, discount and star rating written on the page gets blacked out, on this listing and any others shown around it. <b>Drawn stars have no text to find</b>, so look for any still showing while you pick screenshots, and cover them with ▮ Blackout. Choose listings that have reviews.</p>
+    <p class="tiny hidden" id="goatNote" style="margin:1rem 0">Every price, discount and star rating written on the page gets blacked out, on this listing and any others shown around it. Each round starts with suggested screenshots: the product, the pitch, and a review or the description. <b>Drawn stars have no text to find</b>, so look for any still showing while you pick screenshots, and cover them with ▮ Blackout. Choose listings that have reviews.</p>
     <div class="opts">
       <label class="opt ks-only"><input type="checkbox" id="optBand" checked><span>Cover the whole stats strip, including the progress bar — not just the words.</span></label>
       <label class="opt ks-only"><input type="checkbox" id="optAllMoney"><span>Also hide every other dollar amount over $1,000 in the body copy. Slower to read, but nobody does the arithmetic.</span></label>
@@ -2008,6 +2022,15 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
           <span class="tiny" id="capBarNote"></span>
           <span class="grow" style="flex:1"></span>
           <button class="btn solid" id="capSnap">📸 Capture</button>
+        </div>
+        <div class="cap-tray" id="capTray" hidden>
+          <div class="cap-tray-head">
+            <b>The listing's photos</b>
+            <span class="tiny">Tap one to add it as a screenshot, tap again to take it out</span>
+            <span class="grow" style="flex:1"></span>
+            <button class="btn sm ghost" id="capSuggest" title="Put back any suggested screenshots you've removed">Add suggestions</button>
+          </div>
+          <div class="cap-photos" id="capPhotos"></div>
         </div>
         <div class="cap-strip" id="capStrip"></div>
       </div>
@@ -2710,7 +2733,7 @@ function goatVerdict(price, stars){
 
 /* ---------- reading an Etsy listing ---------- */
 /* where the listing ends and other people's listings begin */
-const ETSY_END = /^(?:you may also like|you might also like|explore more related|explore related|more from this shop|similar items|people also (?:viewed|bought)|other people also)|terms of use/i;
+const ETSY_END = /^(?:you may also like|you might also like|explore more related|explore related|more from this shop|similar items|people also (?:viewed|bought)|other people also|looking for more\?)|terms of use/i;
 /* a rating as text: "4.8 out of 5", "4.8 / 5", "4.8 (1.2k)", "4.8 ★", or a bare "4.8" on its own */
 const RATING_RES = [
   /\b([1-5](?:\.\d{1,2})?)\s*(?:out of|\/)\s*5\b(?!\s*["\u201D]|[.\/]\d)(?:\s*stars?\b)?/gi,
@@ -2738,6 +2761,7 @@ function findListing(segs, endY){
   /* the price: the biggest money on the listing that isn't the old price,
      postage or a "spend $35" banner. A line that says "Price:" wins outright. */
   let best = null;
+  const prices = [], options = [];
   for (const seg of own){
     let m; MONEY_RE.lastIndex = 0;
     while ((m = MONEY_RE.exec(seg.text)) !== null){
@@ -2745,11 +2769,14 @@ function findListing(segs, endY){
       if (!(v > 0)) continue;
       const pre = seg.text.slice(Math.max(0, m.index - 28), m.index);
       const post = seg.text.slice(m.index + m[0].length, m.index + m[0].length + 14);
-      if (/original|\bwas\b|shipping|postage|deliver|orders?|spend|save|over\s*$|\(\s*\+?\s*$|\+\s*$/i.test(pre) || /^\+?\s*(?:off|shipping|orders?)\b/i.test(post)) continue;
+      /* a price inside an option, "Small ($27.25)": not the answer, but worth offering */
+      if (/[A-Za-z0-9]\s*\(\s*$/.test(pre) && !/shipping|postage|original/i.test(pre)) options.push(v);
+      if (/payments? of\s*$|original|\bwas\b|shipping|postage|deliver|orders?|spend|save|over\s*$|\(\s*\+?\s*$|\+\s*$/i.test(pre) || /^\+?\s*(?:off|shipping|orders?)\b/i.test(post)) continue;
       const rank = seg.fs + (/\bprice:?\s*$/i.test(pre) ? 1000 : 0);
+      prices.push({ v: v, more: /^\s*(?:\+|(?:-|\u2013|\u2014|to)\s*(?:[A-Z]{2})?[$\u00a3\u20ac])/.test(post) });
       if (!best || rank > best.rank + 0.5 ||
           (Math.abs(rank - best.rank) <= 0.5 && (seg.y < best.y - 4 || (Math.abs(seg.y - best.y) <= 4 && seg.x < best.x)))){
-        best = { v: v, rank: rank, y: seg.y, x: seg.x };
+        best = { v: v, rank: rank, y: seg.y, x: seg.x, more: prices[prices.length - 1].more };
       }
     }
   }
@@ -2758,7 +2785,7 @@ function findListing(segs, endY){
      otherwise the first rating on the page. "4.8" beats a rounded "5". */
   const pick = list => (list.find(r => r.dec) || list[0] || null);
   const inOrder = a => a.sort((p, q) => p.y - q.y || p.x - q.x);
-  let stars = null;
+  let stars = null, starSrc = "item";
   const head = segs.slice().sort((a, b) => a.y - b.y)
     .find(s => /reviews? for this item|item (?:average|reviews?|rating)/i.test(s.text));
   if (head){
@@ -2767,17 +2794,172 @@ function findListing(segs, endY){
     /* a lone "5" here is one buyer's review; only a decimal is surely an average */
     stars = inOrder(near).find(r => r.dec) || null;
   }
-  if (!stars){
-    const all = [];
-    for (const s of own) all.push(...findRatings(s));
-    stars = pick(inOrder(all));
+  const all = [];
+  for (const s of own) all.push(...findRatings(s));
+  if (!stars){ stars = pick(inOrder(all)); starSrc = "page"; }
+
+  const hid = stars && starSrc === "item" ? null : hiddenAverage(segs);
+  if (hid){ stars = null; starSrc = "hidden"; }
+
+  /* the other numbers it could have been, for the game master to pick from */
+  const others = (list, v) => Array.from(new Set(list)).filter(x => Math.abs(x - v) > 0.004).slice(0, 6);
+  return {
+    raised: best ? best.v : null, goal: stars ? stars.v : null, raisedTok: null, goalTok: null,
+    found: {
+      price: best ? { v: best.v, more: best.more, alts: others(prices.map(q => q.v).concat(options), best.v) } : null,
+      stars: stars ? { v: stars.v, src: starSrc, alts: others(all.filter(r => r.dec).map(r => r.v), stars.v) }
+           : hid ? { v: null, src: "hidden", at: pad(hid, hid.fs * 0.3), alts: others(all.filter(r => r.dec).map(r => r.v), -1) } : null
+    }
+  };
+}
+
+/* ---------- suggested screenshots for a listing ----------
+   The joke is nearly always the photo, the title and something somebody wrote
+   about it, so find those three. Rectangles are in stored-page pixels; they
+   become ordinary screenshots, so everything after this treats them as such. */
+function suggestText(segs, title, endY, pageW){
+  const rows = segs.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+  const own = rows.filter(s => endY === null || s.y < endY);
+  const box = (list, px, py) => {
+    const b = unionBox(list);
+    const x = Math.max(0, b.x - px), y = Math.max(0, b.y - py);
+    return { x: x, y: y, w: Math.min(pageW, b.x + b.w + px) - x, h: b.y + b.h + py - y };
+  };
+  const out = { pitch: null, words: null, wordsAre: "" };
+
+  /* the pitch: from the title (or the price above it) down to the buy button */
+  if (title){
+    const x0 = title.x - title.fs * 1.5;
+    const col = own.filter(s => s.x >= x0 && s.x < title.x + pageW * 0.6);
+    const above = col.filter(s => s.y < title.y && s.y > title.y - title.fs * 9 && s.text.search(MONEY_RE) >= 0);
+    const top = above.length ? Math.min.apply(null, above.map(s => s.y)) : title.y;
+    const stop = /^(?:add to (?:cart|basket|bag)|buy it now|item details|highlights|description|about this item|shipping and|delivery and)/i;
+    let last = top;
+    const block = [];
+    for (const s of col){
+      if (s.y < top - 1) continue;
+      if (s.y > title.y + title.h && stop.test(s.text.trim())) break;
+      if (s.y + s.h > top + pageW * 0.75 || s.y - last > pageW * 0.16) break;
+      block.push(s); last = s.y + s.h;
+    }
+    const after = col.find(s => s.y > last);
+    if (block.length){
+      const q = out.pitch = box(block, 22, 18);
+      q.h += title.fs * 0.9;                                        /* the size box goes on below its words */
+      if (after) q.h = Math.min(q.h, Math.max(last + 4, after.y - 4) - q.y);
+      if (q.w > pageW * 0.75){ q.x = 0; q.w = pageW; }              /* a phone's page: the whole width */
+    }
   }
-  return { raised: best ? best.v : null, goal: stars ? stars.v : null, raisedTok: null, goalTok: null };
+
+  /* the evidence: the best written review, or failing that the description */
+  const para = list => {
+    const blocks = [], used = new Set();
+    list.forEach((s, i) => {
+      if (used.has(s)) return;
+      const b = [s]; let prev = s; used.add(s);
+      for (let j = i + 1; j < list.length; j++){
+        const t = list[j];
+        if (t.y - (prev.y + prev.h) > prev.fs * 0.9) break;
+        if (used.has(t) || t.y < prev.y + prev.h * 0.5 || Math.abs(t.x - s.x) > 6 || Math.abs(t.fs - s.fs) > 1) continue;
+        b.push(t); used.add(t); prev = t;
+      }
+      blocks.push({ rows: b, text: tidy(b.map(x => x.text).join(" ")) });
+    });
+    return blocks;
+  };
+  const clip = b => {        /* no taller than a screen, and never half a line */
+    const top = b.rows[0].y;
+    return b.rows.filter(s => s.y + s.h - top < pageW * 0.55);
+  };
+  const best = list => {
+    let top = null;
+    for (const b of list){
+      if (b.text.length < 40 || !/\s\S+\s\S+\s/.test(b.text) || findRatings({ text: b.text, map: [], items: [] }).length) continue;
+      let score = Math.min(b.text.length, 320) + (/[!?]/.test(b.text) ? 40 : 0);
+      for (const h of HYPE) if (h[0].test(b.text)) score += h[1] * 20;
+      if (!top || score > top.score) top = { b: b, score: score };
+    }
+    return top && top.b;
+  };
+  const between = (re, until) => {
+    const i = rows.findIndex(s => s.y > pageW * 0.3 && re.test(s.text.trim()));
+    if (i < 0) return [];
+    const from = rows[i], n = rows.findIndex((s, j) => j > i && s.y > from.y + from.h && until.test(s.text.trim()));
+    return rows.slice(i + 1, n < 0 ? rows.length : n).filter(s => s.y > from.y + from.h * 0.5);
+  };
+  let b = best(para(between(/reviews? for this item|^item (?:average|reviews?|rating)/i, ETSY_END)));
+  out.wordsAre = "Review";
+  if (!b){
+    b = best(para(between(/^(?:description|item details|about this item)\b/i, /^(?:shipping and|delivery and|did you know|meet your seller|faqs?\b|reviews?\b)|reviews? for this item|^you may also like|^more from this shop/i)));
+    out.wordsAre = "Description";
+  }
+  if (b){
+    const keep = clip(b);
+    if (keep.length) out.words = box(keep, 24, 14);
+  }
+  if (!out.words) out.wordsAre = "";
+  return out;
+}
+
+/* A listing's own photos, as they show on the page: trimmed to the part that
+   isn't cropped off, with blank ones and repeats left out. Biggest first. */
+function listingPhotos(r, spots){
+  const seen = [];
+  /* biggest first, so a button drawn over a photo counts as part of it */
+  for (const sp of spots.slice().sort((a, b) => b.area - a.area)){
+    if (r.footerY !== null && sp.y >= r.footerY) continue;
+    const v = sp.vis || sp;
+    const x = Math.max(0, v.x), y = Math.max(0, v.y);
+    const q = { x: x, y: y, w: Math.min(r.pageW, v.x + v.w) - x, h: Math.min(r.pageH, v.y + v.h) - y };
+    if (q.w < 90 || q.h < 90 || q.w / q.h > 4 || q.h / q.w > 4) continue;
+    /* stacked in a carousel: the page shows one of them */
+    if (seen.some(o => Math.min(o.x + o.w, q.x + q.w) - Math.max(o.x, q.x) > q.w * 0.6 &&
+                       Math.min(o.y + o.h, q.y + q.h) - Math.max(o.y, q.y) > q.h * 0.6)) continue;
+    const c = cropTiles(r.cleanTiles, q), t = document.createElement("canvas");
+    t.width = t.height = 16;
+    const ctx = t.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(c, 0, 0, 16, 16);
+    c.width = c.height = 1;
+    const d = ctx.getImageData(0, 0, 16, 16).data;
+    let lo = 255, hi = 0;
+    for (let i = 0; i < d.length; i += 4){ const l = (d[i] + d[i + 1] + d[i + 2]) / 3; lo = Math.min(lo, l); hi = Math.max(hi, l); }
+    if (hi - lo < 8) continue;
+    seen.push(q);
+  }
+  return seen.sort((a, b) => b.w * b.h - a.w * a.h).slice(0, 12);
+}
+
+const capFrom = (r, q, why) => ({
+  id: "c" + Date.now().toString(36) + randCode(2).toLowerCase(), why: why,
+  x: r5(q.x / r.pageW), y: r5(q.y / r.pageW), w: r5(q.w / r.pageW), h: r5(q.h / r.pageW)
+});
+const sameCap = (a, b) => ["x", "y", "w", "h"].every(k => Math.abs(a[k] - b[k]) < 0.002);
+/* the product, the pitch, the evidence: whichever of them the page has */
+function suggestCaps(r){
+  const S = r.suggest || {}, P = r.photos || [];
+  return [P[0] && capFrom(r, P[0], "Product"), S.pitch && capFrom(r, S.pitch, "Pitch"),
+          S.words && capFrom(r, S.words, S.wordsAre)].filter(Boolean);
+}
+
+/* Safari saves Etsy's big "5.0 Item average" in a font whose text comes out as
+   "!.#". The number can't be read, but the place can, so it can be covered and
+   shown to the game master to type in. */
+function hiddenAverage(segs){
+  for (const s of segs){
+    if (!/^(?:\S{1,4}\s+)?item average/i.test(s.text.trim())) continue;
+    const word = s.items.find(t => /^item/i.test(t.str.trim())) || s.items[s.items.length - 1];
+    for (const s2 of segs) for (const t of s2.items){
+      const str = t.str.trim();
+      if (str.length > 4 || /^[1-5](?:[.,]\d+)?$/.test(str) || t.fs < word.fs * 1.3) continue;
+      if (t.x + t.w <= word.x + 1 && t.x > word.x - t.fs * 5 && t.y < word.y + word.h * 2 && t.y + t.h > word.y - word.h) return t;
+    }
+  }
+  return null;
 }
 
 /* Everything that prices or rates anything, anywhere on the page: the old price
    and "30% off" are the answer with one more step, and so are the neighbours. */
-function buildListingRedactions(segs, fund, pageW){
+function buildListingRedactions(segs, fund, pageW, shopSeg){
   const boxes = [];
   const add = (b, why) => { if (b && b.w > 1 && b.h > 1) boxes.push(Object.assign({ why: why, on: true }, b)); };
   const each = (seg, re, cb) => {
@@ -2794,6 +2976,8 @@ function buildListingRedactions(segs, fund, pageW){
     each(seg, /\b\d+\s*%\s*off\b/gi);
     each(seg, /\b\d+\s*%(?=\s*(?:of )?(?:buyers|recommend))/gi);
     each(seg, /[\u2605\u2606\u2B50]+/g);
+    each(seg, /^\s*[1-5](?=\s+this item\b)/gi);              /* each buyer's own rating */
+    each(seg, /\b[1-5]\.\d(?=\s+or (?:higher|above|more))/gi);  /* "rating is 4.8 or higher" */
     /* the price again with no $ in front: "24.50 USD" */
     if (fund.raised !== null) each(seg, /\b\d[\d,]*\.\d{2}\b/g, m => Math.abs(parseAmount(m[0]) - fund.raised) < 0.005);
     /* Etsy draws its stars as shapes right beside the number, so each bar
@@ -2811,7 +2995,42 @@ function buildListingRedactions(segs, fund, pageW){
       add({ x: x0, y: b.y, w: x1 - x0, h: b.h }, "rating");
     }
   }
+  const hid = hiddenAverage(segs);
+  if (hid) add(pad(hid, 4), "rating");
+  /* phones show the shop's stars as drawings beside its name, just under the
+     title, with no number to find: cover the rest of that line */
+  if (shopSeg && !boxes.some(b => b.y < shopSeg.y + shopSeg.h && b.y + b.h > shopSeg.y && b.x >= shopSeg.x)){
+    const x0 = shopSeg.x + shopSeg.w + shopSeg.fs * 0.3;
+    let x1 = Math.min(pageW, x0 + shopSeg.fs * 10);
+    for (const t of segs) if (t !== shopSeg && t.x > x0 && t.y < shopSeg.y + shopSeg.h && t.y + t.h > shopSeg.y) x1 = Math.min(x1, t.x - 3);
+    if (x1 - x0 > shopSeg.fs * 2) add({ x: x0, y: shopSeg.y - 3, w: x1 - x0, h: shopSeg.h + 6 }, "rating");
+  }
   return mergeBoxes(boxes);
+}
+
+/* the title as it sits on the page, and the shop's name if it's the line below */
+function listingTitle(segs, meta, endY, pageW){
+  const own = segs.filter(s => endY === null || s.y < endY).sort((a, b) => a.y - b.y || a.x - b.x);
+  const key = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  const name = key(String((meta && meta.Title) || "").replace(/\s*(?:[-\u2013\u2014|:]\s*)?\betsy\b.*$/i, ""));
+  let title = null;
+  for (const s of own){
+    const k = key(s.text);
+    if (k.length >= 8 && name.startsWith(k.slice(0, 40)) && (!title || s.fs > title.fs + 0.5)) title = s;
+  }
+  const sure = !!title;
+  if (!title){
+    for (const s of own) if (s.y < pageW * 2 && s.text.length > 20 && s.text.search(MONEY_RE) < 0 && !/%\s*off/i.test(s.text) && (!title || s.fs > title.fs + 0.5)) title = s;
+  }
+  let shop = null, last = title;
+  if (sure) for (const s of own){
+    if (s.y <= last.y + last.h * 0.4 || Math.abs(s.x - title.x) > title.fs) continue;
+    if (s.y - (last.y + last.h) > title.fs * 1.2) break;
+    if (name.includes(key(s.text)) && Math.abs(s.fs - title.fs) < 1){ last = s; continue; }
+    if (/^[A-Za-z0-9]{3,30}$/.test(s.text.trim())) shop = s;
+    break;
+  }
+  return { title: title, shop: shop };
 }
 
 function scrubListing(s){
@@ -3232,16 +3451,31 @@ async function imageRegions(page, viewport){
   const stack = [];
   const out = [];
   const T = pdfjsLib.Util.transform;
+  /* the part of the page being drawn on, so a cropped photo knows its visible part */
+  let clip = null, path = null;
+  const clips = [];
+  const onPage = (x0, y0, x1, y1) => {
+    const pts = [[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(p => viewport.convertToViewportPoint(
+      ctm[0]*p[0] + ctm[2]*p[1] + ctm[4], ctm[1]*p[0] + ctm[3]*p[1] + ctm[5]));
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+  };
+  const meet = (a, b) => a ? { x0: Math.max(a.x0, b.x0), y0: Math.max(a.y0, b.y0), x1: Math.min(a.x1, b.x1), y1: Math.min(a.y1, b.y1) } : b;
   for (let i = 0; i < ops.fnArray.length; i++){
     const fn = ops.fnArray[i], a = ops.argsArray[i];
-    if (fn === OPS.save){ stack.push(ctm.slice()); }
-    else if (fn === OPS.restore){ ctm = stack.pop() || [1,0,0,1,0,0]; }
+    if (fn === OPS.save){ stack.push(ctm.slice()); clips.push(clip); }
+    else if (fn === OPS.restore){ ctm = stack.pop() || [1,0,0,1,0,0]; clip = clips.pop() || null; }
+    else if (fn === OPS.constructPath){
+      const q = a && a[2];          /* min x, max x, min y, max y */
+      path = q && isFinite(q[0]) && isFinite(q[1]) && isFinite(q[2]) && isFinite(q[3]) ? onPage(q[0], q[2], q[1], q[3]) : null;
+    }
+    else if (fn === OPS.clip || fn === OPS.eoClip){ if (path) clip = meet(clip, path); }
     else if (fn === OPS.transform){ ctm = T(ctm, a); }
     else if (fn === OPS.paintFormXObjectBegin || fn === OPS.beginGroup){
-      stack.push(ctm.slice());
+      stack.push(ctm.slice()); clips.push(clip);
       if (a && a[0] && a[0].length === 6) ctm = T(ctm, a[0]);
     }
-    else if (fn === OPS.paintFormXObjectEnd || fn === OPS.endGroup){ ctm = stack.pop() || ctm; }
+    else if (fn === OPS.paintFormXObjectEnd || fn === OPS.endGroup){ ctm = stack.pop() || ctm; clip = clips.pop() || null; }
     else if (fn === OPS.paintImageXObject || fn === OPS.paintJpegXObject || fn === OPS.paintInlineImageXObject){
       const pts = [[0,0],[1,0],[0,1],[1,1]].map(p => [
         ctm[0]*p[0] + ctm[2]*p[1] + ctm[4],
@@ -3251,7 +3485,10 @@ async function imageRegions(page, viewport){
       const r = viewport.convertToViewportRectangle([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
       const x = Math.min(r[0], r[2]), y = Math.min(r[1], r[3]);
       const w = Math.abs(r[2]-r[0]), h = Math.abs(r[3]-r[1]);
-      if (w > 90 && h > 90 && w < viewport.width*1.2) out.push({ x:x, y:y, w:w, h:h, area: w*h });
+      if (w > 90 && h > 90 && w < viewport.width*1.2){
+        const v = meet(clip, { x0: x, y0: y, x1: x + w, y1: y + h });
+        out.push({ x:x, y:y, w:w, h:h, area: w*h, vis: { x: v.x0, y: v.y0, w: v.x1 - v.x0, h: v.y1 - v.y0 } });
+      }
     }
   }
   // drop duplicates and near-duplicates, keep the biggest
@@ -3260,7 +3497,7 @@ async function imageRegions(page, viewport){
   for (const r of out){
     if (keep.some(k => Math.abs(k.x-r.x) < 12 && Math.abs(k.y-r.y) < 12)) continue;
     keep.push(r);
-    if (keep.length >= 9) break;
+    if (keep.length >= 40) break;
   }
   return keep;
 }
@@ -3539,7 +3776,7 @@ async function ingestOne(file, opts, recipe){
   const v1 = p1.getViewport({ scale: 1 });
   const scale = clamp(1000 / v1.width, 0.9, 2.6);
 
-  let allSegs = [], allTiles = [], offsetY = 0, pageW = 0, regions = [], pageTops = [];
+  let allSegs = [], allTiles = [], offsetY = 0, pageW = 0, regions = [], photoSpots = [], pageTops = [];
 
   for (let n = 1; n <= doc.numPages; n++){
     const page = await doc.getPage(n);
@@ -3561,8 +3798,9 @@ async function ingestOne(file, opts, recipe){
 
     if (opts.images){
       const rs = await imageRegions(page, vp);
-      rs.forEach(r => { r.y += offsetY; });
-      regions = regions.concat(rs);
+      rs.forEach(r => { r.y += offsetY; r.vis.y += offsetY; });
+      regions = regions.concat(rs.slice(0, 9));       /* the biggest few steer the slides */
+      if (etsy) photoSpots = photoSpots.concat(rs);   /* the photo tray wants the small ones too */
     }
     pageTops.push({ n: n, top: offsetY, h: vp.height });
     offsetY += vp.height;
@@ -3574,9 +3812,11 @@ async function ingestOne(file, opts, recipe){
     if (etsy ? (seg.y > pageW * 0.5 && ETSY_END.test(seg.text.trim())) : FOOTER.test(seg.text)){ footerY = seg.y - 40; break; }
   }
 
+  const spot  = etsy ? listingTitle(allSegs, meta, footerY, pageW) : null;
   const fund  = etsy ? findListing(allSegs, footerY) : findFunding(allSegs);
-  const boxes = etsy ? buildListingRedactions(allSegs, fund, pageW) : buildRedactions(allSegs, fund, opts, pageW);
+  const boxes = etsy ? buildListingRedactions(allSegs, fund, pageW, spot.shop) : buildRedactions(allSegs, fund, opts, pageW);
   const info  = etsy ? extractListing(allSegs, meta, footerY) : extractInfo(allSegs, meta, fund);
+  if (etsy && !info.creator && spot.shop) info.creator = spot.shop.text.trim();
 
   // pull the photos before the bars go on, then skip any that overlap a bar
   let shots = [];
@@ -3610,6 +3850,14 @@ async function ingestOne(file, opts, recipe){
     pageW: pageW, pageH: offsetY, scale: scale, pageTops: pageTops,
     raised: fund.raised, goal: fund.goal
   };
+  if (etsy){
+    round.found = fund.found;
+    round.suggest = suggestText(allSegs, spot.title, footerY, pageW);
+    const who = allSegs.find(s => /^meet (?:your|the) seller/i.test(s.text.trim()));
+    round.photos = listingPhotos(round, photoSpots).filter(q => !who || q.y < who.y || q.y > who.y + who.fs * 14);
+    /* a saved game keeps whatever was picked, even if that was nothing */
+    if (!recipe) round.caps = suggestCaps(round);
+  }
   if (recipe) applyRecipe(round, recipe);
   await composite(round);
   await buildSlides(round);
@@ -3629,7 +3877,7 @@ function makeRecipe(r){
     flagsOn: r.flags.map(f => !!f.on),
     shotsOn: r.shots.map(sh => !!sh.on),
     slides: r.slides.map(sl => ({ y: Math.round(sl.y), on: !!sl.on })),
-    caps: (r.caps || []).map(c => ({ id: c.id, x: c.x, y: c.y, w: c.w, h: c.h }))
+    caps: (r.caps || []).map(c => ({ id: c.id, x: c.x, y: c.y, w: c.w, h: c.h, why: c.why || "" }))
   };
 }
 
@@ -3648,7 +3896,7 @@ function applyRecipe(r, rec){
   if (rec.claimsOn) r.claims.forEach((c, i) => { if (i < rec.claimsOn.length) c.on = rec.claimsOn[i]; });
   if (rec.flagsOn) r.flags.forEach((f, i) => { if (i < rec.flagsOn.length) f.on = rec.flagsOn[i]; });
   if (rec.shotsOn) r.shots.forEach((sh, i) => { if (i < rec.shotsOn.length) sh.on = rec.shotsOn[i]; });
-  if (rec.caps) r.caps = asList(rec.caps).filter(c => c && c.w > 0 && c.h > 0).map(c => ({ id: String(c.id), x: Number(c.x), y: Number(c.y), w: Number(c.w), h: Number(c.h) }));
+  if (rec.caps) r.caps = asList(rec.caps).filter(c => c && c.w > 0 && c.h > 0).map(c => ({ id: String(c.id), x: Number(c.x), y: Number(c.y), w: Number(c.w), h: Number(c.h), why: String(c.why || "").slice(0, 20) }));
   r.leakBoxes = [];
 }
 
@@ -3697,7 +3945,7 @@ function renderRoundList(quiet){
       '</span>';
     $(".title", row).textContent = G.shield ? "Round " + (i + 1) + " — hidden" : r.title;
     const shortFile = r.file.length > 26 ? r.file.slice(0, 24) + "\u2026" : r.file;
-    const bits = [K.id === "etsy" ? "🐐 Etsy" : "", r.creator, r.facts.Category, shortFile].filter(Boolean);
+    const bits = [K.id === "etsy" ? "🐐 Etsy" : "", starsUnsure(r) ? "⚠ check the stars: may be the shop’s" : starsHidden(r) ? "⚠ type in the stars: see Pick screenshots" : "", r.creator, r.facts.Category, shortFile].filter(Boolean);
     const sub = $(".sub", row);
     sub.textContent = G.shield ? "title, campaign and amounts hidden" : bits.join(" · ");
     if (G.shield) $$("input", row).forEach(inp => { inp.type = "password"; });
@@ -4046,10 +4294,61 @@ function swapSlides(a, b){
   drawGrid();
 }
 
+/* the rating came from somewhere other than the item's own reviews, and nobody has changed it */
+const starsUnsure = r => !!(r.found && r.found.stars && r.found.stars.src === "page" && !r.reviewed && r.goal === r.found.stars.v);
+
+const starsHidden = r => !!(r.found && r.found.stars && r.found.stars.src === "hidden" && r.goal === null);
+
+/* Each answer of a listing, where it was read from, and the other numbers it could be. */
+function drawAnswers(r, side){
+  const K = kindOf(r), F = r.found || {};
+  const h = document.createElement("h4"); h.textContent = "The answers";
+  side.appendChild(h);
+  const one = (f, k, got, why, warn) => {
+    const v = r[k], d = document.createElement("div");
+    const mine = v !== null && (!got || got.v === null || Math.abs(v - got.v) > 0.004);
+    d.className = "ans" + (v === null || (warn && !mine) ? " warn" : "");
+    const top = document.createElement("div");
+    top.append(f.gm + ": ");
+    const b = document.createElement("span"); b.className = "ans-v"; b.textContent = v === null ? (got && got.at ? "needs typing in" : "not found") : f.fmt(v);
+    top.appendChild(b); d.appendChild(top);
+    const p = document.createElement("div"); p.className = "tiny";
+    p.textContent = v === null ? (got && got.at ? "The item’s average is in this PDF as a picture only. Here it is: type it in at the top." : "Type it in at the top.") : mine ? "Chosen by you." : why;
+    d.appendChild(p);
+    if (got && got.at && v === null){
+      const c = cropTiles(r.cleanTiles, got.at);
+      c.className = "ans-pic"; c.setAttribute("role", "img"); c.setAttribute("aria-label", "The rating as it looks on the page");
+      d.appendChild(c);
+    }
+    const alts = (got ? [got.v].concat(got.alts) : []).filter(x => x !== null).filter(x => v === null || Math.abs(x - v) > 0.004);
+    if (alts.length){
+      const row = document.createElement("div"); row.className = "ans-alts";
+      const t = document.createElement("span"); t.className = "tiny"; t.textContent = got.at ? "Elsewhere on the page (probably the shop’s):" : "Also on the page:"; row.appendChild(t);
+      alts.forEach(x => {
+        const a = document.createElement("button");
+        a.type = "button"; a.className = "btn sm ghost"; a.textContent = f.fmt(x);
+        a.title = "Use this as the answer";
+        a.addEventListener("click", () => {
+          r[k] = x;
+          $(k === "raised" ? "#gmRaised" : "#gmGoal").value = f.fmt(x);
+          drawSide();
+        });
+        row.appendChild(a);
+      });
+      d.appendChild(row);
+    }
+    side.appendChild(d);
+  };
+  const P = F.price, S = F.stars;
+  one(K.a, "raised", P, P && P.more ? "The starting price: it goes up with the options." : "The listing’s main price.", P && P.more);
+  one(K.b, "goal", S, S && S.src === "item" ? "The item’s own average, from its reviews." : "The first rating on the page. It may be the shop’s, not the item’s.", S && S.src !== "item");
+}
+
 function drawSide(){
   const r = G.rounds[gmIdx];
   const side = $("#gmSide");
   side.innerHTML = "";
+  if (kindOf(r).id === "etsy") drawAnswers(r, side);
 
   const section = (label) => {
     const h = document.createElement("h4"); h.textContent = label;
@@ -4116,11 +4415,15 @@ $("#gmTitle").addEventListener("change", e => { G.rounds[gmIdx].title = e.target
 $("#gmRaised").addEventListener("change", e => {
   const f = kindOf(G.rounds[gmIdx]).a, v = f.read(e.target.value);
   G.rounds[gmIdx].raised = v; e.target.value = v !== null ? f.fmt(v) : "";
+  answersChanged();
 });
 $("#gmGoal").addEventListener("change", e => {
   const f = kindOf(G.rounds[gmIdx]).b, v = f.read(e.target.value);
   G.rounds[gmIdx].goal = v; e.target.value = v !== null ? f.fmt(v) : "";
+  answersChanged();
 });
+/* not while the shield is hiding the panel */
+function answersChanged(){ if ($("#gmSide").childElementCount) drawSide(); }
 $("#gmPrevRound").addEventListener("click", () => openGM(gmIdx - 1));
 $("#gmNextRound").addEventListener("click", () => openGM(gmIdx + 1));
 $("#gmBlackout").addEventListener("click", () => openCheck(gmIdx));
@@ -4137,6 +4440,10 @@ $("#gmAuto").addEventListener("click", async () => {
 });
 $("#gmPreview").addEventListener("click", () => { show("play"); loadRound(gmIdx); });
 $("#capSnap").addEventListener("click", capSnap);
+$("#capSuggest").addEventListener("click", () => {
+  const r = G.rounds[gmIdx], list = suggestCaps(r);
+  if (list.length) capAdd(r, list); else toast("Nothing to suggest on this page.");
+});
 $("#capBar").addEventListener("click", () => capBarMode(!CAP.bar));
 $("#capIn").addEventListener("click", () => CAP.rib && CAP.rib.zoom(1.25));
 $("#capOut").addEventListener("click", () => CAP.rib && CAP.rib.zoom(0.8));
@@ -11131,8 +11438,57 @@ async function capSnap(){
   btn.disabled = false; btn.textContent = "📸 Capture";
   CAP.busy = false;
 }
+/* ---------- the listing's photos, one tap each ---------- */
+function capTray(r){
+  const etsy = !!r && kindOf(r).id === "etsy";
+  $("#capTray").hidden = !etsy;
+  const el = $("#capPhotos");
+  el.innerHTML = "";
+  if (!etsy) return;
+  const P = r.photos || [];
+  if (!P.length) el.innerHTML = '<p class="tiny cap-none">No photos found in this PDF. Frame one on the page above instead.</p>';
+  P.forEach((q, i) => {
+    const spot = capFrom(r, q, i ? "Photo" : "Product");
+    const at = (r.caps || []).findIndex(c => sameCap(c, spot));
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "cap-photo" + (at >= 0 ? " on" : "");
+    b.setAttribute("aria-pressed", at >= 0 ? "true" : "false");
+    b.setAttribute("aria-label", "Photo " + (i + 1) + (at >= 0 ? ", screenshot " + (at + 1) : ""));
+    const im = document.createElement("img"); im.alt = "";
+    const full = cropTiles(r.tiles, q), t = document.createElement("canvas");
+    t.height = 168; t.width = Math.max(1, Math.round(168 * q.w / q.h));
+    t.getContext("2d").drawImage(full, 0, 0, t.width, t.height);
+    im.src = t.toDataURL("image/jpeg", 0.8);
+    full.width = full.height = 1;
+    const n = document.createElement("b"); n.textContent = at >= 0 ? String(at + 1) : "+";
+    b.append(im, n);
+    b.addEventListener("click", () => {
+      const have = (r.caps || []).find(c => sameCap(c, spot));
+      if (!have){ capAdd(r, [spot]); return; }
+      r.caps = r.caps.filter(c => c !== have);
+      if (have.url) URL.revokeObjectURL(have.url);
+      capStrip();
+    });
+    el.appendChild(b);
+  });
+}
+/* draw these screenshots and add them to the round, skipping any it already has */
+async function capAdd(r, list){
+  if (CAP.busy || CAP.rebuilding) return;
+  const fresh = list.filter(c => !(r.caps || []).some(x => sameCap(x, c)));
+  if (!fresh.length){ toast("They’re all in already."); return; }
+  CAP.busy = true;
+  $("#capTray").classList.add("busy");
+  try {
+    for (const c of fresh){ c.url = await renderCap(r, c); r.caps = c.why === "Product" ? [c].concat(r.caps || []) : (r.caps || []).concat(c); }
+  } catch (e){ toast("Couldn’t add that. Try again."); }
+  $("#capTray").classList.remove("busy");
+  CAP.busy = false;
+  if (G.rounds[gmIdx] === r) capStrip(fresh[fresh.length - 1].why !== "Product");
+}
 function capStrip(toEnd){
   const r = G.rounds[gmIdx];
+  capTray(r);
   const el = $("#capStrip");
   const caps = (r && r.caps) || [];
   $("#capCount").textContent = caps.length ? caps.length + " picked" : "None yet: the auto-cut slides below will be used";
@@ -11146,6 +11502,7 @@ function capStrip(toEnd){
       '<button type="button" class="mini" data-m="1" title="Later"' + (i < caps.length - 1 ? "" : " disabled") + '>›</button>' +
       '<button type="button" class="mini" data-b title="Add blackout bars to this one">▮</button>' +
       '<button type="button" class="mini del" data-x title="Remove">✕</button></div>';
+    if (c.why){ const w = document.createElement("span"); w.className = "cap-why"; w.textContent = c.why; $(".cap-row b", d).after(w); }
     $("img", d).src = c.url;
     $(".cap-pic", d).addEventListener("click", () => CAP.rib.setView(c));
     $$("[data-m]", d).forEach(b => b.addEventListener("click", () => {

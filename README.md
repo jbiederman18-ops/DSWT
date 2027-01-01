@@ -58,9 +58,18 @@ The same game with Etsy listings. Everyone guesses the **price** and the
   blacked out, including on the other listings shown around it. Etsy *draws* its
   stars, so each rating's bar stretches along the line to cover them; look for
   any it missed while you pick screenshots.
-- It uses the item's own average if the page gives one, otherwise the first
-  rating it finds (which may be the shop's). Check both answers on the rounds
-  screen, and pick listings that have reviews.
+- **Each round starts with suggested screenshots:** the product photo, the pitch
+  (title and options) and the best-written review, or the description if there are
+  no reviews. Reorder, drop or add to them as usual; **Add suggestions** puts
+  back any you removed. Saved games keep exactly what you picked.
+- **The listing's photos** sit in a tray under the page: tap one to add it as a
+  screenshot, tap again to take it out. Photos that hadn't loaded when the PDF was
+  saved aren't there, so scroll the listing to the bottom before you print it.
+- **The answers** panel says where each number came from, warns when a price is only
+  the starting price or a rating may be the shop's, and offers the other numbers on
+  the page to tap instead. It uses the item's own average if the page gives one.
+- **PDFs saved on an iPhone** store the item's average in scrambled characters. It is
+  still blacked out, and the panel shows you a picture of it to type in.
 - **Price** scores on the usual "how many times off" curve. **Stars** score 1,000
   for spot on, 100 fewer per tenth of a star.
 - Live rooms, remote games, join codes, cloud saves and drawing all work the same,
