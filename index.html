@@ -71,10 +71,11 @@ a{color:inherit}
   border:2px solid var(--ink);background:var(--card);padding:.6em 1.1em;
   border-radius:var(--r);font-weight:600;box-shadow:var(--shadow);
 }
-.btn:hover{background:var(--hl)}
+/* only where there's a pointer: on a phone, hover sticks after a tap */
+@media (hover:hover){.btn:hover{background:var(--hl)}}
 .btn:active{transform:translateY(1px);box-shadow:none}
 .btn.solid{background:var(--marker);color:#06281A;border-color:var(--marker-deep);font-weight:700}
-.btn.solid:hover{background:var(--marker-deep);color:#fff;border-color:var(--marker-deep)}
+@media (hover:hover){.btn.solid:hover{background:var(--marker-deep);color:#fff;border-color:var(--marker-deep)}}
 .btn.ghost{border-color:var(--rule);background:transparent;box-shadow:none;font-weight:500}
 .btn.ghost:hover{background:rgba(0,0,0,.06)}
 .btn[disabled]{opacity:.35;pointer-events:none}
@@ -435,7 +436,7 @@ body.spooky .rv-rank li.top{color:var(--on-pumpkin)}
 .pen-game{display:flex;align-items:center;gap:.45rem;padding:.45rem .6rem;border-bottom:1px solid rgba(255,255,255,.14);flex-wrap:wrap}
 .pen-game:empty{display:none}
 .pen-game .btn.ask{flex:1 0 100%;order:-1}
-.pen-game .btn{flex:1;min-width:0;white-space:nowrap;color:var(--paper);border-color:rgba(255,255,255,.4)}
+.pen-game .btn{flex:1 0 auto;white-space:nowrap;color:var(--paper);border-color:rgba(255,255,255,.4)}
 .pen-game .btn.solid{color:#06281A;border-color:var(--marker-deep)}
 .pen-game .pg-in{flex:1.2;font-size:.8rem;font-weight:700;color:#c9ccc3;text-align:center}
 #host .rp-main.hidden + .hs-board{display:flex}
@@ -751,7 +752,8 @@ body.spooky .rp-shotn{color:var(--mist)}
 .fin .wname{font-size:clamp(3.4rem,min(17vw,23vh),15rem);letter-spacing:-.045em;line-height:.9;margin:.05em 0 .12em;
   filter:drop-shadow(0 .06em 0 #6b3d00) drop-shadow(0 0 .25em rgba(255,190,40,.55))}
 .fin .wname span{background:linear-gradient(100deg,#fff6c8 0%,#ffd34d 22%,#ff9f1c 42%,#fff3b0 52%,#ffd34d 66%,#e08a00 86%,#fff6c8 100%);
-  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 2.4s linear infinite}
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 2.4s linear infinite;
+  padding:0 .08em;margin:0 -.08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* the tight spacing would slice the last letter */
 @keyframes shimmer{to{background-position:-220% 0}}
 .winner.go.fin .wname{animation:namesmash .7s cubic-bezier(.2,1.7,.35,1) forwards}
 @keyframes namesmash{0%{opacity:0;transform:scale(3.2) rotate(-8deg)}60%{opacity:1}100%{opacity:1;transform:none}}
@@ -767,7 +769,7 @@ body.spooky .rp-shotn{color:var(--mist)}
 .pod-n{font-weight:800;font-size:clamp(1.1rem,2.4vw,2.2rem);max-width:28vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pod-p{font-family:var(--display);font-size:clamp(.95rem,1.8vw,1.6rem);color:#d8c9a2;margin-bottom:.3rem}
 .pod-b{width:clamp(110px,15vw,240px);display:flex;align-items:flex-start;justify-content:center;border-radius:10px 10px 0 0;padding-top:.3rem}
-.pod-b b{font-family:var(--display);font-size:clamp(1.8rem,4vw,3.4rem);color:rgba(0,0,0,.45)}
+.pod-b b{font-family:var(--display);font-size:clamp(1.5rem,min(4vw,4.6vh),3.4rem);line-height:1;color:rgba(0,0,0,.45)}
 .p2 .pod-b{height:clamp(56px,9vh,130px);background:linear-gradient(#f2f4f6,#aab2bb)}
 .p3 .pod-b{height:clamp(40px,6vh,96px);background:linear-gradient(#f1c29a,#b0703c)}
 /* the awards */
@@ -814,7 +816,8 @@ body.spooky .ph-fin.go{background:radial-gradient(ellipse at 50% 45%,#3b1a4f 0,#
 .ph-fin .wname{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,15vw,5rem);line-height:.95;letter-spacing:-.04em;margin:.05em 0 .2em;
   overflow-wrap:anywhere;filter:drop-shadow(0 .06em 0 #6b3d00) drop-shadow(0 0 .25em rgba(255,190,40,.55));animation:namesmash .7s cubic-bezier(.2,1.7,.35,1) both}
 .ph-fin .wname span{background:linear-gradient(100deg,#fff6c8 0%,#ffd34d 25%,#ff9f1c 45%,#fff3b0 55%,#ffd34d 70%,#e08a00 88%,#fff6c8 100%);
-  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 2.4s linear infinite}
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 2.4s linear infinite;
+  padding:0 .08em;margin:0 -.08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* the tight spacing would slice the last letter */
 body.spooky .ph-fin .wname span{background-image:linear-gradient(100deg,#ffe0b8 0%,#ff9a3c 25%,#ff6a00 45%,#ffd0a0 55%,#ff8a1f 70%,#c94a00 88%,#ffe0b8 100%)}
 .pf-me{font-weight:700;font-size:1.15rem;color:#efe6cf}
 .ph-fin .hint{margin-top:1.6rem;font-size:.85rem;color:#a99f86}
@@ -848,6 +851,7 @@ body.goat :is(#results,#player,#rplayer,#host,.pen-setup,.reveal){
     var(--fire-1) 0 100%/520px 110px repeat-x,
     radial-gradient(ellipse at 50% 30%,#8E1A0B 0,#4A0C07 48%,#1C0504 100%)}
 body.goat :is(.btn.solid,.chip.in,.sd-list li.in,.rp-chatbtn,.rb-follow,.pen-game .btn.solid){color:#2A0907}
+@media (hover:hover){body.goat .screen:not(.msgr) .btn.solid:hover{color:#fff}}      /* its hover is dark red */
 body.goat :is(.opt input,.chk input,.shotpick input){accent-color:var(--marker-deep)}
 body.goat :is(.tl.on,.ptab.on){background:rgba(247,181,44,.25)}
 
@@ -3947,7 +3951,7 @@ function slideInterest(r, y, h){
 /* Where the page can be cut without slicing through anything.
    Build an occupancy map of every line of text, every picture and every
    blackout bar, then treat the whitespace between them as candidate cuts. */
-function contentGaps(r){
+function contentGaps(r, min){
   const H = Math.ceil(r.pageH);
   const occ = new Uint8Array(H + 1);
   const PAD = Math.round(r.pageW * 0.006);
@@ -3960,7 +3964,7 @@ function contentGaps(r){
   for (const im of (r.imageSpots || [])) mark(im.y, im.h);
   for (const b of (r.boxes || [])) if (b.on) mark(b.y, b.h);
 
-  const MIN_GAP = Math.max(20, Math.round(r.pageW * 0.045));
+  const MIN_GAP = min || Math.max(20, Math.round(r.pageW * 0.045));
   const gaps = [];
   let i = 0;
   while (i < H){
@@ -4002,11 +4006,27 @@ function nudgeCut(cut, floor, ceil, r){
   return cut;
 }
 
-function sliceAt(r){
+/* No wide gap in reach: the roomiest space between two blocks of text, which
+   keeps a paragraph whole. Lines of one paragraph sit closer than this. */
+function smallCut(tight, y, target, minH, maxH){
+  const near = tight.filter(g => g.mid > y + minH && g.mid <= y + maxH);
+  const most = Math.max(...near.map(g => g.size));
+  let best = null, bestScore = -Infinity;
+  for (const g of near){
+    const sc = g.size / most - Math.abs(g.mid - (y + target)) / target;
+    if (sc > bestScore){ bestScore = sc; best = g.mid; }
+  }
+  return best;
+}
+
+/* asBefore: cut the way older versions did, for a save that only says roughly
+   where its slides were */
+function sliceAt(r, asBefore){
   const target = r.pageW * 1.25;
   const maxH   = r.pageW * 1.85;
   const minH   = r.pageW * 0.45;
   const gaps = contentGaps(r);
+  const tight = asBefore ? [] : contentGaps(r, Math.max(6, Math.round(r.pageW * 0.008)));
   const cuts = [0];
   let y = 0, guard = 0;
   while (y < r.pageH - minH && guard++ < 500){
@@ -4021,7 +4041,7 @@ function sliceAt(r){
       }
       next = best.mid;
     } else {
-      next = nudgeCut(y + maxH, y + minH, y + maxH, r);
+      next = smallCut(tight, y, target, minH, maxH) || nudgeCut(y + maxH, y + minH, y + maxH, r);
     }
     next = Math.min(next, r.pageH, y + maxH);
     if (next <= y + 4) break;
@@ -4040,10 +4060,10 @@ function sliceAt(r){
 
 /* spans: cut exactly here, for a saved game that says where its slides were.
    A bar added since they were cut would move a fresh cut somewhere else. */
-async function buildSlides(r, spans){
+async function buildSlides(r, spans, asBefore){
   if (r.slides) r.slides.forEach(sl => URL.revokeObjectURL(sl.url));
   if (!spans){
-    const cuts = sliceAt(r).map(Math.round);
+    const cuts = sliceAt(r, asBefore).map(Math.round);
     spans = cuts.slice(1).map((c, i) => ({ y: cuts[i], h: c - cuts[i] }));
   }
   const out = [];
@@ -4216,7 +4236,7 @@ async function ingestOne(file, opts, recipe){
   if (recipe) applyRecipe(round, recipe);
   await composite(round);
   const spans = asList(recipe && recipe.slides).map(sl => ({ y: Number(sl.y), h: Number(sl.h) }));
-  await buildSlides(round, spans.length && spans.every(q => q.y >= 0 && q.h >= 40) ? spans : null);   /* older saves have no heights */
+  await buildSlides(round, spans.length && spans.every(q => q.y >= 0 && q.h >= 40) ? spans : null, spans.length > 0);   /* older saves have no heights */
   if (recipe && recipe.slides) applySlideRecipe(round, recipe.slides);
   return round;
 }
@@ -4312,7 +4332,7 @@ function renderRoundList(quiet){
     if (r.leakBoxes && r.leakBoxes.length){
       const warn = document.createElement("button");
       warn.className = "btn sm";
-      warn.style.cssText = "margin-left:.5rem;background:var(--marker);padding:.1em .5em;font-size:.75rem";
+      warn.style.cssText = "margin-left:.5rem;background:var(--marker);color:var(--ink);padding:.1em .5em;font-size:.75rem";
       warn.textContent = G.shield
         ? "other amounts visible — hide them"
         : r.leakBoxes.length + " other amount" + (r.leakBoxes.length>1?"s":"") + " visible — hide them";
@@ -5412,8 +5432,8 @@ function renderPlayer(){
       '<form class="card" id="pform" autocomplete="off">' +
         '<label class="field"><span>Your name</span><input type="text" id="pname" maxlength="40" value="' + esc(P.name) + '" placeholder="Who are you"></label>' +
         '<label class="field' + (link ? " hidden" : "") + '"><span>Room or join code</span><input type="text" id="pcode" value="' + esc(link || (store.get("ds.room") || "").toUpperCase()) + '" placeholder="e.g. 7KQM"></label>' +
-        '<button class="btn solid" id="pjoin">' + (link ? "Join the game" : "Join") + '</button>' +
-        (link ? ' <button type="button" class="btn sm ghost" id="pother">Different code</button>' : "") +
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.6rem"><button class="btn solid" id="pjoin">' + (link ? "Join the game" : "Join") + '</button>' +
+        (link ? '<button type="button" class="btn sm ghost" id="pother">Different code</button>' : "") + '</div>' +
         '<p class="tiny" id="pjoinmsg" role="status" style="margin:.6rem 0 0"></p>' +
       '</form>';
     const other = () => { $("#pcode").parentElement.classList.remove("hidden"); const o = $("#pother"); if (o) o.remove(); };
@@ -5477,7 +5497,7 @@ function renderPlayer(){
   });
   h += '<p class="tiny" style="color:#8a8f86;margin-top:1.4rem">Guesses are kept on this phone. <a href="#" id="preset" style="color:var(--marker)">Start over</a></p>';
   el.innerHTML = h;
-  $("#ptotal").textContent = total;
+  $("#ptotal").textContent = total.toLocaleString("en-US");
 
   $$("[data-act=lock]").forEach(b => b.addEventListener("click", ev => {
     const card = ev.target.closest(".card");
@@ -7348,6 +7368,7 @@ function tvFinale(rows, opts){
     '<button type="button" class="fin-snd" title="Sound on/off (M)">' + (finMuted() ? "🔇" : "🔊") + '</button>' +
     '<div class="hint">Click for the full table · R to run it again</div>';
   $("#results").appendChild(w);
+  $(".fin-snd", w).style.top = $(".res-top").offsetHeight + 14 + "px";      /* clear of the bar across the top */
   const fx = makeFx($(".fin-fx", w));
   w._fx = fx;
   const calm = finCalm();
@@ -11212,7 +11233,7 @@ function guessTable(uid, K, state, meId){
   let h = '<table class="gtable"><tr><th>Who</th><th>' + K.a.short + '</th><th>' + K.b.short + '</th><th>Pts</th></tr>';
   for (const r of rows){
     h += '<tr class="' + (r.id === meId ? "me " : "") + (r.p === best && best > 0 ? "best" : "") + '"><td>' + esc(r.name === null ? "nope" : r.name) + '</td>' +
-         '<td>' + K.a.fmt(r.g.raised) + '</td><td>' + K.b.fmt(r.g.goal) + '</td><td><b>' + r.p + '</b></td></tr>';
+         '<td>' + K.a.fmt(r.g.raised) + '</td><td>' + K.b.fmt(r.g.goal) + '</td><td><b>' + r.p.toLocaleString("en-US") + '</b></td></tr>';
   }
   return h + '</table>';
 }
@@ -11230,7 +11251,7 @@ function rpReveal(now, state){
     const row = (state.scores || {})[now.uid] || {}, counted = row[LIVE.pid] !== undefined;
     const pts = Number(row[LIVE.pid]) || 0;
     if (!counted) h += '<p class="tiny" style="margin:.5rem 0 0">Your guess arrived after the reveal, so it didn’t count.</p>';
-    h += '<div class="rv-mine"><span>You said ' + K.a.fmt(mine.raised) + ' and ' + K.b.fmt(mine.goal) + '</span><b>+' + pts + '</b></div>';
+    h += '<div class="rv-mine"><span>You said ' + K.a.fmt(mine.raised) + ' and ' + K.b.fmt(mine.goal) + '</span><b>+' + pts.toLocaleString("en-US") + '</b></div>';
   } else {
     h += '<div class="rv-mine"><span>You sat this one out.</span><b>+0</b></div>';
   }
