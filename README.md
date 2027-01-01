@@ -169,9 +169,9 @@ bar to lift it, click its dashed outline to put it back, or drag to add one. The
 button isn't there in a real game.
 
 **Pasting in something that isn't in the PDF.** Copy a screenshot or an image
-from anywhere, open **Preview** and press Ctrl+V (⌘V), or **📋 Paste screenshot**.
-It goes in after the one on screen and lines up with the others in the strip, to
-reorder or remove. If the round was showing its auto-cut slides, those become
+from anywhere, then press Ctrl+V (⌘V) or **📋 Paste screenshot** while you're picking
+screenshots, or in **Preview**. It goes on the end of the strip (in Preview, after the
+one on screen), to reorder or remove like the others. If the round was showing its auto-cut slides, those become
 screenshots too, so nothing drops out. Nothing reads a pasted picture, so check it
 for prices: **▮ Blackout** works on it, with bars of its own. Cloud saves keep it.
 

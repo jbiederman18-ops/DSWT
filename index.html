@@ -2206,6 +2206,7 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
           <button class="btn sm ghost" id="capFit">Fit the width</button>
           <button class="btn sm ghost" id="capIn" title="Zoom in">+</button>
           <button class="btn sm" id="capBar" title="Drag on the page to black something out; click a bar to lift it (B)">▮ Blackout</button>
+          <button class="btn sm" id="capPaste" title="Add a screenshot you've copied to this round (Ctrl+V or ⌘V works too)">📋 Paste screenshot</button>
           <span class="tiny" id="capBarNote"></span>
           <span class="grow" style="flex:1"></span>
           <button class="btn solid" id="capSnap">📸 Capture</button>
@@ -5074,14 +5075,22 @@ $("#bResults").addEventListener("click", openResults);
 $("#bQuit").addEventListener("click", () => { openIntake("Your game"); renderRoundList(true); });
 $("#bPen").addEventListener("click", tvPenSheet);
 $("#bBars").addEventListener("click", () => tvBarMode(!TVB.bars));
-const canPaste = () => G.preview && !$("#play").classList.contains("hidden") && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
-document.addEventListener("beforepaste", e => { if (canPaste()) e.preventDefault(); });      /* older Safari: yes, this page takes a paste */
+/* in the round editor (unless the shield or the leak check is over it) and in Preview */
+const pasteInGM = () => !$("#gm").classList.contains("hidden") && !$("#capWrap").hidden && !LEAK.r;
+const canPaste = () => pasteInGM() || (G.preview && !$("#play").classList.contains("hidden"));
+const inBox = () => /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== "checkbox";
+document.addEventListener("beforepaste", e => { if (canPaste() && !inBox()) e.preventDefault(); });      /* older Safari: yes, this page takes a paste */
 document.addEventListener("paste", e => {
   if (!canPaste()) return;
+  const d = e.clipboardData, isPic = f => f && /^image\//.test(f.type);
+  let pics = Array.from((d && d.files) || []).filter(isPic);
+  /* some browsers only list a copied picture here */
+  if (!pics.length) pics = Array.from((d && d.items) || []).filter(x => x.kind === "file").map(x => x.getAsFile()).filter(isPic);
+  if (!pics.length && inBox()) return;      /* words, into a text box */
   e.preventDefault();
-  tvPaste(Array.from((e.clipboardData && e.clipboardData.files) || []));
+  tvPaste(pics);
 });
-$("#bPaste").addEventListener("click", async () => {
+async function pasteButton(){
   const pics = [];
   try {
     for (const it of await navigator.clipboard.read()){
@@ -5090,7 +5099,9 @@ $("#bPaste").addEventListener("click", async () => {
     }
   } catch (e){ toast("The browser wouldn’t hand it over. Press Ctrl+V (⌘V on a Mac) instead."); return; }
   tvPaste(pics);
-});
+}
+$("#bPaste").addEventListener("click", pasteButton);
+$("#capPaste").addEventListener("click", pasteButton);
 $("#tvTools").addEventListener("click", () => tvBarMode(false));      /* picking up a pen puts the bars down */
 $("#penSheetX").addEventListener("click", tvPenClose);
 $("#bPrev").addEventListener("click", () => tvPage(TVB.page - 1));
@@ -12528,14 +12539,15 @@ function tvRebars(r, msg, cap){
     return msg;
   }, "Couldn’t redraw that. Try again.");
 }
-/* ---------- Preview only: a screenshot pasted into the round ----------
-   It goes in after whatever is on screen, and the TV turns to it. */
+/* ---------- a screenshot pasted into the round ----------
+   In Preview it goes in after whatever is on screen, and the TV turns to it.
+   In the round editor it goes on the end of the strip. */
 const PASTE_LONG = 2600;
 async function tvPaste(files){
-  const r = G.rounds[G.idx], pics = files.filter(f => /^image\//.test(f.type));
+  const gm = pasteInGM(), r = G.rounds[gm ? gmIdx : G.idx], pics = files.filter(f => /^image\//.test(f.type));
   if (!r) return;
   if (!pics.length){ toast("No picture to paste. Copy a screenshot or an image first."); return; }
-  const onScreen = TVB.panels.filter(P => P.shot && P.el.style.display !== "none").map(P => P.shot.id), after = onScreen[onScreen.length - 1];
+  const onScreen = gm ? [] : TVB.panels.filter(P => P.shot && P.el.style.display !== "none").map(P => P.shot.id), after = onScreen[onScreen.length - 1];
   let first = "";
   await tvRework(r, async () => {
     const fresh = [];
@@ -12570,8 +12582,9 @@ async function tvPaste(files){
     list.splice(at < 0 ? list.length : at + 1, 0, ...fresh);
     r.caps = list;
     first = fresh[0].id;
-    return (fresh.length > 1 ? fresh.length + " screenshots added." : "Screenshot added.") + " Anything to hide? Press B and drag over it.";
+    return (fresh.length > 1 ? fresh.length + " screenshots added." : "Screenshot added.") + (gm ? " Anything to hide? Press ▮ under it." : " Anything to hide? Press B and drag over it.");
   }, "Couldn’t read that picture. Try copying it again.");
+  if (gm){ if (first && pasteInGM() && G.rounds[gmIdx] === r) capStrip(true); return; }
   if (first && G.rounds[G.idx] === r && !$("#play").classList.contains("hidden"))
     tvPage(Math.floor(Math.max(0, TVB.shots.findIndex(x => x.id === first)) / tvUp()), true);
 }
