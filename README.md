@@ -68,6 +68,11 @@ The same game with Etsy listings. Everyone guesses the **price** and the
 - **The answers** panel says where each number came from, warns when a price is only
   the starting price or a rating may be the shop's, and offers the other numbers on
   the page to tap instead. It uses the item's own average if the page gives one.
+- **The leak check:** **Save & next** shows each screenshot on its own and asks
+  whether a price, discount or rating is showing. Drag over anything you spot, then
+  **Looks clean**. It only asks again about screenshots that have changed since.
+- **Two side by side** is where listings start on the TV (campaigns start with one).
+  Each remembers what you last chose for it.
 - **PDFs saved on an iPhone** store the item's average in scrambled characters. It is
   still blacked out, and the panel shows you a picture of it to type in.
 - **Price** scores on the usual "how many times off" curve. **Stars** score 1,000

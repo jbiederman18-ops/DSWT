@@ -570,6 +570,15 @@ body.spooky .pen-setup h2{font-family:var(--spook);font-weight:400;letter-spacin
 .ans{border:1px solid var(--rule);padding:.5rem .6rem;margin-bottom:.5rem;font-size:.85rem}
 .ans.warn{border:2px solid var(--stamp)}
 .ans-v{font-weight:800;font-size:1.1rem}
+.modal.leak{align-items:center}
+.modal.leak .card{max-width:1100px;padding:1rem;background:var(--card);color:var(--ink)}
+.leak-top{display:flex;gap:.7rem;align-items:baseline}
+.leak p{margin:.3rem 0 .7rem}
+.leak-pic{position:relative;width:fit-content;margin:0 auto;line-height:0;box-shadow:0 0 0 2px var(--ink);overflow:hidden}
+.leak-pic.draw{cursor:crosshair;touch-action:none}
+.leak-pic.busy{opacity:.5;pointer-events:none}
+.leak-pic img{display:block;max-width:100%;max-height:62vh;user-select:none;-webkit-user-drag:none}
+.leak-acts{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
 .ans-pic{display:block;height:54px;width:auto;margin-top:.4rem;border:1px solid var(--rule)}
 .ans-alts{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.4rem}
 .pen-nav{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.4rem .6rem;border-top:1px solid rgba(255,255,255,.14)}
@@ -2049,6 +2058,21 @@ html[data-look=night] .msgr .ib-me{background:var(--m-mint);color:var(--m-ink);b
     </div>
     <aside class="gm-side" id="gmSide"></aside>
   </div>
+<!-- ============ LEAK CHECK: every screenshot of a listing, one at a time ============ -->
+<div class="modal leak hidden" id="leak" role="dialog" aria-modal="true" aria-labelledby="leakH">
+  <div class="card">
+    <div class="leak-top"><h3 id="leakH">Leak check</h3><span class="tiny" id="leakN"></span></div>
+    <p id="leakAsk"><b>Can you see a price, a discount, stars or a rating?</b> <span id="leakHow"></span></p>
+    <div class="leak-pic" id="leakPic"><img id="leakImg" alt="The screenshot being checked" draggable="false"></div>
+    <div class="leak-acts">
+      <button class="btn ghost" id="leakStop">Back to editing</button>
+      <button class="btn ghost" id="leakUndo">Undo last bar</button>
+      <button class="btn ghost" id="leakEdit">Blackout…</button>
+      <span style="flex:1"></span>
+      <button class="btn solid" id="leakOk">Looks clean ›</button>
+    </div>
+  </div>
+</div>
 </section>
 
 <!-- ============ LOBBY: the splash with the QR code ============ -->
@@ -3870,7 +3894,7 @@ async function ingestOne(file, opts, recipe){
 function makeRecipe(r){
   return {
     v: 1, kind: r.kind, file: r.file, uid: r.uid, title: r.title, creator: r.creator,
-    pitch: r.pitch, raised: r.raised, goal: r.goal, reviewed: r.reviewed,
+    pitch: r.pitch, raised: r.raised, goal: r.goal, reviewed: r.reviewed, passed: r.passed || [],
     showPitch: r.showPitch, factOff: r.factOff, facts: r.facts,
     boxes: r.boxes.map(b => ({ x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h), on: !!b.on, why: b.why })),
     claimsOn: r.claims.map(c => !!c.on),
@@ -3892,6 +3916,7 @@ function applyRecipe(r, rec){
   if (rec.raised !== undefined) r.raised = rec.raised;
   if (rec.goal !== undefined) r.goal = rec.goal;
   r.reviewed = !!rec.reviewed;
+  r.passed = asList(rec.passed).map(String);
   if (rec.boxes) r.boxes = rec.boxes.map(b => ({ x: b.x, y: b.y, w: b.w, h: b.h, on: b.on !== false, why: b.why || "saved" }));
   if (rec.claimsOn) r.claims.forEach((c, i) => { if (i < rec.claimsOn.length) c.on = rec.claimsOn[i]; });
   if (rec.flagsOn) r.flags.forEach((f, i) => { if (i < rec.flagsOn.length) f.on = rec.flagsOn[i]; });
@@ -4428,7 +4453,7 @@ $("#gmPrevRound").addEventListener("click", () => openGM(gmIdx - 1));
 $("#gmNextRound").addEventListener("click", () => openGM(gmIdx + 1));
 $("#gmBlackout").addEventListener("click", () => openCheck(gmIdx));
 $$("#gmUpSel button").forEach(btn => btn.addEventListener("click", () => {
-  store.set("ds.up", btn.dataset.up);
+  store.set(upKey(), btn.dataset.up);
   drawGrid();
 }));
 $("#gmAll").addEventListener("click", () => { G.rounds[gmIdx].slides.forEach(sl => { sl.on = true; }); drawGrid(); });
@@ -4451,7 +4476,7 @@ $("#capFit").addEventListener("click", () => CAP.rib && CAP.rib.fit());
 $$("#capUp button").forEach(b => b.addEventListener("click", () => setUpCount(Number(b.dataset.up))));
 /* Space or Enter captures, + − zoom, while the round editor is up */
 window.addEventListener("keydown", e => {
-  if ($("#gm").classList.contains("hidden") || $("#capWrap").hidden || !CAP.rib) return;
+  if ($("#gm").classList.contains("hidden") || $("#capWrap").hidden || !CAP.rib || LEAK.r) return;
   if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(document.activeElement.tagName)) return;
   if (e.key === " " || e.key === "Enter"){ e.preventDefault(); capSnap(); }
   else if (e.key === "b" || e.key === "B"){ capBarMode(!CAP.bar); }
@@ -4464,6 +4489,120 @@ $("#gmBack").addEventListener("click", () => { openIntake($("#intakeTitle").text
 
 /* Walk the pile: mark this one done, jump to the next one that isn't. */
 $("#gmNextUp").addEventListener("click", () => {
+  if (kindOf(G.rounds[gmIdx]).id === "etsy") leakCheck(G.rounds[gmIdx], gmDone); else gmDone();
+});
+
+/* ---------- the leak check ----------
+   Nothing can read text inside a photo, or spot stars that are only drawn, so
+   before a listing is done somebody looks at each thing the TV will show. One
+   that's been passed isn't asked about again unless it, or a bar on it, changes. */
+const LEAK = { r: null, todo: [], at: 0, done: null, bars: [] };
+const leakSpot = (r, i) => {
+  if (r.caps && r.caps.length){
+    const c = r.caps[i], W = r.pageW;
+    return c && { x: c.x * W, y: c.y * W, w: c.w * W, h: c.h * W };
+  }
+  const on = r.slides.filter(sl => sl.on), sl = (on.length ? on : r.slides)[i];
+  return sl && { x: 0, y: sl.y, w: r.pageW, h: sl.h };
+};
+function leakSig(r, q){
+  const n = b => [b.x, b.y, b.w, b.h].map(Math.round).join("_");
+  return n(q) + "|" + r.boxes.filter(b => b.on && b.x < q.x + q.w && b.x + b.w > q.x && b.y < q.y + q.h && b.y + b.h > q.y).map(n).sort().join("|");
+}
+async function leakCheck(r, done){
+  if (G.shield && !gmPeek){ toast("The shield is up. Lift it to check this round."); return; }
+  while (CAP.busy || CAP.rebuilding) await sleep(80);       /* a screenshot is still being drawn */
+  if (G.rounds[gmIdx] !== r || $("#gm").classList.contains("hidden")) return;
+  const passed = r.passed || [];
+  const todo = roundShots(r).map((x, i) => i).filter(i => !passed.includes(leakSig(r, leakSpot(r, i))));
+  if (!todo.length){ done(); return; }
+  Object.assign(LEAK, { r: r, todo: todo, at: 0, done: done, bars: [] });
+  $("#leak").classList.remove("hidden");
+  leakDraw();
+}
+function leakDraw(){
+  const r = LEAK.r, caps = !!(r.caps && r.caps.length), last = LEAK.at === LEAK.todo.length - 1;
+  $("#leakN").textContent = (LEAK.at + 1) + " of " + LEAK.todo.length;
+  $("#leakImg").src = roundShots(r)[LEAK.todo[LEAK.at]].url;
+  $("#leakHow").textContent = caps ? "Drag over it to black it out." : "Press Blackout… to cover it.";
+  $("#leakPic").classList.toggle("draw", caps);
+  $("#leakEdit").hidden = caps;
+  $("#leakUndo").hidden = !caps;
+  $("#leakUndo").disabled = !LEAK.bars.length;
+  $("#leakOk").textContent = last ? "Looks clean, done" : "Looks clean ›";
+  $("#leakOk").focus({ preventScroll: true });
+}
+function leakClose(){ $("#leak").classList.add("hidden"); LEAK.r = null; }
+async function leakRedraw(){
+  const r = LEAK.r;
+  $("#leakPic").classList.add("busy"); $("#leakOk").disabled = $("#leakUndo").disabled = $("#leakStop").disabled = true;
+  try { await capRebuild(r, ""); } catch (e){ toast("Couldn’t redraw that. Try again."); }
+  $("#leakPic").classList.remove("busy"); $("#leakOk").disabled = $("#leakStop").disabled = false;
+  if (LEAK.r === r) leakDraw();
+}
+$("#leakOk").addEventListener("click", () => {
+  const r = LEAK.r;
+  if (!r) return;
+  r.passed = (r.passed || []).concat(leakSig(r, leakSpot(r, LEAK.todo[LEAK.at]))).slice(-40);
+  if (++LEAK.at < LEAK.todo.length){ LEAK.bars = []; leakDraw(); return; }
+  const done = LEAK.done;
+  leakClose();
+  /* a bar drawn on a later screenshot can land on one already passed: ask again */
+  leakCheck(r, done);
+});
+$("#leakStop").addEventListener("click", leakClose);
+$("#leakEdit").addEventListener("click", () => { leakClose(); openCheck(gmIdx); });
+$("#leakUndo").addEventListener("click", () => {
+  const b = LEAK.bars.pop();
+  if (!b) return;
+  LEAK.r.boxes = LEAK.r.boxes.filter(x => x !== b);
+  leakRedraw();
+});
+$("#leak").addEventListener("keydown", e => {
+  e.stopPropagation();
+  if (e.key === "Escape" && !$("#leakStop").disabled) leakClose();
+  else if (e.key === "Tab"){
+    /* keep the keyboard inside the window */
+    const list = $$("#leak button").filter(b => !b.hidden && !b.disabled), i = list.indexOf(document.activeElement);
+    e.preventDefault();
+    if (list.length) list[(i + (e.shiftKey ? -1 : 1) + list.length) % list.length].focus();
+  }
+});
+(() => {
+  const pic = $("#leakPic");
+  let s0 = null, ghost = null;
+  const at = e => {
+    const b = $("#leakImg").getBoundingClientRect();
+    return { x: clamp((e.clientX - b.left) / b.width, 0, 1), y: clamp((e.clientY - b.top) / b.height, 0, 1) };
+  };
+  const box = (a, b) => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) });
+  const stop = () => { s0 = null; if (ghost) ghost.remove(); ghost = null; };
+  pic.addEventListener("pointerdown", e => {
+    if (e.button || !pic.classList.contains("draw")) return;
+    e.preventDefault(); stop();
+    s0 = at(e);
+    ghost = document.createElement("div"); ghost.className = "cap-ghost"; pic.appendChild(ghost);
+    try { pic.setPointerCapture(e.pointerId); } catch (x){}
+  });
+  pic.addEventListener("pointermove", e => {
+    if (!s0) return;
+    const q = box(s0, at(e));
+    Object.assign(ghost.style, { left: q.x * 100 + "%", top: q.y * 100 + "%", width: q.w * 100 + "%", height: q.h * 100 + "%" });
+  });
+  pic.addEventListener("pointerup", e => {
+    if (!s0) return;
+    const q = box(s0, at(e)), r = LEAK.r;
+    stop();
+    if (!r || q.w < 0.006 || q.h < 0.006) return;
+    const c = leakSpot(r, LEAK.todo[LEAK.at]);
+    const bar = { on: true, why: "added in the leak check", x: c.x + q.x * c.w, y: c.y + q.y * c.h, w: q.w * c.w, h: q.h * c.h };
+    r.boxes.push(bar); LEAK.bars.push(bar);
+    leakRedraw();
+  });
+  pic.addEventListener("pointercancel", stop);
+})();
+
+function gmDone(){
   G.rounds[gmIdx].reviewed = true;
   let next = -1;
   for (let i = gmIdx + 1; i < G.rounds.length; i++) if (!G.rounds[i].reviewed){ next = i; break; }
@@ -4475,7 +4614,7 @@ $("#gmNextUp").addEventListener("click", () => {
   } else {
     openGM(next);
   }
-});
+}
 
 /* ============================================================
    10. PLAY
@@ -4497,6 +4636,7 @@ function loadRound(i){
   $("#drawer").classList.remove("open");
   buildDrawer(r);
   liveAnnounceRound();
+  $$("#upSel button").forEach(b => b.classList.toggle("on", Number(b.dataset.up) === upCount()));
   tvShowRound(r);
   renderSide();
 }
@@ -4504,8 +4644,14 @@ function loadRound(i){
 /* How many screenshots share the TV during play (1, 2 or 3). The picker's
    frame takes the shape of one of them. */
 function upCount(){
-  const n = parseInt(store.get("ds.up") || "1", 10);
+  const n = parseInt(store.get(upKey()) || (upKey() === "ds.up" ? "1" : "2"), 10);
   return (n === 2 || n === 3) ? n : 1;
+}
+/* Listings start two side by side (a photo beside its words) and campaigns one,
+   each remembering its own choice, so a game can mix them. */
+function upKey(){
+  const r = G.rounds[$("#gm").classList.contains("hidden") ? G.idx : gmIdx];
+  return r && kindOf(r).id === "etsy" ? "ds.upEtsy" : "ds.up";
 }
 
 function buildDrawer(r){
@@ -11594,7 +11740,7 @@ async function capRebuild(r, msg){
   if (msg) toast(msg);
 }
 function setUpCount(n){
-  store.set("ds.up", String(n));
+  store.set(upKey(), String(n));
   if (CAP.rib && !$("#gm").classList.contains("hidden")){ CAP.rib.setView(CAP.rib.view); capUpMark(); }
   $$("#upSel button").forEach(b => b.classList.toggle("on", Number(b.dataset.up) === upCount()));
 }
